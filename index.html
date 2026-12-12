@@ -92,6 +92,29 @@ button{transition:transform .08s ease,background .15s ease,color .15s ease,borde
  <div class="lab">Nombre al abrir</div>
  <input type="text" id="nmIn" maxlength="28" placeholder="Joel Huillca">
  <p class="n">Es el nombre que aparece en la entrada y arriba de todo.</p>
+ <div class="lab">Perfil</div>
+ <div class="opts" id="pfOpts"></div>
+ <div class="pfadd">
+  <input type="text" id="pfNew" maxlength="18" placeholder="Nombre del nuevo perfil">
+  <button type="button" id="pfAdd">Crear</button>
+ </div>
+ <p class="n">Cada perfil guarda sus propios ejercicios, pesos y preferencias. Sirve para que un amigo use la app sin mezclar sus datos con los tuyos.</p>
+
+ <div class="lab">Mis ejercicios</div>
+ <div id="misLista" class="mislista"></div>
+ <div class="misform">
+  <input type="text" id="miNom" maxlength="38" placeholder="Nombre del ejercicio">
+  <select id="miEst"></select>
+  <div class="mimus" id="miMus"></div>
+  <div class="mirow">
+   <label>Peso <input type="number" id="miKg" min="0" max="300" step="0.5" placeholder="kg"></label>
+   <label>Series <input type="number" id="miSer" min="1" max="10" step="1" placeholder="3"></label>
+   <label>Reps <input type="number" id="miRep" min="1" max="50" step="1" placeholder="10"></label>
+  </div>
+  <button type="button" id="miAdd">Agregar ejercicio</button>
+ </div>
+ <p class="n">Aparecen en la pantalla Mover junto a los demás, con el músculo que marques encendido en el atlas 3D.</p>
+
  <div class="lab">Jaula en el visor</div>
  <div class="opts" id="rkOpts">
   <button type="button" data-rk="1" aria-pressed="true">Con jaula</button>
@@ -248,6 +271,23 @@ body.panon .hero canvas,body.panon #a3host canvas{touch-action:none}
 .mpan[data-m="info"]{max-height:26vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 body.fullon .mtabs,body.fullon .mbox{display:none}
 .a3cred{margin:8px 2px 0;font-size:9.5px;line-height:1.45;color:#6E7480;text-align:center}
+.pfadd,.misform{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.pfadd{flex-direction:row}
+.pfadd input,.misform input,.misform select{flex:1;min-width:0;padding:10px 11px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font:650 13px/1.2 inherit}
+.pfadd button,.misform>button{padding:10px 14px;border-radius:11px;border:1px solid var(--acc);background:var(--acc);color:#15171D;font:700 13px/1 inherit;cursor:pointer}
+.mimus{display:flex;flex-wrap:wrap;gap:5px}
+.mimus button{all:unset;box-sizing:border-box;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:11.5px;font-weight:650;cursor:pointer}
+.mimus button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#15171D}
+.mirow{display:flex;gap:6px}
+.mirow label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mut);font-weight:650}
+.mislista{display:flex;flex-direction:column;gap:5px}
+.mislista .it{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:11px;border:1px solid var(--line);background:var(--card2);font-size:12.5px}
+.mislista .it b{flex:1;font-weight:650;color:var(--txt)}
+.mislista .it small{color:var(--mut)}
+.mislista .it button{all:unset;color:var(--bad);font-weight:700;cursor:pointer;padding:0 4px}
+.mislista .vacia{font-size:12px;color:var(--mut);padding:4px 2px}
+.a3cu{height:46vh;min-height:300px;max-height:520px;margin-bottom:8px}
+#a3cuerpo{position:absolute;inset:0}
 .a3wrap{position:relative;flex:1;min-height:0;border-radius:14px;overflow:hidden;background:var(--sc3d)}
 #a3host{position:absolute;inset:0}
 .a3load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--mut);pointer-events:none}
@@ -365,7 +405,11 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
   <div class="anatbox">
     <b class="antag" id="anTag">Toca un músculo</b>
     <span class="ansub" id="anSub">Se enciende donde está en tu cuerpo</span>
-    <div class="anstage" id="anStage">
+    <div class="a3wrap a3cu"><div id="a3cuerpo"></div>
+      <div class="a3views" id="a3viewsC"></div>
+      <div class="a3name" id="a3nameC">toca un m&uacute;sculo</div>
+    </div>
+    <div class="anstage" id="anStage" hidden>
       <div><div id="anF"></div><div class="ancap">Frente</div></div>
       <div><div id="anB"></div><div class="ancap">Espalda</div></div>
     </div>
@@ -7167,7 +7211,7 @@ function cableTo(pt,low,pull){
 
 function setHot(g,on){g.traverse(function(m){if(m.isMesh)m.material=on?mHot:(m.userData.m0||mSteel)})}
 var JAULA=true;
-try{JAULA=localStorage.getItem("g.jaula")!=="0"}catch(e){}
+try{JAULA=LSget("g.jaula")!=="0"}catch(e){}
 function rackUse(u){
  RK.visible=JAULA&&!!u;
  if(!u)return;
@@ -7243,7 +7287,7 @@ function aroLiga(){
 /* ---------- modelo ---------- */
 var MODEL=null,BONE={},MATS=[],ready=false,onReady=[];
 var CHARS=[["maniqui","Maniquí","./maniqui.js"],["shannon","Shannon","./shannon.js"],["jackie","Jackie","./jackie.js"]];
-var CHARID=(function(){try{return localStorage.getItem("g.char")||"maniqui"}catch(e){return "maniqui"}})();
+var CHARID=(function(){try{return LSget("g.char")||"maniqui"}catch(e){return "maniqui"}})();
 
 /* los modelos 3D viajan dentro de un PNG: formato permitido y sin pérdida */
 function pngBytes(url){
@@ -7265,6 +7309,18 @@ function pngBytes(url){
   img.src=url;
  });
 }
+
+/* ---------- perfiles: cada uno guarda sus propios datos ---------- */
+var PERFILES=(function(){try{return JSON.parse(localStorage.getItem("gp.lista")||"null")||["Joel"]}catch(e){return ["Joel"]}})();
+var PERFIL=(function(){try{return localStorage.getItem("gp.actual")||PERFILES[0]}catch(e){return PERFILES[0]}})();
+if(PERFILES.indexOf(PERFIL)<0)PERFIL=PERFILES[0];
+function pkey(k){return "p."+PERFIL+"."+k}
+function LSget(k){try{var v=localStorage.getItem(pkey(k)); if(v===null&&PERFIL===PERFILES[0])v=localStorage.getItem(k); return v}catch(e){return null}}
+function LSset(k,v){try{localStorage.setItem(pkey(k),v)}catch(e){}}
+function guardaPerfiles(){try{localStorage.setItem("gp.lista",JSON.stringify(PERFILES));localStorage.setItem("gp.actual",PERFIL)}catch(e){}}
+/* ejercicios propios del perfil */
+function misEj(){try{return JSON.parse(LSget("g.mis")||"[]")||[]}catch(e){return []}}
+function guardaMis(a){LSset("g.mis",JSON.stringify(a))}
 function b64buf(t){var bin=atob(t),u8=new Uint8Array(bin.length);
  for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return u8.buffer}
 /* ====== catalogo de ejercicios ====== */
@@ -7445,6 +7501,7 @@ A3.load=function(done){
    A3.grp.position.sub(c); A3.sc.add(A3.grp);
    A3.base=sz.y*1.42; A3.dist=A3.base; A3.alto=sz.y;
    A3.ready=true; A3.busy=false;
+   try{var th=THEMES[THID]||THEMES.dia; A3.sc.background=new THREE.Color(th[4])}catch(e){}
    A3.apply(); A3.resize(); A3.draw(); done&&done();
  }).catch(function(e){A3.busy=false;A3.err=String(e&&e.message||e);
    if(A3.host)A3.host.innerHTML='<div class="a3err">No pude cargar el atlas 3D.<br><small>'+A3.err+'</small></div>';});
@@ -7758,7 +7815,7 @@ function styleRow(el,on){
   b.addEventListener("click",function(){STYLE=o[0];applyStyle();
    var all=document.querySelectorAll("[data-st]");
    for(var j=0;j<all.length;j++)all[j].setAttribute("aria-pressed",all[j].dataset.st===STYLE?"true":"false");
-   try{localStorage.setItem("g.style",STYLE)}catch(e){}
+   try{LSset("g.style",STYLE)}catch(e){}
    on()});
   el.appendChild(b)});
 }
@@ -8037,6 +8094,30 @@ var INC={el:1,fp:1,pa:1,er:0,pl:0};
 })();
 EX.forEach(function(e){var st=e.est||"", rk=e.rk||(CFG[e.id]||{}).r;
   if(st==="pa"||st==="pb"||rk==="ph"||rk==="pl")e.face=180});
+/* ejercicios propios del perfil, al final de la lista */
+(function(){
+ var ATL={pecho:["Clavicular head of pectoralis major muscle","Sternocostal head of pectoralis major muscle"],
+  dorsal:["Latissimus dorsi muscle","Teres major muscle"],
+  hombro:["Clavicular part of deltoid muscle","Acromial part of deltoid muscle","Scapular spinal part of deltoid muscle"],
+  biceps:["Long head of biceps brachii","Short head of biceps brachii","Brachialis muscle"],
+  triceps:["Long head of triceps brachii","Lateral head of triceps brachii","Medial head of triceps brachii"],
+  trapecio:["Descending part of trapezius muscle","Transverse part of trapezius muscle"],
+  abdomen:["Rectus abdominis muscle","External abdominal oblique muscle","Transversus abdominis muscle"],
+  cuadriceps:["Rectus femoris muscle","Vastus lateralis muscle","Vastus medialis muscle"],
+  isquios:["Long head of biceps femoris","Semitendinosus muscle","Semimembranosus muscle"],
+  gluteo:["Gluteus maximus muscle","Gluteus medius muscle"],
+  gemelo:["Medial head of gastrocnemius","Lateral head of gastrocnemius","Soleus muscle"]};
+ try{
+  misEj().forEach(function(x,i){
+   var p=[]; (x.m||[]).forEach(function(k){ (ATL[k]||[]).forEach(function(n){if(p.indexOf(n)<0)p.push(n)}) });
+   var det=[]; if(x.kg)det.push(x.kg+" kg"); if(x.ser&&x.rep)det.push(x.ser+" series de "+x.rep);
+   EX.push({id:"mio"+i,d:[],n:x.n,pl:"s",m:(x.m||["abdomen"]).slice(0,3),p:p,s:[],est:x.e||"mn",mio:true,
+    hold:1,a:{hx:24,hy:74,hz:6,ep:[.2,-1,-.3]},b:{hx:24,hy:74,hz:6,ep:[.2,-1,-.3]},
+    cue:det.length?("Tu ejercicio: "+det.join(" · ")):"Ejercicio que agregaste tú.",
+    err:"Lo agregaste tú, así que no tiene animación. En Músculos ves lo que trabaja."});
+  });
+ }catch(e){}
+})();
 var EXBY={};EX.forEach(function(e){EXBY[e.id]=e});
 try{window.EX=EX;window.EXBY=EXBY}catch(e){}
 function kg(v){return String(v).replace(".",",")}
@@ -8067,8 +8148,13 @@ function go(t){
  for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.t===t?"true":"false");
  document.getElementById("tTitle").textContent=HEAD[t][0];
  document.getElementById("tSub").textContent=(t==="hoy")?subHoy():HEAD[t][1];
- if(t==="mover"){vB.resize();vB.draw();if(window.__mide)setTimeout(window.__mide,40)}
- if(t==="cuerpo"){renderVol()}
+ if(t==="mover"){vB.resize();vB.draw();if(window.__mide)setTimeout(window.__mide,40);
+  var hm=document.getElementById("a3host");
+  if(hm&&window.A3&&A3.ren&&A3.ren.domElement.parentNode!==hm){hm.appendChild(A3.ren.domElement);
+   A3.onName=function(n){var e=document.getElementById("a3name");if(e)e.textContent=n};
+   if(typeof cur!=="undefined"&&cur&&cur.p)A3.setEx(cur.p,cur.s);
+   setTimeout(function(){A3.resize();A3.draw()},40)}}
+ if(t==="cuerpo"){renderVol();a3cuerpo()}
  window.scrollTo(0,0);
 }
 
@@ -8306,7 +8392,7 @@ function pinchZoom(host){
  box.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("button"); if(!b||!b.dataset.rk)return;
   JAULA=b.dataset.rk==="1";
-  try{localStorage.setItem("g.jaula",JAULA?"1":"0")}catch(err){}
+  try{LSset("g.jaula",JAULA?"1":"0")}catch(err){}
   pinta();
   if(typeof cur!=="undefined"&&cur)setEx(cur);
  });
@@ -8363,6 +8449,87 @@ function pinchZoom(host){
  if(window.visualViewport)visualViewport.addEventListener("resize",mide);
  setTimeout(mide,180); setTimeout(mide,900);
 })();
+
+/* ---------- perfiles y ejercicios propios ---------- */
+(function(){
+ var MUSOP=[["pecho","Pecho"],["dorsal","Dorsal"],["hombro","Hombro"],["biceps","Bíceps"],
+   ["triceps","Tríceps"],["trapecio","Trapecio"],["abdomen","Abdomen"],["cuadriceps","Cuádriceps"],
+   ["isquios","Isquios"],["gluteo","Glúteo"],["gemelo","Gemelo"]];
+ var ATL={pecho:["Clavicular head of pectoralis major muscle","Sternocostal head of pectoralis major muscle","(Abdominal part of pectoralis major muscle)"],
+  dorsal:["Latissimus dorsi muscle","Teres major muscle"],
+  hombro:["Clavicular part of deltoid muscle","Acromial part of deltoid muscle","Scapular spinal part of deltoid muscle"],
+  biceps:["Long head of biceps brachii","Short head of biceps brachii","Brachialis muscle"],
+  triceps:["Long head of triceps brachii","Lateral head of triceps brachii","Medial head of triceps brachii"],
+  trapecio:["Descending part of trapezius muscle","Transverse part of trapezius muscle","Ascending part of trapezius muscle"],
+  abdomen:["Rectus abdominis muscle","External abdominal oblique muscle","Transversus abdominis muscle"],
+  cuadriceps:["Rectus femoris muscle","Vastus lateralis muscle","Vastus medialis muscle"],
+  isquios:["Long head of biceps femoris","Semitendinosus muscle","Semimembranosus muscle"],
+  gluteo:["Gluteus maximus muscle","Gluteus medius muscle"],
+  gemelo:["Medial head of gastrocnemius","Lateral head of gastrocnemius","Soleus muscle"]};
+ var sel={};
+ function pintaPerfiles(){
+  var box=document.getElementById("pfOpts"); if(!box)return;
+  box.innerHTML="";
+  PERFILES.forEach(function(n){
+   var b=document.createElement("button");b.type="button";b.textContent=n;
+   b.setAttribute("aria-pressed",n===PERFIL?"true":"false");
+   b.addEventListener("click",function(){
+    if(n===PERFIL)return;
+    PERFIL=n; guardaPerfiles(); location.reload();
+   });
+   box.appendChild(b)});
+ }
+ function pintaMis(){
+  var box=document.getElementById("misLista"); if(!box)return;
+  var a=misEj(); box.innerHTML="";
+  if(!a.length){box.innerHTML='<div class="vacia">Todavía no agregas ninguno.</div>';return}
+  a.forEach(function(e,i){
+   var d=document.createElement("div");d.className="it";
+   var det=[]; if(e.kg)det.push(e.kg+" kg"); if(e.ser&&e.rep)det.push(e.ser+"x"+e.rep);
+   d.innerHTML='<b></b><small></small><button type="button" aria-label="Quitar">&#10005;</button>';
+   d.querySelector("b").textContent=e.n;
+   d.querySelector("small").textContent=det.join(" · ");
+   d.querySelector("button").addEventListener("click",function(){
+    var l=misEj(); l.splice(i,1); guardaMis(l); pintaMis();
+   });
+   box.appendChild(d)});
+ }
+ var estSel=document.getElementById("miEst");
+ if(estSel){ Object.keys(EST).forEach(function(k){
+   var o=document.createElement("option");o.value=k;o.textContent=EST[k].n;estSel.appendChild(o)}) }
+ var musBox=document.getElementById("miMus");
+ if(musBox){ MUSOP.forEach(function(o){
+   var b=document.createElement("button");b.type="button";b.textContent=o[1];b.dataset.m=o[0];
+   b.setAttribute("aria-pressed","false");
+   b.addEventListener("click",function(){
+    sel[o[0]]=!sel[o[0]]; b.setAttribute("aria-pressed",sel[o[0]]?"true":"false")});
+   musBox.appendChild(b)}) }
+ var add=document.getElementById("miAdd");
+ if(add)add.addEventListener("click",function(){
+  var nom=(document.getElementById("miNom").value||"").trim();
+  var ms=Object.keys(sel).filter(function(k){return sel[k]});
+  if(!nom||!ms.length){alert("Ponle nombre y marca al menos un músculo.");return}
+  var l=misEj();
+  l.push({n:nom,e:estSel?estSel.value:"mn",m:ms,
+   kg:+document.getElementById("miKg").value||0,
+   ser:+document.getElementById("miSer").value||0,
+   rep:+document.getElementById("miRep").value||0});
+  guardaMis(l); pintaMis();
+  document.getElementById("miNom").value="";
+  musBox.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed","false")});
+  sel={};
+  alert("Listo. Vuelve a abrir la app para verlo en Mover.");
+ });
+ var nuevo=document.getElementById("pfAdd");
+ if(nuevo)nuevo.addEventListener("click",function(){
+  var n=(document.getElementById("pfNew").value||"").trim();
+  if(!n)return;
+  if(PERFILES.indexOf(n)<0)PERFILES.push(n);
+  PERFIL=n; guardaPerfiles(); location.reload();
+ });
+ pintaPerfiles(); pintaMis();
+ window.__ATLMUS=ATL;
+})();
 /* ---------- pestañas de la pantalla Mover ---------- */
 (function(){
  var tabs=document.getElementById("mTabs"),box=document.getElementById("mBox");
@@ -8374,6 +8541,35 @@ function pinchZoom(host){
  }
  tabs.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(b&&b.dataset.m){pick(b.dataset.m);if(window.__mide)setTimeout(window.__mide,30)}});
  window.__mtab=pick;
+})();
+
+/* ---------- el atlas 3D también vive en el módulo Cuerpo ---------- */
+function a3cuerpo(){
+ var host=document.getElementById("a3cuerpo"); if(!host)return;
+ A3.init(document.getElementById("a3host")||host);
+ function pegar(){
+  if(A3.ren&&A3.ren.domElement.parentNode!==host)host.appendChild(A3.ren.domElement);
+  A3.onName=function(n){
+   var el=document.getElementById("a3nameC"); if(el)el.textContent=n;
+   var t=document.getElementById("anTag"); if(t)t.textContent=n;
+  };
+  A3.setEx([],[]); setTimeout(function(){A3.resize();A3.draw()},30);
+ }
+ if(!A3.ready)A3.load(function(){var l=document.getElementById("a3load");if(l)l.remove();pegar()});
+ else pegar();
+}
+(function(){
+ var box=document.getElementById("a3viewsC"); if(!box)return;
+ [["Frente",0],["3/4",35],["Lado",90],["Espalda",180]].forEach(function(o,i){
+  var b=document.createElement("button");b.type="button";b.textContent=o[0];
+  b.setAttribute("aria-pressed",i===0?"true":"false");
+  b.addEventListener("click",function(){
+   var all=box.querySelectorAll("button"),j;
+   for(j=0;j<all.length;j++)all[j].setAttribute("aria-pressed","false");
+   b.setAttribute("aria-pressed","true"); A3.view(o[1])});
+  box.appendChild(b)});
+ var c=document.createElement("button");c.type="button";c.textContent="Centrar";
+ c.addEventListener("click",function(){A3.center()});box.appendChild(c);
 })();
 /* ---------- arranque del atlas anatómico ---------- */
 function a3open(){
@@ -8445,7 +8641,7 @@ function a3sync(){ var e=cur; if(e&&e.p)A3.setEx(e.p,e.s); setTimeout(function()
   var b=document.createElement("button");b.type="button";b.textContent=c[1];b.dataset.c=c[0];
   b.addEventListener("click",function(){
    if(CHARID===c[0])return;
-   CHARID=c[0];try{localStorage.setItem("g.char",CHARID)}catch(e){}
+   CHARID=c[0];try{LSset("g.char",CHARID)}catch(e){}
    mark();
    var bs=row.querySelectorAll("button");for(var i=0;i<bs.length;i++)bs[i].disabled=true;
    loadChar(CHARID,function(){
@@ -8478,8 +8674,8 @@ var THEMES={
  titanio:["Titanio",{bg:"#26262A",bg2:"#2E2F34",card:"#303036",card2:"#393940",line:"#4A4A53",txt:"#F1EFEA",mut:"#A8A59E",acc:"#CFA84A",glass:"rgba(26,26,30,.72)",onglass:"#F1EFEA"},
   "radial-gradient(1100px 620px at 50% -140px,#3A3A41 0%,transparent 62%)",
   "radial-gradient(ellipse 85% 60% at 50% 34%,#3C3C44 0%,#2A2A30 50%,#1C1C20 100%)","#24242A"]};
-var THID=(function(){try{return localStorage.getItem("g.theme")||"dia"}catch(e){return "dia"}})();
-var APPNAME=(function(){try{return localStorage.getItem("g.name")||"Joel Huillca"}catch(e){return "Joel Huillca"}})();
+var THID=(function(){try{return LSget("g.theme")||"dia"}catch(e){return "dia"}})();
+var APPNAME=(function(){try{return LSget("g.name")||"Joel Huillca"}catch(e){return "Joel Huillca"}})();
 var heroCSS=null;
 window.applyTheme=applyTheme;
 function applyTheme(id){
@@ -8504,14 +8700,14 @@ function applyName(n){
  var sh=document.getElementById("sheet"),op=document.getElementById("thOpts"),nm=document.getElementById("nmIn");
  Object.keys(THEMES).forEach(function(k){
   var b=document.createElement("button");b.type="button";b.textContent=THEMES[k][0];b.dataset.t=k;
-  b.addEventListener("click",function(){applyTheme(k);try{localStorage.setItem("g.theme",k)}catch(e){}mark()});
+  b.addEventListener("click",function(){applyTheme(k);try{LSset("g.theme",k)}catch(e){}mark()});
   op.appendChild(b)});
  function mark(){var bs=op.querySelectorAll("button");
   for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.t===THID?"true":"false")}
  document.getElementById("cogB").addEventListener("click",function(){nm.value=APPNAME;mark();sh.classList.add("on")});
  document.getElementById("cogX").addEventListener("click",function(){sh.classList.remove("on")});
  sh.addEventListener("click",function(e){if(e.target===sh)sh.classList.remove("on")});
- nm.addEventListener("input",function(){applyName(nm.value);try{localStorage.setItem("g.name",nm.value)}catch(e){}});
+ nm.addEventListener("input",function(){applyName(nm.value);try{LSset("g.name",nm.value)}catch(e){}});
  applyTheme(THID);applyName(APPNAME);mark();
 })();
 
@@ -8610,7 +8806,7 @@ document.getElementById("pcM").addEventListener("click",function(){var i=documen
 document.getElementById("pcP").addEventListener("click",function(){var i=document.getElementById("pcT");i.value=(Number(i.value)||0)+2.5;calcPlates()});
 
 /* ---------- arranque ---------- */
-try{var sv=localStorage.getItem("g.style");if(sv)STYLE=(sv==="maniqui"?"atleta":sv);applyStyle()}catch(e){}
+try{var sv=LSget("g.style");if(sv)STYLE=(sv==="maniqui"?"atleta":sv);applyStyle()}catch(e){}
 function redraw(){vB.draw()}
 styleRow(document.getElementById("stB"),redraw);
 renderChips();renderSess();renderProt();calcPlates();showMus("hombro");setEx(EX[0]);
