@@ -20,7 +20,7 @@ body{background:var(--bg);background-image:radial-gradient(1100px 620px at 50% -
 h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.015em}
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 input{font:inherit}
-.wrap{max-width:540px;margin:0 auto;padding:0 15px calc(var(--nav) + env(safe-area-inset-bottom) + 28px)}
+.wrap{max-width:540px;margin:0 auto;padding:0 14px calc(var(--nav) + env(safe-area-inset-bottom) + 6px)}
 .card{background:linear-gradient(176deg,var(--card2) 0%,var(--card) 58%);border:1px solid var(--line);border-radius:17px;box-shadow:0 1px 0 rgba(255,255,255,.045) inset,0 10px 26px -18px rgba(0,0,0,.9)}
 .pane{display:none}
 .pane.on{display:block;animation:fadein .26s ease both}
@@ -45,9 +45,9 @@ button{transition:transform .08s ease,background .15s ease,color .15s ease,borde
 <div class="wrap">
 
 <style>
-.top{padding:9px 2px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.top h1{font-size:20px;line-height:1.1}
-.top .sub{font-size:13px;color:var(--mut);margin-top:4px}
+.top{padding:6px 2px 5px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.top h1{font-size:17px;line-height:1.08;margin:0}
+.top .sub{font-size:11.5px;color:var(--mut);margin-top:1px}
 .streak{flex:0 0 auto;text-align:right}
 .streak b{display:block;font-size:22px;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1}
 .streak span{font-size:11px;color:var(--mut)}
@@ -92,6 +92,21 @@ button{transition:transform .08s ease,background .15s ease,color .15s ease,borde
  <div class="lab">Nombre al abrir</div>
  <input type="text" id="nmIn" maxlength="28" placeholder="Joel Huillca">
  <p class="n">Es el nombre que aparece en la entrada y arriba de todo.</p>
+ <div class="lab">D&oacute;nde entrenas</div>
+ <div class="opts" id="lugarOpts">
+  <button type="button" data-l="casa" aria-pressed="false">En casa</button>
+  <button type="button" data-l="equipo" aria-pressed="true">Con equipo</button>
+ </div>
+ <p class="n">En casa: solo tu cuerpo, una silla, el piso y cuerda si tienes. Con equipo: tu jaula, barra y mancuernas.</p>
+
+ <div class="lab">Nivel</div>
+ <div class="opts" id="nivelOpts">
+  <button type="button" data-v="1" aria-pressed="false">F&aacute;cil</button>
+  <button type="button" data-v="2" aria-pressed="true">Medio</button>
+  <button type="button" data-v="3" aria-pressed="false">Hardcore</button>
+ </div>
+ <p class="n" id="nivNota"></p>
+
  <div class="lab">Perfil</div>
  <div class="opts" id="pfOpts"></div>
  <div class="pfadd">
@@ -173,7 +188,7 @@ button{transition:transform .08s ease,background .15s ease,color .15s ease,borde
  background:var(--bg2);color:var(--txt);font-size:15px;font-variant-numeric:tabular-nums}
 .remrow button{flex:1;padding:12px;border-radius:12px;border:1px solid #4A3718;background:#1F1708;
  color:var(--acc);font-size:13.5px;font-weight:700}
-.remnote{margin:11px 0 0;font-size:12.5px;color:#7D8494;line-height:1.5}
+.remnote{margin:11px 0 0;font-size:12.5px;color:var(--mut);line-height:1.5}
   </style>
   <div class="chips" id="dayChips"></div>
   <div id="sessBox"></div>
@@ -206,7 +221,7 @@ body.panon .hero canvas,body.panon #a3host canvas{touch-action:none}
 .views button{padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--glass);color:var(--onglass);font-size:11.5px;font-weight:650}
 .views button[aria-pressed="true"]{color:var(--acc);border-color:#4A3718;background:#1F1708}
 .play{flex:0 0 42px;height:42px;border-radius:50%;background:var(--acc);color:#120D04;font-size:14px;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 3px 14px rgba(0,0,0,.5)}
-.scrub{flex:1;-webkit-appearance:none;appearance:none;height:5px;border-radius:99px;background:rgba(255,255,255,.22);outline:none}
+.scrub{flex:1;-webkit-appearance:none;appearance:none;height:5px;border-radius:99px;background:var(--line);outline:none}
 .scrub::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid #0E0E12}
 .scrub::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid #0E0E12}
 .exi{padding:16px}
@@ -215,7 +230,7 @@ body.panon .hero canvas,body.panon #a3host canvas{touch-action:none}
 .works span{font-size:12px;font-weight:650;padding:4px 10px;border-radius:999px;background:#1F1708;border:1px solid #4A3718;color:var(--acc)}
 .cue2{margin:0;font-size:14.5px;line-height:1.5}
 .cue2 b{color:var(--acc);font-weight:650}
-.err2{margin:11px 0 0;padding:10px 12px;background:#1C1008;border:1px solid #4A2A1C;border-radius:11px;font-size:13.5px;color:#D9B4A8;line-height:1.45}
+.err2{color:var(--txt);margin:11px 0 0;padding:10px 12px;background:#1C1008;border:1px solid #4A2A1C;border-radius:11px;font-size:13.5px;color:#D9B4A8;line-height:1.45}
 .err2 b{color:var(--bad);font-weight:700}
 .rk{margin:10px 0 0;font-size:13.5px;color:var(--mut);line-height:1.5}
 .rk b{color:var(--acc);font-weight:650}
@@ -232,7 +247,7 @@ body.panon .hero canvas,body.panon #a3host canvas{touch-action:none}
 .stbar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:9px 10px;pointer-events:none;z-index:4}
 .stbar>*{pointer-events:auto}
 .seg{display:flex;gap:3px;background:var(--glass);border:1px solid var(--line);border-radius:11px;padding:3px}
-.seg button{padding:6px 12px;border-radius:9px;border:0;background:transparent;color:#C9CEDA;font-size:12px;font-weight:700;font-family:inherit}
+.seg button{padding:6px 12px;border-radius:9px;border:0;background:transparent;color:var(--onglass);font-size:12px;font-weight:700;font-family:inherit}
 .seg button[aria-pressed="true"]{background:var(--acc);color:#15171D}
 .tools{margin-left:auto;display:flex;gap:5px}
 .tb{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--glass);
@@ -270,7 +285,7 @@ body.panon .hero canvas,body.panon #a3host canvas{touch-action:none}
 .mpan .card,.mpan .charrow,.mpan .stylerow{margin:0}
 .mpan[data-m="info"]{max-height:26vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 body.fullon .mtabs,body.fullon .mbox{display:none}
-.a3cred{margin:8px 2px 0;font-size:9.5px;line-height:1.45;color:#6E7480;text-align:center}
+.a3cred{margin:8px 2px 0;font-size:9.5px;line-height:1.45;color:var(--mut);text-align:center}
 .pfadd,.misform{display:flex;flex-direction:column;gap:7px;margin-top:8px}
 .pfadd{flex-direction:row}
 .pfadd input,.misform input,.misform select{flex:1;min-width:0;padding:10px 11px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font:650 13px/1.2 inherit}
@@ -302,7 +317,7 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .a3leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .anwork{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 9px}
 .anwork span{font-size:12px;font-weight:650;color:var(--acc);background:#2A2012;border:1px solid #4A3718;padding:4px 10px;border-radius:999px}
-.an3d{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6E7480;font-weight:650;margin:22px 0 -2px;text-align:center}
+.an3d{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:650;margin:22px 0 -2px;text-align:center}
 .charrow{display:flex;gap:7px;padding:9px 10px;margin:9px 0 11px}
 .charrow button{flex:1;padding:9px 6px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:12.5px;font-weight:650}
 .charrow button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#15171D}
@@ -370,13 +385,13 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .minfo{padding:15px 16px 17px}
 .minfo h3{font-size:16.5px;margin:0 0 3px}
 .minfo .where{font-size:12.5px;color:var(--acc);font-weight:650;margin-bottom:8px}
-.minfo p{margin:0;font-size:14px;line-height:1.5;color:#C9C9D2}
+.minfo p{margin:0;font-size:14px;line-height:1.5;color:var(--mut)}
 .minfo .doit{margin-top:9px;font-size:13px;color:var(--mut)}
 .minfo .doit b{color:var(--txt);font-weight:650}
 .vol{padding:6px 15px 15px}
 .vol .r{display:flex;align-items:center;gap:10px;padding:8px 0}
 .vol .r span{flex:0 0 96px;font-size:13px;color:var(--mut)}
-.vol .r div{flex:1;height:8px;border-radius:99px;background:#22222A;overflow:hidden}
+.vol .r div{flex:1;height:8px;border-radius:99px;background:var(--card2);overflow:hidden}
 .vol .r div i{display:block;height:100%;background:var(--acc);border-radius:99px}
 .vol .r b{flex:0 0 46px;text-align:right;font-size:12.5px;color:var(--acc);font-variant-numeric:tabular-nums}
 .vol .r.low b{color:var(--bad)}
@@ -388,7 +403,7 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .ansub{display:block;text-align:center;font-size:12.5px;color:var(--mut);min-height:17px;margin-bottom:6px}
 .anstage{display:flex;gap:8px}
 .anstage>div{flex:1;min-width:0}
-.ancap{text-align:center;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#6E7480;margin-top:2px}
+.ancap{text-align:center;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-top:2px}
 .anat{width:100%;height:auto;display:block}
 .mu{fill:url(#anG);stroke:#14161B;stroke-width:1.05;stroke-linejoin:round;transition:fill .2s ease}
 .mu.tap{cursor:pointer}
@@ -400,7 +415,7 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .anpz>svg{transition:transform .14s ease-out;will-change:transform}
 .anmini{display:flex;gap:6px;margin:12px 0 0;max-width:230px}
 .anmini>div{flex:1}
-.anhint{text-align:center;font-size:12px;color:#6E7480;margin-top:7px}
+.anhint{text-align:center;font-size:12px;color:var(--mut);margin-top:7px}
   </style>
   <div class="anatbox">
     <b class="antag" id="anTag">Toca un músculo</b>
@@ -425,7 +440,7 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .prot{padding:18px 16px 16px;text-align:center}
 .prot .big{font-size:40px;font-weight:750;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1}
 .prot .of{font-size:13.5px;color:var(--mut);margin-top:4px}
-.bar{height:11px;border-radius:99px;background:#22222A;margin:14px 0 4px;overflow:hidden}
+.bar{height:11px;border-radius:99px;background:var(--card2);margin:14px 0 4px;overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#C97E2A,#F2A33C);border-radius:99px;transition:width .25s}
 .qa{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 16px}
 .qa button{flex:1 1 calc(50% - 4px);padding:11px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:13px;font-weight:650;text-align:center;line-height:1.3}
@@ -635,7 +650,7 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .gl:last-child{border-bottom:none}
 .gl b{font-size:15px;font-weight:650}
 .gl p{margin:4px 0 0;font-size:13.5px;color:var(--mut);line-height:1.5}
-.gl p em{color:#C9C9D2;font-style:normal}
+.gl p em{color:var(--mut);font-style:normal}
 </style>
 <section class="sec">
   <h2>Cómo se dice</h2>
@@ -663,9 +678,9 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .lv:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc)}
 .lv .w{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:700}
 .lv h3{font-size:17px;margin:5px 0 7px}
-.lv p{margin:0 0 8px;font-size:14px;line-height:1.55;color:#C9C9D2}
+.lv p{margin:0 0 8px;font-size:14px;line-height:1.55;color:var(--mut)}
 .lv p:last-child{margin-bottom:0}
-.lv ul{margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:#C9C9D2}
+.lv ul{margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:var(--mut)}
 </style>
 <section class="sec">
   <h2>Los tres niveles</h2>
@@ -712,13 +727,13 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 
 <style>
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:rgba(10,10,12,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.nav button{flex:1;padding:10px 2px 11px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#6C6C78;font-size:10.5px;font-weight:650;letter-spacing:.01em}
+.nav button{flex:1;padding:10px 2px 11px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut);font-size:10.5px;font-weight:650;letter-spacing:.01em}
 .nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .nav button[aria-pressed="true"]{color:var(--acc)}
 .rest{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));z-index:45;display:none;align-items:center;gap:12px;padding:12px 16px;background:#1F1708;border-top:1px solid #4A3718}
 .rest.on{display:flex}
 .rest b{font-size:22px;color:var(--acc);font-variant-numeric:tabular-nums;font-weight:750;min-width:58px}
-.rest span{flex:1;font-size:13px;color:#CBB190}
+.rest span{flex:1;font-size:13px;color:var(--acc)}
 .rest button{padding:9px 14px;border-radius:10px;border:1px solid #4A3718;color:var(--acc);font-size:13px;font-weight:650}
 </style>
 <div class="rest" id="restBar"><b id="restT">0:00</b><span>Descanso entre series</span><button type="button" id="restSkip">Saltar</button></div>
@@ -7479,6 +7494,8 @@ A3.init=function(host){
  A3MAT.pri =new THREE.MeshStandardMaterial({color:0xE2362A,roughness:.45,emissive:0x450b06,emissiveIntensity:1});
  A3MAT.sec =new THREE.MeshStandardMaterial({color:0xF2A33C,roughness:.5,emissive:0x3a2103,emissiveIntensity:.8});
  A3MAT.hue =new THREE.MeshStandardMaterial({color:0xE9E3D6,roughness:.62});
+ A3MAT.sel =new THREE.MeshStandardMaterial({color:0xF2A33C,roughness:.32,metalness:.05,
+   emissive:0xF2A33C,emissiveIntensity:.55});
  a3drag(A3.ren.domElement);
 };
 A3.load=function(done){
@@ -7508,11 +7525,14 @@ A3.load=function(done){
 };
 A3.setEx=function(p,s){A3LIT.p=a3set(p);A3LIT.s=a3set(s);A3.apply();A3.draw()};
 A3.apply=function(){ if(!A3.ready)return;
+ var sel=A3.sel;
  for(var i=0;i<A3.M.length;i++){var k=a3key(A3.M[i].name);
+  if(sel&&k.replace(/(l|r)$/,'')===sel){A3.M[i].material=A3MAT.sel;continue}
   A3.M[i].material=A3LIT.p.has(k)?A3MAT.pri:(A3LIT.s.has(k)?A3MAT.sec:A3MAT.mus)}};
 A3.resize=function(){ if(!A3.ren||!A3.host)return;
  var w=A3.host.clientWidth||300,h=A3.host.clientHeight||400;
  A3.ren.setSize(w,h,false); A3.cam.aspect=w/h; A3.cam.updateProjectionMatrix();};
+A3.pide=function(){ if(A3._raf)return; A3._raf=requestAnimationFrame(function(){A3._raf=0;A3.draw()}) };
 A3.draw=function(){ if(!A3.ready||!A3.ren)return;
  var cp=Math.cos(A3.pitch),x=Math.sin(A3.yaw)*cp,z=Math.cos(A3.yaw)*cp,y=Math.sin(A3.pitch);
  var ox=A3.cx||0;
@@ -7529,7 +7549,7 @@ function a3drag(el){
  el.addEventListener("pointermove",function(e){ if(!dn)return;
   var dx=e.clientX-px,dy=e.clientY-py; px=e.clientX;py=e.clientY; moved+=Math.abs(dx)+Math.abs(dy);
   if(document.body.classList.contains("panon")){
-   A3.cy+=dy*(A3.dist/640); A3.cx=(A3.cx||0)-dx*(A3.dist/640); A3.draw(); return}
+   A3.cy+=dy*(A3.dist/640); A3.cx=(A3.cx||0)-dx*(A3.dist/640); A3.pide(); return}
   if(e.pointerType==="touch"&&!gira){
    acx+=Math.abs(dx); acy+=Math.abs(dy);
    if(acx+acy<9)return;
@@ -7537,14 +7557,14 @@ function a3drag(el){
    if(!libre&&acy>acx){dn=false;return}   // va a desplazar la página, no a girar
    gira=true;
   }
-  A3.yaw-=dx*0.009; A3.pitch=Math.max(-1.2,Math.min(1.2,A3.pitch+dy*0.006)); A3.draw()});
+  A3.yaw-=dx*0.009; A3.pitch=Math.max(-1.2,Math.min(1.2,A3.pitch+dy*0.006)); A3.pide()});
  el.addEventListener("pointerup",function(e){ if(dn&&moved<6)a3pick(e); dn=false});
  el.addEventListener("pointercancel",function(){dn=false});
  el.addEventListener("wheel",function(e){e.preventDefault();
-  A3.dist=Math.max((A3.base||3)*0.14,Math.min((A3.base||3)*2.2,A3.dist*(1+(e.deltaY>0?.12:-.12))));A3.draw()},{passive:false});
+  A3.dist=Math.max((A3.base||3)*0.14,Math.min((A3.base||3)*2.2,A3.dist*(1+(e.deltaY>0?.12:-.12))));A3.pide()},{passive:false});
  el.addEventListener("touchstart",function(e){if(e.touches.length===2){dn=false;pd=dist2(e.touches)}},{passive:true});
  el.addEventListener("touchmove",function(e){ if(e.touches.length!==2)return; e.preventDefault();
-  var d=dist2(e.touches); if(pd>0){A3.dist=Math.max((A3.base||3)*0.14,Math.min((A3.base||3)*2.2,A3.dist*pd/d));A3.draw()} pd=d},{passive:false});
+  var d=dist2(e.touches); if(pd>0){A3.dist=Math.max((A3.base||3)*0.14,Math.min((A3.base||3)*2.2,A3.dist*pd/d));A3.pide()} pd=d},{passive:false});
 }
 var a3ray=null,a3v2=null;
 function a3pick(e){ if(!A3.ready)return;
@@ -7553,8 +7573,27 @@ function a3pick(e){ if(!A3.ready)return;
  a3v2.x=((e.clientX-r.left)/r.width)*2-1; a3v2.y=-((e.clientY-r.top)/r.height)*2+1;
  a3ray.setFromCamera(a3v2,A3.cam);
  var hit=a3ray.intersectObjects(A3.M,false);
- if(hit.length&&A3.onName)A3.onName(a3nom(hit[0].object.name));
+ if(!hit.length){A3.marca(null);return}
+ var nom=a3nom(hit[0].object.name);
+ A3.marca(a3key(hit[0].object.name));
+ if(A3.onName)A3.onName(nom);
 }
+/* enciende el músculo tocado, los dos lados, con un brillo que sube y baja */
+A3.marca=function(k){
+ if(!A3.ready)return;
+ A3.sel = k ? a3key(k).replace(/(l|r)$/,'') : null;
+ A3.apply();
+ if(A3._pulso)cancelAnimationFrame(A3._pulso);
+ if(!A3.sel){A3.pide();return}
+ var t0=performance.now();
+ (function late(){
+   var t=(performance.now()-t0)/1000;
+   A3MAT.sel.emissiveIntensity=0.40+0.30*Math.sin(t*4.2);
+   A3.draw();
+   if(t<2.6)A3._pulso=requestAnimationFrame(late);
+   else{A3MAT.sel.emissiveIntensity=0.5;A3.draw();A3._pulso=0}
+ })();
+};
 
 function loadChar(id,done){
  var c=CHARS[0],i;for(i=0;i<CHARS.length;i++)if(CHARS[i][0]===id)c=CHARS[i];
@@ -8080,7 +8119,85 @@ var INC={el:1,fp:1,pa:1,er:0,pl:0};
   enc_pb:"pl",glut_pb:"pl",apert_pb:"pl",dom_amp:"pullup",dom_neu:"pullup",dom_sup:"pullup",
   colg_act:"pullup",sent_fron:"hooks",rack_pull:"hooks"};
  function keys(list){var o=[],seen={};list.forEach(function(n){var k=K[n];if(k&&!seen[k]){seen[k]=1;o.push(k)}});return o.length?o:["abdomen"]}
+
+/* ====== modo casa: sin fierros, solo cuerpo, silla, piso y cuerda ======
+   Dosis segun OMS 2020 y Physical Activity Guidelines for Americans:
+   fuerza 2-3 dias por semana, 1 a 3 series de 8 a 12 repeticiones,
+   empezando de a poco y subiendo con el tiempo. */
+var CASA=[
+ // ---- nivel 1: nunca ha entrenado ----
+ {id:"h_sentsilla",n:"Sentadilla a la silla",niv:1,e:"piso",m:["cuadriceps","gluteo"],
+  p:CUAD.concat(GMAX),s:ADU.concat(ERE),t:"Siéntate y levántate sin impulso. La silla te marca hasta dónde bajar.",
+  a:{hx:16,hy:120,hz:34,dy:0,ep:[.3,-1,-.3]},b:{hx:16,hy:104,hz:40,dy:40,ep:[.3,-1,-.3]}},
+ {id:"h_flexpared",n:"Flexiones en la pared",niv:1,e:"piso",m:["pecho","triceps"],
+  p:PECS.concat(TRI),s:DANT.concat(SERR),t:"De pie frente a la pared, manos a la altura del pecho.",
+  a:{hx:26,hy:140,hz:44,ep:[.6,-.4,.3]},b:{hx:24,hy:140,hz:26,ep:[.8,-.3,.1]}},
+ {id:"h_talones",n:"Elevación de talones",niv:1,e:"piso",m:["gemelo"],
+  p:GEM.concat(SOL),s:[],t:"Sube a la punta de los pies y baja lento. Apóyate en una pared.",
+  a:{hx:18,hy:74,hz:6,fx:11,fy:2,fz:0,ep:[.2,-1,-.2]},b:{hx:18,hy:84,hz:6,fx:11,fy:2,fz:0,ep:[.2,-1,-.2]}},
+ {id:"h_plancharod",n:"Plancha en rodillas",niv:1,e:"piso",m:["abdomen"],
+  p:TRANS.concat(ABS),s:OBL.concat(SERR),t:"Apoya las rodillas. Costillas abajo, glúteo apretado.",root:"prone",
+  a:{hx:18,hy:10,hz:-80,ln:12,ep:[.4,0,.8]},b:{hx:18,hy:10,hz:-80,ln:-2,ep:[.4,0,.8]}},
+ {id:"h_superman",n:"Superman",niv:1,e:"piso",m:["abdomen","gluteo"],
+  p:ERE.concat(GMAX),s:ISQ.concat(TRAPM),t:"Boca abajo, levanta pecho y piernas a la vez, sin tirón.",root:"prone",
+  a:{hx:30,hy:12,hz:-70,ln:0,ep:[.5,0,.6]},b:{hx:34,hy:28,hz:-66,ln:-26,ep:[.5,0,.6]}},
+ {id:"h_marcha",n:"Marcha en el lugar",niv:1,e:"piso",m:["cuadriceps","abdomen"],
+  p:CUAD.concat(PSOAS),s:GMAX.concat(GEM),t:"Rodillas a la altura de la cadera. Empieza con 2 minutos.",
+  a:{hx:20,hy:84,hz:14,fx:12,fy:4,fz:0,ep:[.2,-1,-.3]},b:{hx:22,hy:96,hz:20,fx:13,fy:42,fz:28,ep:[.2,-1,-.3]}},
+ // ---- nivel 2: ya se mueve ----
+ {id:"h_sentlibre",n:"Sentadilla libre",niv:2,e:"piso",m:["cuadriceps","gluteo"],
+  p:CUAD.concat(GMAX),s:ADU.concat(ERE,SOL),t:"Pies al ancho de los hombros, baja hasta el paralelo.",
+  a:{hx:18,hy:128,hz:40,dy:0,ep:[.3,-1,-.2]},b:{hx:18,hy:112,hz:46,dy:44,ep:[.3,-1,-.2]}},
+ {id:"h_flexsilla",n:"Flexiones inclinadas en silla",niv:2,e:"piso",m:["pecho","triceps"],
+  p:PECS.concat(TRI),s:DANT.concat(SERR,TRANS),t:"Manos en el borde de la silla. Más fácil que en el suelo.",root:"prone",
+  a:{hx:24,hy:26,hz:-84,ep:[.7,0,.5]},b:{hx:24,hy:10,hz:-84,ep:[.9,0,.3]}},
+ {id:"h_fondossilla",n:"Fondos en silla",niv:2,e:"piso",m:["triceps","hombro"],
+  p:TRI,s:DANT.concat(PECS),t:"Espalda a la silla, manos en el borde. Baja doblando el codo.",
+  a:{hx:22,hy:56,hz:-20,dy:0,ep:[.2,-1,-.5]},b:{hx:22,hy:76,hz:-22,dy:26,ep:[.2,-1,-.6]}},
+ {id:"h_zanclibre",n:"Zancadas sin peso",niv:2,e:"piso",m:["cuadriceps","gluteo"],
+  p:CUAD.concat(GMAX),s:ISQ.concat(ADU,GMED),t:"Paso largo, rodilla de atrás casi al suelo.",
+  a:{hx:16,hy:74,hz:6,dy:0,flz:0,frz:0,ep:[.2,-1,-.2]},b:{hx:16,hy:60,hz:6,dy:28,flz:36,frz:-32,ep:[.2,-1,-.2]}},
+ {id:"h_puente1",n:"Puente a una pierna",niv:2,e:"piso",m:["gluteo","isquios"],
+  p:GMAX,s:ISQ.concat(ERE,TRANS),t:"Una pierna estirada, empuja con el talón de la otra.",root:"lie",
+  a:{hx:23,hy:5,hz:-54,fx:12,fy:5,fz:-44,ln:0,ep:[.9,0,.2]},b:{hx:23,hy:5,hz:-54,fx:16,fy:26,fz:-30,ln:-44,ep:[.9,0,.2]}},
+ {id:"h_tijera",n:"Saltos de tijera",niv:2,e:"piso",m:["hombro","gemelo","cuadriceps"],
+  p:DLAT.concat(GEM),s:CUAD.concat(GMED,SOL),t:"Clásico calentamiento. Sube el pulso rápido.",
+  a:{hx:18,hy:74,hz:4,fx:11,fy:2,fz:0,ep:[.2,-1,-.2]},b:{hx:40,hy:196,hz:6,fx:30,fy:3,fz:0,ep:[.5,-.6,0]}},
+ {id:"h_escalador",n:"Escaladores",niv:2,e:"piso",m:["abdomen","hombro"],
+  p:ABS.concat(PSOAS),s:OBL.concat(DANT,SERR,TRANS),t:"En plancha, lleva una rodilla al pecho y cambia rápido.",root:"prone",
+  a:{hx:18,hy:8,hz:-92,fx:12,fy:4,fz:60,ep:[.4,0,.8]},b:{hx:18,hy:8,hz:-92,fx:14,fy:24,fz:-18,ep:[.4,0,.8]}},
+ {id:"h_cuerda",n:"Saltar la cuerda",niv:2,e:"liga",m:["gemelo","hombro"],
+  p:GEM.concat(SOL),s:CUAD.concat(DLAT,ANTE),t:"Saltos bajos, muñecas sueltas. Si no tienes cuerda, salta igual.",
+  a:{hx:22,hy:86,hz:18,fx:10,fy:2,fz:0,ep:[.3,-1,-.4]},b:{hx:22,hy:86,hz:18,fx:10,fy:12,fz:0,ep:[.3,-1,-.4]}},
+ // ---- nivel 3: hardcore sin fierros ----
+ {id:"h_flexion",n:"Flexiones completas",niv:3,e:"piso",m:["pecho","triceps"],
+  p:PECS.concat(TRI),s:DANT.concat(SERR,TRANS),t:"Cuerpo en línea recta, codos a 45 grados.",root:"prone",
+  a:{hx:24,hy:22,hz:-90,ep:[.7,0,.5]},b:{hx:24,hy:8,hz:-90,ep:[.95,0,.25]}},
+ {id:"h_diamante",n:"Flexiones diamante",niv:3,e:"piso",m:["triceps","pecho"],
+  p:TRI,s:PECS.concat(DANT,ANC),t:"Manos juntas bajo el pecho. Todo el peso al tríceps.",root:"prone",
+  a:{hx:7,hy:22,hz:-88,ep:[.35,0,.6]},b:{hx:7,hy:8,hz:-88,ep:[.5,0,.4]}},
+ {id:"h_bulgara",n:"Sentadilla búlgara en silla",niv:3,e:"piso",m:["cuadriceps","gluteo"],
+  p:CUAD.concat(GMAX),s:ISQ.concat(ADU,GMED),t:"Pie de atrás sobre la silla. Brutal con una sola pierna.",
+  a:{hx:16,hy:76,hz:8,dy:0,flz:30,frz:-34,ep:[.2,-1,-.2]},b:{hx:16,hy:60,hz:8,dy:36,flz:32,frz:-36,ep:[.2,-1,-.2]}},
+ {id:"h_burpee",n:"Burpee",niv:3,e:"piso",m:["cuadriceps","pecho","abdomen"],
+  p:CUAD.concat(PECS),s:TRI.concat(GMAX,ABS,DANT),t:"Bajas, plancha, flexión, saltas. El más completo que hay.",
+  a:{hx:22,hy:70,hz:30,dy:34,ep:[.3,-1,-.2]},b:{hx:34,hy:198,hz:8,dy:0,ep:[.5,-.7,0]}},
+ {id:"h_pica",n:"Flexión pica",niv:3,e:"piso",m:["hombro","triceps"],
+  p:DANT.concat(DLAT),s:TRI.concat(SERR,TRAPS),t:"Cadera arriba en V. Es el press militar sin fierros.",root:"prone",
+  a:{hx:22,hy:30,hz:-78,ln:40,ep:[.6,0,.5]},b:{hx:22,hy:12,hz:-72,ln:40,ep:[.8,0,.3]}},
+ {id:"h_sentsalto",n:"Sentadilla con salto",niv:3,e:"piso",m:["cuadriceps","gluteo","gemelo"],
+  p:CUAD.concat(GMAX),s:GEM.concat(SOL,ADU,ERE),t:"Baja y explota hacia arriba. Cae suave, rodilla blanda.",
+  a:{hx:18,hy:96,hz:40,dy:42,ep:[.3,-1,-.2]},b:{hx:26,hy:150,hz:14,dy:0,ep:[.3,-1,-.2]}},
+ {id:"h_piernas",n:"Elevación de piernas en el suelo",niv:3,e:"piso",m:["abdomen"],
+  p:ABS.concat(PSOAS),s:OBL.concat(TRANS,ADU),t:"Boca arriba, piernas rectas, baja lento sin arquear.",root:"lie",
+  a:{hx:22,hy:5,hz:-48,fx:11,fy:5,fz:-86,ep:[.9,0,.2]},b:{hx:22,hy:5,hz:-48,fx:11,fy:62,fz:-30,ep:[.9,0,.2]}}
+];
  var tengo={}; EX.forEach(function(e){tengo[e.id]=1});
+ CASA.forEach(function(c){
+  EX.push({id:c.id,d:[],n:c.n,pl:"s",m:c.m,p:c.p,s:c.s||[],est:c.e,niv:c.niv,tip:c.t,
+   casa:true, root:c.root||null, im:null, rk:null,
+   a:c.a,b:c.b, cue:c.t, err:"Movimiento de casa: sin fierros, solo tu cuerpo."});
+ });
  EJ.forEach(function(j){ if(tengo[j.id])return;
   var pz=POSE2[j.id];
   EX.push({id:j.id,d:[],n:j.n,pl:"s",m:keys(j.p.concat(j.s)).slice(0,3),
@@ -8405,6 +8522,49 @@ function pinchZoom(host){
   document.addEventListener(ev,function(){clearTimeout(t);h.classList.add("ido")},{once:true,passive:true})});
 })();
 
+
+/* ---------- dónde entrenas y a qué nivel ---------- */
+var LUGAR=LSget("g.lugar")||"equipo";
+var NIVEL=+(LSget("g.nivel")||2);
+var NIVNOTA={
+ 1:"Para partir de cero. La OMS recomienda empezar con poco y subir de a poco: 1 a 2 series de 8 a 12 repeticiones, 2 días a la semana.",
+ 2:"El punto en que la mayoría avanza: 2 a 3 series de 8 a 12 repeticiones, 3 días a la semana, más 150 minutos de caminata o cardio repartidos en la semana.",
+ 3:"Todo el catálogo, sin filtro. 3 series o más, trabajando cerca del fallo, con 3 o más días de fuerza a la semana."};
+function filtraNivel(){
+ var ps=document.querySelectorAll("#picker button"),i,vis=0;
+ for(i=0;i<ps.length;i++){
+  var e=EXBY[ps[i].dataset.i]; if(!e){continue}
+  var esCasa=!!e.casa, mio=!!e.mio;
+  var okLugar = mio || (LUGAR==="casa" ? esCasa : !esCasa);
+  var okNivel = mio || ((e.niv||2)<=NIVEL);
+  ps[i].dataset.fuera = (okLugar&&okNivel)?"":"1";
+  if(okLugar&&okNivel)vis++;
+ }
+ if(window.__filtraEst){var a=document.querySelector("#estRow button[aria-pressed='true']");
+  window.__filtraEst(a?a.dataset.e:"todo")}
+ return vis;
+}
+(function(){
+ var lb=document.getElementById("lugarOpts"), nb=document.getElementById("nivelOpts"), nn=document.getElementById("nivNota");
+ function pinta(){
+  if(lb)lb.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===LUGAR?"true":"false")});
+  if(nb)nb.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.v===NIVEL?"true":"false")});
+  if(nn)nn.textContent=NIVNOTA[NIVEL]||"";
+ }
+ if(lb)lb.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");
+  if(!b||!b.dataset.l)return; LUGAR=b.dataset.l; LSset("g.lugar",LUGAR); pinta(); filtraNivel(); saltaSiOculto()});
+ if(nb)nb.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");
+  if(!b||!b.dataset.v)return; NIVEL=+b.dataset.v; LSset("g.nivel",String(NIVEL)); pinta(); filtraNivel(); saltaSiOculto()});
+ pinta();
+})();
+function saltaSiOculto(){
+ try{
+  var b=document.querySelector("#picker button[data-i='"+(cur&&cur.id)+"']");
+  if(b&&b.dataset.fuera!=="1")return;
+  var v=document.querySelector("#picker button:not([data-fuera='1'])");
+  if(v)v.click();
+ }catch(e){}
+}
 /* ---------- filtro por estación en el selector ---------- */
 (function(){
  var row=document.getElementById("estRow"); if(!row)return;
@@ -8416,7 +8576,8 @@ function pinchZoom(host){
   for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.e===k?"true":"false");
   var ps=document.querySelectorAll("#picker button");
   for(i=0;i<ps.length;i++){var e=EXBY[ps[i].dataset.i];
-   ps[i].classList.toggle("vacio", !(k==="todo"|| (e&&e.est===k)))}
+   var fuera = ps[i].dataset.fuera==="1";
+   ps[i].classList.toggle("vacio", fuera || !(k==="todo"|| (e&&e.est===k)))}
  }
  ORD.forEach(function(k){
   if(k!=="todo"&&!hay[k])return;
@@ -8528,6 +8689,7 @@ function pinchZoom(host){
   PERFIL=n; guardaPerfiles(); location.reload();
  });
  pintaPerfiles(); pintaMis();
+ try{filtraNivel();saltaSiOculto()}catch(e){}
  window.__ATLMUS=ATL;
 })();
 /* ---------- pestañas de la pantalla Mover ---------- */
@@ -8552,6 +8714,12 @@ function a3cuerpo(){
   A3.onName=function(n){
    var el=document.getElementById("a3nameC"); if(el)el.textContent=n;
    var t=document.getElementById("anTag"); if(t)t.textContent=n;
+   var sb=document.getElementById("anSub");
+   if(sb){
+    var ej=[]; try{EX.forEach(function(e){
+      if(ej.length<3&&(e.p||[]).some(function(x){return a3nom(x).toLowerCase()===n.toLowerCase()}))ej.push(e.n)})}catch(err){}
+    sb.textContent = ej.length ? ("Lo entrenas con: "+ej.join(" · ")) : "Toca otro músculo para verlo encendido";
+   }
   };
   A3.setEx([],[]); setTimeout(function(){A3.resize();A3.draw()},30);
  }
