@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Joel Huillca · Entrenamiento</title>
+<link rel="icon" type="image/png" sizes="64x64" href="icon-64.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -568,6 +571,20 @@ body.panon .hero canvas,body.panon #a3host canvas{touch-action:none}
 .stage.full .anhero{height:100dvh;height:100vh;display:flex;flex-direction:column;justify-content:stretch;padding:46px 8px 8px}
 .stage.full .a3cred{display:none}
 .stage.full .anwork{margin:2px 0 6px}
+/* los controles se apagan solos para no manchar el 3D */
+.stage .stbar,.stage .views,.stage .hctrl,.a3wrap .a3views,.a3wrap .a3leyenda{transition:opacity .4s ease}
+.stage.limpio .stbar,.stage.limpio .views,.stage.limpio .hctrl,
+.stage.limpio .a3wrap .a3views,.stage.limpio .a3wrap .a3leyenda{opacity:0;pointer-events:none}
+.stage.limpio .hname{opacity:.5;transition:opacity .4s ease}
+.a3wrap .a3name:empty{display:none}
+/* en pantalla completa el nombre del músculo va abajo, grande y centrado */
+body.fullon .a3wrap .a3name{
+ left:50%;right:auto;transform:translateX(-50%);max-width:88%;
+ bottom:calc(18px + env(safe-area-inset-bottom));
+ padding:12px 22px;border-radius:15px;font-size:17px;font-weight:750;
+ text-align:center;letter-spacing:-.01em;line-height:1.25;
+ box-shadow:0 10px 30px -12px rgba(0,0,0,.55)}
+body.fullon .stage.limpio .a3wrap .a3name{opacity:1}
 .stbar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:9px 10px;pointer-events:none;z-index:4}
 .stbar>*{pointer-events:auto}
 .seg{display:flex;gap:3px;background:var(--glass);border:1px solid var(--line);border-radius:11px;padding:3px}
@@ -905,71 +922,78 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .inv input{width:100%;height:38px;margin-top:5px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);text-align:center;font-size:15px;font-weight:650}
 </style>
 <section class="pane" id="p-jaula">
-  <style>
-.rack{position:relative;margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid var(--line);line-height:0}
-.rack img{width:100%;height:auto;display:block;filter:brightness(1.08) contrast(1.05)}
-.pin{position:absolute;width:27px;height:27px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--acc);color:#120D04;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(11,11,13,.75),0 2px 10px rgba(0,0,0,.6);line-height:1}
-.legend{margin-top:10px}
-.lrow{display:flex;gap:11px;padding:13px 14px;border-bottom:1px solid var(--line)}
-.lrow:last-child{border-bottom:none}
-.lnum{flex:0 0 23px;height:23px;border-radius:7px;background:color-mix(in srgb,var(--acc) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));color:var(--acc);font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.lb b{display:block;font-size:15px;font-weight:650;margin-bottom:3px}
-.lb p{margin:0;font-size:13.5px;color:var(--mut);line-height:1.45}
+<style>
+.frase{position:relative;padding:0;overflow:hidden;border-radius:18px;margin-top:4px}
+.fslide{display:flex;transition:transform .5s cubic-bezier(.3,1,.4,1)}
+.fitem{flex:0 0 100%;padding:22px 20px 18px;text-align:center}
+.fitem q{display:block;quotes:none;font-size:17px;line-height:1.45;font-weight:600;letter-spacing:-.01em}
+.fitem q:before{content:"\201C";color:var(--acc);font-size:20px}
+.fitem q:after{content:"\201D";color:var(--acc);font-size:20px}
+.fitem cite{display:block;font-style:normal;margin-top:11px;font-size:12px;color:var(--mut);font-weight:650}
+.fdots{display:flex;gap:5px;justify-content:center;padding:0 0 14px}
+.fdots i{width:5px;height:5px;border-radius:50%;background:var(--line)}
+.fdots i.on{background:var(--acc);width:14px;border-radius:99px}
+.hrow{display:flex;gap:6px;margin-top:4px}
+.hrow button{flex:1;padding:13px 0;border-radius:13px;border:1.5px solid var(--line);background:var(--card);color:var(--txt);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.hrow button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#15171D}
+.graf{display:flex;align-items:flex-end;gap:6px;height:104px;margin-top:14px}
+.graf .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:5px}
+.graf .b i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:var(--acc);min-height:3px;transition:height .4s ease}
+.graf .b i.cero{background:var(--line)}
+.graf .b span{font-size:9.5px;color:var(--mut);font-weight:650;white-space:nowrap}
+.graf .b em{font-style:normal;font-size:10px;color:var(--acc);font-weight:750;font-variant-numeric:tabular-nums;line-height:1}
+.nada{font-size:13.5px;color:var(--mut);line-height:1.5;margin:10px 0 0}
+.pesorow{display:flex;gap:9px;align-items:center;margin-top:4px}
+.pesorow input{flex:1;min-width:0;height:48px;border-radius:13px;border:1.5px solid var(--line);background:var(--bg);color:var(--txt);text-align:center;font-size:19px;font-weight:750;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.pesorow input::-webkit-outer-spin-button,.pesorow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pesorow button{flex:0 0 auto;padding:0 20px;height:48px;border-radius:13px;border:none;background:var(--acc);color:#15171D;font-size:14.5px;font-weight:750}
+.delta{margin:11px 0 0;font-size:13.5px;font-weight:650}
+.delta.sube{color:var(--ok)}
+.delta.baja{color:#5BA9DE}
+.recs{display:flex;flex-direction:column;gap:7px}
+.rec{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.rec b{flex:1;font-size:14px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec span{font-size:15px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
 </style>
-<section class="sec">
-  <h2>Tu jaula, parte por parte</h2>
-  <p class="lead">Esta es tu foto. Cada número es una parte que vas a usar y para qué sirve.</p>
-  <div class="card" style="padding:14px 15px;margin-bottom:12px">
-    <b style="display:block;font-size:14px;margin-bottom:8px">Ten Series WR80 &middot; medidas reales</b>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;font-size:13.5px;color:var(--mut)">
-      <span>Alto</span><b style="color:var(--txt)">220 cm</b>
-      <span>Ancho</span><b style="color:var(--txt)">140 cm</b>
-      <span>Fondo</span><b style="color:var(--txt)">110 cm</b>
-      <span>Perfil</span><b style="color:var(--txt)">50 &times; 50 mm</b>
-      <span>Carga máxima</span><b style="color:var(--txt)">200 kg</b>
-      <span>Peso de la jaula</span><b style="color:var(--txt)">60 kg</b>
+
+  <div class="card frase" id="fraseBox"></div>
+
+  <div class="eyebrow" style="margin-top:24px">Cu&aacute;nto dormiste</div>
+  <p class="lead">Dos toques. El m&uacute;sculo crece mientras duermes, no mientras entrenas.</p>
+  <div class="card" style="padding:15px 16px 17px">
+    <div class="hrow" id="hrow"></div>
+    <div class="graf" id="grafSue"></div>
+    <p class="nada" id="sueNota"></p>
+  </div>
+
+  <div class="eyebrow" style="margin-top:26px">Tu peso</div>
+  <div class="card" style="padding:15px 16px 17px">
+    <div class="pesorow">
+      <input id="pesoIn" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="75,0">
+      <button type="button" id="pesoOk">Anotar</button>
     </div>
-    <p style="margin:10px 0 0;font-size:13px;color:var(--mut);line-height:1.5">Mides 1,65 m: la jaula te saca 55 cm. Los 200 kg de carga máxima no son un techo que vayas a tocar, así que olvídate de ese número.</p>
-  </div>
-  <div class="rack">
-    <img src="rack.jpg" alt="Jaula de potencia Ten Series con barra, discos, poleas y mancuernas">
-    <div class="pin" style="left:17%;top:6%">1</div>
-    <div class="pin" style="left:60%;top:26%">2</div>
-    <div class="pin" style="left:9%;top:47%">3</div>
-    <div class="pin" style="left:44%;top:64%">4</div>
-    <div class="pin" style="left:65%;top:76%">5</div>
-    <div class="pin" style="left:50%;top:93%">6</div>
-  </div>
-  <div class="card legend">
-    <div class="lrow"><div class="lnum">1</div><div class="lb"><b>Barra de dominadas</b><p>Dominadas y elevación de rodillas colgado. Si todavía no sale ninguna dominada, es normal: casi nadie parte pudiendo.</p></div></div>
-    <div class="lrow"><div class="lnum">2</div><div class="lb"><b>Polea alta</b><p>Jalón al pecho, face pull y extensión de tríceps. Es la polea que más vas a usar.</p></div></div>
-    <div class="lrow"><div class="lnum">3</div><div class="lb"><b>Postes con agujeros</b><p>Aquí mueves de altura los ganchos de la barra y los <b style="color:var(--acc)">pines de seguridad</b>. Los pines son dos barras que atraviesan la jaula y detienen la barra si fallas una sentadilla.</p></div></div>
-    <div class="lrow"><div class="lnum">4</div><div class="lb"><b>La barra y sus ganchos</b><p>Sentadilla, press militar, remo, peso muerto, curl y encogimientos. Los discos se aprietan con la rosca del extremo: si no la aprietas, se corren.</p></div></div>
-    <div class="lrow"><div class="lnum">5</div><div class="lb"><b>Carro de discos de la polea</b><p>Aquí cargas el peso que levanta el cable. Debajo está la polea baja, para remo sentado y curl.</p></div></div>
-    <div class="lrow"><div class="lnum">6</div><div class="lb"><b>Mancuernas</b><p>Elevaciones laterales, pájaros, zancadas y press. Para tu objetivo son casi tan importantes como la barra.</p></div></div>
+    <div class="graf" id="grafPeso"></div>
+    <p class="delta" id="pesoDelta"></p>
   </div>
 
-  <div class="eyebrow" style="margin-top:26px">Todo lo que tienes</div>
-  <p class="lead">La app no te va a pedir nada que no esté en esta lista.</p>
-  <div class="card legend">
-    <div class="lrow"><div class="lnum">&#10003;</div><div class="lb"><b>Jaula WR80 con polea</b><p>Barra de dominadas multiagarre arriba, ganchos para la barra, pines de seguridad, pernos para guardar discos, y la torre de polea con carro cargable: polea alta y polea baja.</p></div></div>
-    <div class="lrow"><div class="lnum">&#10003;</div><div class="lb"><b>Set regulable de 50 kg</b><p>Barra larga, dos barras de mancuerna y discos que se cambian con rosca. Los 50 kg son el total del set contando las barras, no lo que puedes cargar en un solo lado.</p></div></div>
-    <div class="lrow"><div class="lnum">&#10003;</div><div class="lb"><b>Bandas elásticas</b><p>Sirven para dos cosas que te faltan: calentar el hombro antes de empujar, y asistir las dominadas mientras todavía no sale ninguna sola.</p></div></div>
-    <div class="lrow"><div class="lnum">&times;</div><div class="lb"><b>No tienes banco</b><p>Por eso el pecho lo haces con <b>press de piso</b> y no con press de banca. No es un parche: el press de piso te protege el hombro y a tu nivel rinde igual.</p></div></div>
+  <div class="eyebrow" style="margin-top:26px">Entrenamientos por semana</div>
+  <div class="card" style="padding:15px 16px 17px">
+    <div class="graf" id="grafSem"></div>
   </div>
-</section>
 
-
+  <div class="eyebrow" style="margin-top:26px">Tus r&eacute;cords</div>
+  <p class="lead">El peso m&aacute;s alto que has registrado en cada ejercicio.</p>
+  <div class="card" style="padding:13px"><div class="recs" id="recs"></div></div>
 
   <div class="eyebrow" style="margin-top:26px">Calculadora de discos</div>
-  <p class="lead">Cuántos discos poner a cada lado para llegar al peso que quieres.</p>
+  <p class="lead">Cu&aacute;ntos discos por lado para llegar al peso que quieres.</p>
   <div class="card pc">
     <div class="tgt">
       <button type="button" id="pcM">&minus;</button>
       <input id="pcT" type="number" inputmode="decimal" step="2.5" value="30">
       <button type="button" id="pcP">+</button>
     </div>
-    <div class="out" id="pcOut">—</div>
+    <div class="out" id="pcOut">&mdash;</div>
     <div class="inv">
       <label>barra kg<input id="pcBar" type="number" inputmode="decimal" step="0.5" value="10"></label>
       <label>pares 10<input id="pcA" type="number" inputmode="numeric" value="2"></label>
@@ -978,82 +1002,31 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
       <label>pares 1,25<input id="pcD" type="number" inputmode="numeric" value="2"></label>
     </div>
   </div>
-  <style>
+
+<style>
 .gl{padding:13px 15px;border-bottom:1px solid var(--line)}
 .gl:last-child{border-bottom:none}
-.gl b{font-size:15px;font-weight:650}
+.gl b{font-size:14.5px;font-weight:700}
 .gl p{margin:4px 0 0;font-size:13.5px;color:var(--mut);line-height:1.5}
 .gl p em{color:var(--mut);font-style:normal}
 </style>
 <section class="sec">
-  <h2>Cómo se dice</h2>
-  <p class="lead">Las palabras que vas a ver escritas en todas partes.</p>
+  <h2>C&oacute;mo se dice</h2>
+  <p class="lead">Las palabras que vas a ver en todas partes.</p>
   <div class="card">
-    <div class="gl"><b>Repetición (rep)</b><p>Hacer el movimiento una vez completa, de ida y de vuelta.</p></div>
-    <div class="gl"><b>Serie</b><p>Un grupo de repeticiones seguidas sin soltar el peso. <em>"4 × 8" significa 4 series de 8 repeticiones cada una.</em></p></div>
-    <div class="gl"><b>Descanso</b><p>El tiempo entre serie y serie. Para ti: 90 segundos. Si descansas menos no alcanzas a recuperarte; si descansas más, la sesión se estira.</p></div>
-    <div class="gl"><b>RIR (repeticiones en reserva)</b><p>Cuántas repeticiones más podrías haber hecho antes de no poder más. <em>Entrena dejando 1 o 2 en reserva: duro, pero sin llegar al fallo.</em></p></div>
-    <div class="gl"><b>Fallo</b><p>Cuando ya no te sale ni una repetición más. Entrenando solo y de noche, no lo busques en sentadilla ni en press.</p></div>
-    <div class="gl"><b>Press</b><p>Cualquier ejercicio donde <em>empujas</em> el peso lejos de ti. Press militar es empujar hacia arriba; press de banca es empujar hacia el techo acostado.</p></div>
-    <div class="gl"><b>Remo</b><p>Cualquier ejercicio donde <em>tiras</em> el peso hacia tu cuerpo, en horizontal.</p></div>
-    <div class="gl"><b>Jalón</b><p>Tirar el peso hacia abajo, desde arriba. El jalón al pecho es la versión fácil de la dominada.</p></div>
-    <div class="gl"><b>Curl</b><p>Doblar el codo contra el peso. Es el ejercicio de bíceps.</p></div>
-    <div class="gl"><b>Extensión</b><p>Estirar una articulación contra el peso. Extensión de tríceps es estirar el codo.</p></div>
-    <div class="gl"><b>Hacer bisagra (hinge)</b><p>Mandar la cadera hacia atrás con la espalda recta, en vez de agacharte doblando la espalda. Es el movimiento del peso muerto.</p></div>
-    <div class="gl"><b>Fase excéntrica</b><p>La parte donde <em>bajas</em> el peso. Bájalo contando 2 segundos: es donde más crece el músculo y donde más gente se apura.</p></div>
-    <div class="gl"><b>Superserie</b><p>Dos ejercicios seguidos sin descanso entre medio. Ahorra tiempo.</p></div>
-    <div class="gl"><b>Calentamiento</b><p>Antes de la primera serie pesada, haz 1 o 2 series del mismo ejercicio con la barra sola o la mitad del peso. 3 minutos que te evitan una lesión.</p></div>
+    <div class="gl"><b>Repetici&oacute;n</b><p>Hacer el movimiento una vez completo, de ida y de vuelta.</p></div>
+    <div class="gl"><b>Serie</b><p>Repeticiones seguidas sin soltar el peso. <em>4 &times; 8 son 4 series de 8.</em></p></div>
+    <div class="gl"><b>Descanso</b><p>El tiempo entre serie y serie. Para ti, 90 segundos.</p></div>
+    <div class="gl"><b>RIR</b><p>Cu&aacute;ntas repeticiones m&aacute;s te quedaban. Entrenando solo, deja 2.</p></div>
+    <div class="gl"><b>Press</b><p>Empujas el peso lejos de ti.</p></div>
+    <div class="gl"><b>Remo</b><p>Tiras el peso hacia tu cuerpo, en horizontal.</p></div>
+    <div class="gl"><b>Jal&oacute;n</b><p>Tiras el peso hacia abajo, desde arriba.</p></div>
+    <div class="gl"><b>Curl</b><p>Doblas el codo contra el peso. Es el de b&iacute;ceps.</p></div>
+    <div class="gl"><b>Bisagra</b><p>Mandas la cadera atr&aacute;s con la espalda recta, sin doblarla.</p></div>
+    <div class="gl"><b>Exc&eacute;ntrica</b><p>La parte donde <em>bajas</em> el peso. B&aacute;jalo en 2 segundos.</p></div>
+    <div class="gl"><b>Superserie</b><p>Dos ejercicios seguidos sin descanso. Ahorra tiempo.</p></div>
   </div>
 </section>
-
-<style>
-.lv{padding:16px;margin-bottom:10px;position:relative;overflow:hidden}
-.lv:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc)}
-.lv .w{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:700}
-.lv h3{font-size:17px;margin:5px 0 7px}
-.lv p{margin:0 0 8px;font-size:14px;line-height:1.55;color:var(--mut)}
-.lv p:last-child{margin-bottom:0}
-.lv ul{margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:var(--mut)}
-</style>
-<section class="sec">
-  <h2>Los tres niveles</h2>
-  <p class="lead">No te saltes el primero. Es el que decide si el resto funciona.</p>
-  <div class="card lv">
-    <div class="w">Semanas 1 a 4 · Básico</div>
-    <h3>Aprender el movimiento</h3>
-    <p>Tu única meta es que el recorrido salga igual al de la animación, sin pensarlo.</p>
-    <ul>
-      <li>Barra sola o mancuernas livianas, aunque te parezca ridículo</li>
-      <li>Baja contando 2 segundos en cada repetición</li>
-      <li>Si el recorrido se te desarma en la última repetición, ese peso todavía es mucho</li>
-      <li>Anota el peso de cada ejercicio desde el primer día</li>
-    </ul>
-  </div>
-  <div class="card lv">
-    <div class="w">Semanas 5 a 12 · Intermedio</div>
-    <h3>Subir el peso</h3>
-    <p>Aquí es donde pasa el cambio físico. La regla es una sola.</p>
-    <ul>
-      <li>Completaste todas las series con técnica limpia y te sobró: sube 2,5 kg la próxima vez</li>
-      <li>En elevaciones laterales y face pull sube de a 1 kg, son músculos chicos</li>
-      <li>Si un peso se te atasca dos semanas seguidas, bájalo 10% y vuelve a subir</li>
-      <li>Entre la semana 8 y la 12 empiezas a verte distinto</li>
-    </ul>
-  </div>
-  <div class="card lv">
-    <div class="w">Semana 12 en adelante · Avanzado</div>
-    <h3>Apretar donde falta</h3>
-    <p>Recién acá tiene sentido complicarse. Antes es perder el tiempo.</p>
-    <ul>
-      <li>Sube a 4 o 5 series en hombros y espalda, que son tu prioridad visual</li>
-      <li>Series descendentes: terminas la última serie, bajas el peso a la mitad y sigues hasta no poder</li>
-      <li>Pausa de 1 segundo abajo en press y sentadilla</li>
-      <li>Cada 8 semanas, una semana suave con la mitad de las series</li>
-    </ul>
-  </div>
-</section>
-
-
 </section>
 
 </div>
@@ -7918,7 +7891,7 @@ function a3pick(e){ if(!A3.ready)return;
  a3v2.x=((e.clientX-r.left)/r.width)*2-1; a3v2.y=-((e.clientY-r.top)/r.height)*2+1;
  a3ray.setFromCamera(a3v2,A3.cam);
  var hit=a3ray.intersectObjects(A3.M,false);
- if(!hit.length){A3.marca(null);return}
+ if(!hit.length){A3.marca(null);if(A3.onName)A3.onName("");return}
  var nom=a3nom(hit[0].object.name);
  A3.marca(a3key(hit[0].object.name));
  if(A3.onName)A3.onName(nom);
@@ -8174,12 +8147,28 @@ var PANMODE=false;
   }
   if(PANMODE){var k=0.6/(ACTIVE.zoom||1);ACTIVE.pan(-(e.clientX-px)*k,(e.clientY-py)*k)}
   else{ACTIVE.yaw-=(e.clientX-px)*0.009;
-   ACTIVE.pitch=Math.max(-0.35,Math.min(0.6,ACTIVE.pitch+(e.clientY-py)*0.004))}
+   ACTIVE.pitch=Math.max(-1.2,Math.min(1.2,ACTIVE.pitch+(e.clientY-py)*0.005))}
   px=e.clientX;py=e.clientY;ACTIVE.draw()});
  function end(){drag=false}
  cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
  window.addEventListener("resize",function(){if(ACTIVE)ACTIVE.resize(),ACTIVE.draw()});
 })();
+/* ---------- los controles se esconden solos ---------- */
+(function(){
+ var st=document.getElementById("stage"),t=0;
+ if(!st)return;
+ function muestra(){
+  st.classList.remove("limpio");
+  clearTimeout(t);
+  t=setTimeout(function(){st.classList.add("limpio")},2800);
+ }
+ st.addEventListener("pointerdown",muestra,{passive:true});
+ st.addEventListener("touchstart",muestra,{passive:true});
+ st.addEventListener("mousemove",muestra,{passive:true});
+ window.__muestraCtrl=muestra;
+ muestra();
+})();
+
 function views(el,vw){
  [["Frente",0],["3/4",-26],["Lado",-90],["Espalda",180]].forEach(function(o){
   var b=document.createElement("button");b.type="button";b.textContent=o[0];b.dataset.deg=o[1];
@@ -8364,8 +8353,8 @@ var MB={};MUS.forEach(function(m){MB[m.k]=m});
 
 
 /* ---------- almacenamiento ---------- */
-var S={g:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
-       s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* todo lo que se guarda pasa por el perfil activo */
+var S={g:function(k){return LSget(k)},s:function(k,v){LSset(k,v)}};
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function dayAgo(n){var d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function weekStart(){var d=new Date(),g=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-g);return d.getTime()}
@@ -8582,7 +8571,7 @@ EX.forEach(function(e){var st=e.est||"", rk=e.rk||(CFG[e.id]||{}).r;
 })();
 var EXBY={};EX.forEach(function(e){EXBY[e.id]=e});
 try{window.EX=EX;window.EXBY=EXBY}catch(e){}
-function kg(v){return String(v).replace(".",",")}
+function kg(v){var n=Math.round(Number(v)*10)/10;return String(isNaN(n)?v:n).replace(".",",")}
 EX.forEach(function(e){var old=S.g("joel.w."+e.id);if(old&&!S.g("g.w."+e.id))S.s("g.w."+e.id,old)});
 
 /* ---------- pestañas ---------- */
@@ -8591,9 +8580,9 @@ var IC={
  mover:'<circle cx="12" cy="4.6" r="2.1"/><path d="M12 7.5v6M12 13.5l-3.2 6M12 13.5l3.2 6M6.5 10l5.5 1.4L17.5 10"/>',
  cuerpo:'<path d="M12 2.6a2 2 0 110 4 2 2 0 010-4zM8 8h8l1 6h-2.2l-.5 7h-2.1l-.6-5-.6 5H8.9l-.5-7H6z"/>',
  comida:'<path d="M6 3v8a2.5 2.5 0 005 0V3M8.5 11v10M18 3c-1.6 1-2.4 3-2.4 5.2 0 1.6.7 2.4 2.4 2.6V21"/>',
- jaula:'<path d="M4 3v18M20 3v18M4 3h16M4 21h16M4 9h16M4 15h16"/>'
+ jaula:'<path d="M4 20h16M7.5 16.5l3.5-5 3 3 5.5-7.5"/><circle cx="7.5" cy="16.5" r="1.3"/><circle cx="11" cy="11.5" r="1.3"/><circle cx="14" cy="14.5" r="1.3"/>'
 };
-var TABS=[["hoy","Hoy"],["mover","Mover"],["cuerpo","Cuerpo"],["comida","Comida"],["jaula","Jaula"]];
+var TABS=[["hoy","Hoy"],["mover","Mover"],["cuerpo","Cuerpo"],["comida","Comida"],["jaula","Progreso"]];
 var nav=document.getElementById("nav"),curTab="hoy";
 TABS.forEach(function(t){
  var b=document.createElement("button");b.type="button";b.dataset.t=t[0];
@@ -8601,8 +8590,10 @@ TABS.forEach(function(t){
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[t[0]]+'</svg>'+t[1];
  b.addEventListener("click",function(){go(t[0])});nav.appendChild(b);
 });
-var HEAD={hoy:["Hoy",""],mover:["Movimientos","Cómo se hace cada uno"],cuerpo:["Tu cuerpo","Dónde está cada músculo"],comida:["Comida",""],jaula:["Tu jaula","Cómo montar cada ejercicio"]};
-function go(t){
+var HEAD={hoy:["Hoy",""],mover:["Movimientos","Cómo se hace cada uno"],cuerpo:["Tu cuerpo","Dónde está cada músculo"],comida:["Comida",""],jaula:["Tu progreso","Lo que vas midiendo"]};
+function go(t){ if(t==="jaula"){try{pintaProgreso()}catch(e){}}
+ if(t==="mover"||t==="cuerpo"){try{window.__muestraCtrl&&window.__muestraCtrl()}catch(e){}}
+ 
  curTab=t;
  var ps=document.querySelectorAll(".pane");
  for(var i=0;i<ps.length;i++)ps[i].classList.toggle("on",ps[i].id==="p-"+t);
@@ -9632,6 +9623,144 @@ function pintaComidas(){
   +'<div class="d"><b>5</b><span>Cena: '+m[1]+'</span><i>'+(DIETA==="vegano"?"18":"25")+' g</i></div></div>';
 }
 renderProt();renderAgua();pintaGuia();pintaComidas();
+
+/* ---------- progreso: frases, sueño, peso, semanas, récords ---------- */
+var FRASES=[
+ ["Lo que se interpone en el camino se convierte en el camino.","Marco Aurelio · Meditaciones"],
+ ["No nos atrevemos porque sea difícil; es difícil porque no nos atrevemos.","Séneca · Cartas a Lucilio"],
+ ["Un viaje de mil millas empieza con un solo paso.","Lao Tsé · Tao Te Ching"],
+ ["Quien tiene un porqué soporta casi cualquier cómo.","Nietzsche · Crepúsculo de los ídolos"],
+ ["El dolor es inevitable. El sufrimiento es opcional.","Murakami · De qué hablo cuando hablo de correr"],
+ ["Somos lo que hacemos repetidamente.","Will Durant · La historia de la filosofía"],
+ ["No puedes aprender lo que crees que ya sabes.","Epicteto · Discursos"],
+ ["Primero hacemos los hábitos; después los hábitos nos hacen a nosotros.","John Dryden"]
+];
+(function(){
+ var box=document.getElementById("fraseBox");if(!box)return;
+ var h='<div class="fslide" id="fsl">',i;
+ for(i=0;i<FRASES.length;i++)h+='<div class="fitem"><q>'+FRASES[i][0]+'</q><cite>'+FRASES[i][1]+'</cite></div>';
+ h+='</div><div class="fdots" id="fdots">';
+ for(i=0;i<FRASES.length;i++)h+='<i'+(i?'':' class="on"')+'></i>';
+ box.innerHTML=h+'</div>';
+ var sl=document.getElementById("fsl"),dots=document.getElementById("fdots").children,n=0,t=0;
+ function ve(k){
+  n=(k+FRASES.length)%FRASES.length;
+  sl.style.transform="translateX("+(-n*100)+"%)";
+  for(var j=0;j<dots.length;j++)dots[j].className=(j===n?"on":"");
+ }
+ function auto(){clearInterval(t);t=setInterval(function(){ve(n+1)},7000)}
+ var x0=0,dx=0,arr=false;
+ box.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;dx=0;arr=true;clearInterval(t)},{passive:true});
+ box.addEventListener("touchmove",function(e){if(arr)dx=e.touches[0].clientX-x0},{passive:true});
+ box.addEventListener("touchend",function(){if(arr&&Math.abs(dx)>40)ve(n+(dx<0?1:-1));arr=false;auto()});
+ box.addEventListener("click",function(){ve(n+1);auto()});
+ ve(Math.floor(Math.random()*FRASES.length));auto();
+})();
+
+/* --- sueño --- */
+function sueKey(d){return "g.sue."+(d||today())}
+function pintaSueno(){
+ var hoyH=Number(S.g(sueKey())||0),hr=document.getElementById("hrow"),i;
+ if(!hr)return;
+ var h="";
+ [5,6,7,8,9].forEach(function(v){
+  h+='<button type="button" data-h="'+v+'" aria-pressed="'+(hoyH===v)+'">'+v+(v===9?"+":"")+'</button>';
+ });
+ hr.innerHTML=h;
+ var g=document.getElementById("grafSue"),dias=["D","L","M","M","J","V","S"],gh="",tot=0,cn=0;
+ for(i=6;i>=0;i--){
+  var d=new Date();d.setDate(d.getDate()-i);
+  var v=Number(S.g(sueKey(dkey(d)))||0);
+  if(v){tot+=v;cn++}
+  gh+='<div class="b"><em>'+(v||"")+'</em><i class="'+(v?"":"cero")+'" style="height:'+(v?Math.round(v/10*100):2)+'%"></i><span>'+dias[d.getDay()]+'</span></div>';
+ }
+ if(g)g.innerHTML=gh;
+ var nt=document.getElementById("sueNota");
+ if(nt)nt.textContent=cn?("Promedio de la semana: "+kg((tot/cn).toFixed(1))+" horas. Bajo 7 se nota en la fuerza y en el hambre."):"Toca las horas que dormiste anoche.";
+}
+(function(){
+ var hr=document.getElementById("hrow");
+ if(hr)hr.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-h]");if(!b)return;
+  var v=Number(b.dataset.h),cur=Number(S.g(sueKey())||0);
+  S.s(sueKey(),v===cur?0:v);pintaSueno();
+ });
+})();
+
+/* --- peso en el tiempo --- */
+function pesoHist(){try{return JSON.parse(LSget("g.pesoh")||"[]")||[]}catch(e){return []}}
+function pintaPeso(){
+ var hh=pesoHist(),g=document.getElementById("grafPeso"),dl=document.getElementById("pesoDelta");
+ if(!g)return;
+ if(!hh.length){g.innerHTML="";if(dl){dl.className="delta";dl.textContent="Anota tu peso una vez por semana, el mismo día y a la misma hora."}return}
+ var ult=hh.slice(-8),vs=ult.map(function(r){return r[1]});
+ var mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs),rg=Math.max(1.5,mx-mn),gh="";
+ ult.forEach(function(r){
+  var alt=18+Math.round((r[1]-mn)/rg*74);
+  var d=new Date(r[0]+"T00:00:00");
+  gh+='<div class="b"><em>'+kg(r[1])+'</em><i style="height:'+alt+'%"></i><span>'+d.getDate()+"/"+(d.getMonth()+1)+'</span></div>';
+ });
+ g.innerHTML=gh;
+ if(dl&&ult.length>1){
+  var df=ult[ult.length-1][1]-ult[0][1];
+  dl.className="delta "+(df>0?"sube":(df<0?"baja":""));
+  dl.textContent=df===0?"Igual que al principio.":((df>0?"+":"")+kg(df)+" kg desde la primera marca.");
+ }else if(dl){dl.className="delta";dl.textContent="Con dos marcas ya te muestro la diferencia."}
+}
+(function(){
+ var b=document.getElementById("pesoOk"),inp=document.getElementById("pesoIn");
+ if(!b)return;
+ if(ONB.peso)inp.placeholder=kg(ONB.peso);
+ b.addEventListener("click",function(){
+  var v=parseFloat(String(inp.value).replace(",","."));
+  if(!(v>=30&&v<=250))return;
+  var hh=pesoHist(),d=today(),i,puesto=false;
+  for(i=0;i<hh.length;i++)if(hh[i][0]===d){hh[i][1]=v;puesto=true}
+  if(!puesto)hh.push([d,v]);
+  hh.sort(function(a,b2){return a[0]<b2[0]?-1:1});
+  if(hh.length>60)hh=hh.slice(-60);
+  LSset("g.pesoh",JSON.stringify(hh));
+  ONB.peso=v;guardaOnb();
+  inp.value="";pintaPeso();
+  try{renderProt();window.pintaDatos&&window.pintaDatos()}catch(e){}
+ });
+})();
+
+/* --- entrenamientos por semana --- */
+function pintaSemanas(){
+ var g=document.getElementById("grafSem");if(!g)return;
+ var set={},i,j;hist().forEach(function(d){set[d]=1});
+ var hoy=new Date();hoy.setHours(0,0,0,0);
+ var lun=new Date(hoy);lun.setDate(lun.getDate()-((hoy.getDay()+6)%7));
+ var gh="",mx=1,filas=[];
+ for(i=7;i>=0;i--){
+  var ini=new Date(lun);ini.setDate(ini.getDate()-i*7);var c=0;
+  for(j=0;j<7;j++){var d=new Date(ini);d.setDate(d.getDate()+j);if(set[dkey(d)])c++}
+  if(c>mx)mx=c;filas.push([ini,c]);
+ }
+ filas.forEach(function(f){
+  gh+='<div class="b"><em>'+(f[1]||"")+'</em><i class="'+(f[1]?"":"cero")+'" style="height:'+(f[1]?Math.round(f[1]/mx*86)+14:2)+'%"></i><span>'+f[0].getDate()+"/"+(f[0].getMonth()+1)+'</span></div>';
+ });
+ g.innerHTML=gh;
+}
+
+/* --- récords --- */
+function pintaRecords(){
+ var box=document.getElementById("recs");if(!box)return;
+ var out=[],id;
+ for(id in EXBY){
+  if(!EXBY.hasOwnProperty(id))continue;
+  var v=Math.max(Number(S.g("g.lw."+id)||0),Number(S.g("g.w."+id)||0));
+  if(v>0)out.push([EXBY[id].n,v]);
+ }
+ out.sort(function(a,b){return b[1]-a[1]});
+ if(!out.length){box.innerHTML='<p class="nada" style="margin:4px 2px">Apenas anotes tus kilos en la pesta&ntilde;a Hoy, aparecen aqu&iacute;.</p>';return}
+ var h="";
+ out.slice(0,8).forEach(function(r){h+='<div class="rec"><b>'+r[0]+'</b><span>'+kg(r[1])+' kg</span></div>'});
+ box.innerHTML=h;
+}
+function pintaProgreso(){pintaSueno();pintaPeso();pintaSemanas();pintaRecords()}
+pintaProgreso();
 
 /* ---------- calculadora de discos ---------- */
 function calcPlates(){
