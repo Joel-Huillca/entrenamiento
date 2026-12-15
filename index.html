@@ -32,7 +32,7 @@ button{transition:transform .08s ease,background .15s ease,color .15s ease,borde
 .stylerow{display:flex;gap:7px;padding:9px 10px;margin-bottom:11px}
 .stylerow button{flex:1;padding:9px 6px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:12.5px;font-weight:650}
 .stylerow button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#120D04}
-.jump{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1px solid #4A3718;background:#1F1708;color:var(--acc);font-size:13.5px;font-weight:650}
+.jump{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));background:color-mix(in srgb,var(--acc) 13%,var(--bg));color:var(--acc);font-size:13.5px;font-weight:650}
 .eyebrow{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:750}
 .lead{margin:6px 0 13px;font-size:14px;color:var(--mut);line-height:1.5}
 .sec{margin-top:28px}
@@ -42,6 +42,304 @@ button{transition:transform .08s ease,background .15s ease,color .15s ease,borde
 </style>
 </head>
 <body>
+<style>
+/* ---------- entrada y primeros pasos ---------- */
+.gate{position:fixed;inset:0;z-index:300;background:var(--bg);overflow-y:auto;
+ display:flex;align-items:center;justify-content:center;
+ padding:26px 20px calc(26px + env(safe-area-inset-bottom))}
+.gate[hidden]{display:none}
+html.gating body{overflow:hidden}
+html.gating .intro{display:none}
+.gin{width:100%;max-width:364px;text-align:center;position:relative}
+.gbar{position:absolute;top:-14px;left:0;right:0;height:3px;border-radius:99px;background:var(--line);overflow:hidden;opacity:0;transition:opacity .3s}
+.gbar.on{opacity:1}
+.gbar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .4s cubic-bezier(.3,1,.4,1)}
+.glogo{width:64px;height:64px;margin:0 auto 16px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+ font-size:22px;font-weight:800;letter-spacing:-.03em;color:#15171D;background-size:cover;background-position:center;
+ background-image:linear-gradient(135deg,#FFD79A 0%,var(--acc) 38%,#E07B4A 68%,var(--acc2) 118%);
+ box-shadow:0 12px 32px -12px rgba(242,163,60,.6)}
+.gtit{font-size:25px;font-weight:800;letter-spacing:-.025em;margin:0;line-height:1.15}
+.gq{font-size:21px;font-weight:750;letter-spacing:-.02em;margin:0 0 20px;line-height:1.25}
+.gsub{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);font-weight:700;margin:6px 0 0}
+.gp{font-size:14px;color:var(--mut);line-height:1.5;margin:14px 0 0}
+.gbtns{margin-top:26px;display:flex;flex-direction:column;align-items:center;gap:9px}
+#gBtn{min-height:44px;display:flex;justify-content:center;width:100%}
+#gBtn>div{margin:0 auto}
+.gprim{width:100%;padding:15px;border-radius:15px;background:var(--acc);color:#15171D;font-size:15.5px;font-weight:750;border:none;margin-top:18px}
+.gprim[disabled]{opacity:.38}
+.gghost{width:100%;padding:14px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);color:var(--txt);font-size:15px;font-weight:700}
+.glink{padding:11px 6px;font-size:14px;font-weight:650;color:var(--mut);background:none;border:none}
+.gleg{font-size:11.5px;color:var(--mut);opacity:.78;line-height:1.5;margin:20px 0 0}
+.gstep{display:none}
+.gstep.on{display:block;animation:gfade .32s ease both}
+@keyframes gfade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.gpick{display:flex;flex-direction:column;gap:9px}
+.gpick button{display:flex;align-items:center;gap:13px;width:100%;padding:16px 16px;border-radius:15px;
+ border:1.5px solid var(--line);background:var(--card);color:var(--txt);font-size:15.5px;font-weight:650;text-align:left}
+.gpick button svg{flex:0 0 22px;width:22px;height:22px;stroke:var(--mut);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gpick button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,var(--bg));color:var(--acc)}
+.gpick button[aria-pressed="true"] svg{stroke:var(--acc)}
+.wrap3{position:relative;height:188px;margin:4px 0 2px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent)}
+.wband{position:absolute;z-index:0;left:0;right:0;top:74px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--acc) 12%,var(--bg));border:1.5px solid color-mix(in srgb,var(--acc) 34%,var(--bg));pointer-events:none}
+.wheel{position:relative;z-index:1;height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wheel::-webkit-scrollbar{display:none}
+.wheel b{display:flex;align-items:center;justify-content:center;height:40px;scroll-snap-align:center;
+ font-size:17px;font-weight:650;color:var(--mut);font-variant-numeric:tabular-nums;transition:color .15s,transform .15s}
+.wheel b.sel{color:var(--acc);font-size:21px;font-weight:800}
+.wpad{height:74px}
+.gnums{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.gnums label{display:flex;align-items:center;gap:10px;padding:0 15px;height:56px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);font-size:14.5px;font-weight:650;color:var(--mut)}
+.gnums label:focus-within{border-color:var(--acc)}
+.gnums input{flex:1;min-width:0;height:100%;border:none;background:none;color:var(--txt);text-align:right;font-size:20px;font-weight:750;font-variant-numeric:tabular-nums;outline:none;-moz-appearance:textfield}
+.gnums input::-webkit-outer-spin-button,.gnums input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.gnums input::placeholder{color:var(--mut);opacity:.33;font-weight:600}
+.gnums label i{font-style:normal;font-size:13px;color:var(--mut);flex:0 0 36px;text-align:left}
+.gerr{font-size:13px;color:var(--bad);margin:12px 0 0;min-height:17px;font-weight:650}
+.gback{position:absolute;top:-6px;left:-6px;width:36px;height:36px;border:none;background:none;color:var(--mut);font-size:21px;line-height:1;display:none}
+.gback.on{display:block}
+.brand .mk.ph{background-size:cover;background-position:center;color:transparent;background-image:none}
+</style>
+<div class="gate" id="gate" hidden>
+ <div class="gin">
+  <div class="gbar" id="gBarW"><i id="gBar"></i></div>
+  <button type="button" class="gback" id="gBack" aria-label="Atrás">&#8249;</button>
+
+  <div class="gstep on" id="gs1">
+   <div class="glogo" id="gLogo">JH</div>
+   <h2 class="gtit" id="gName">Joel Huillca</h2>
+   <p class="gsub">Entrenamiento</p>
+   <p class="gp">Tu jaula, tus pesas y tu cuerpo en 3D.</p>
+   <div class="gbtns">
+    <div id="gBtn"></div>
+    <button type="button" class="gghost" id="gCorreo">Entrar con mi correo</button>
+    <button type="button" class="glink" id="gSinCuenta">Entrar sin cuenta</button>
+   </div>
+   <p class="gleg">Todo se guarda en este tel&eacute;fono. Tus pesos y tus rutinas no salen de aqu&iacute;.</p>
+  </div>
+
+  <div class="gstep" id="gs1b">
+   <h2 class="gq">Tu correo</h2>
+   <div class="gnums">
+    <label style="justify-content:flex-start">
+     <input id="gMail" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com" style="text-align:left;font-size:16px;font-weight:650">
+    </label>
+   </div>
+   <p class="gp">Solo sirve para ponerle tu nombre al perfil en este tel&eacute;fono.</p>
+   <button type="button" class="gprim" id="gMailOk">Continuar</button>
+  </div>
+
+  <div class="gstep" id="gs2">
+   <h2 class="gq">&iquest;Cu&aacute;l es tu g&eacute;nero?</h2>
+   <div class="gpick" id="gGen">
+    <button type="button" data-v="m" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.2"/><path d="M12 14.2V21M9 18h6"/></svg>Mujer</button>
+    <button type="button" data-v="h" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="14" r="5.2"/><path d="M14 10l6-6M15 4h5v5"/></svg>Hombre</button>
+    <button type="button" data-v="x" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="4.6"/><path d="M12 9.4V3M9.4 5.2L12 3l2.6 2.2"/></svg>No binario</button>
+   </div>
+   <p class="gp">Solo cambia el cuerpo del visor y el c&aacute;lculo de calor&iacute;as.</p>
+  </div>
+
+  <div class="gstep" id="gs3">
+   <h2 class="gq">&iquest;En qu&eacute; a&ntilde;o naciste?</h2>
+   <div class="wrap3"><div class="wband"></div><div class="wheel" id="gYear"></div></div>
+   <button type="button" class="gprim" id="gYearOk">Continuar</button>
+  </div>
+
+  <div class="gstep" id="gs4">
+   <h2 class="gq">&iquest;Qu&eacute; quieres lograr?</h2>
+   <div class="gpick" id="gObj">
+    <button type="button" data-v="masa" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg>Ganar m&uacute;sculo</button>
+    <button type="button" data-v="peso" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 20h14l-2-9H7z"/><path d="M12 11V7M9.5 7h5"/><path d="M17 17l3-3"/></svg>Bajar de peso</button>
+    <button type="button" data-v="tono" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 16c3-7 5-9 8-9s5 2 8 9"/><path d="M8 20h8"/></svg>Tonificar</button>
+    <button type="button" data-v="fuerza" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M13 3l-7 10h5l-1 8 7-10h-5z"/></svg>Ser m&aacute;s fuerte</button>
+   </div>
+  </div>
+
+  <div class="gstep" id="gs5">
+   <h2 class="gq">Tu estatura y tu peso</h2>
+   <div class="gnums">
+    <label>Estatura<input id="gAlt" type="number" inputmode="numeric" min="120" max="230" step="1" placeholder="170"><i>cm</i></label>
+    <label>Peso<input id="gPeso" type="number" inputmode="decimal" min="30" max="250" step="0.5" placeholder="75"><i>kg</i></label>
+   </div>
+   <p class="gerr" id="gErr"></p>
+   <button type="button" class="gprim" id="gListo">Empezar</button>
+   <button type="button" class="glink" id="gSaltar">Saltar por ahora</button>
+  </div>
+
+ </div>
+</div>
+<script>
+/* ---------- entrada: Google + primeros pasos (independiente del motor 3D) ---------- */
+(function(){
+ var CID="613560987421-e1j1dp3hb5ighmng0jo42rdcahpdrkf8.apps.googleusercontent.com";
+ function LS(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ function LSs(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ var lista=(function(){try{return JSON.parse(LS("gp.lista")||"null")||["Joel"]}catch(e){return ["Joel"]}})();
+ var perfil=LS("gp.actual")||lista[0];
+ function pk(k){return "p."+perfil+"."+k}
+ function get(k){var v=LS(pk(k));if(v===null&&perfil===lista[0])v=LS(k);return v}
+ function set(k,v){LSs(pk(k),v)}
+
+ /* tema temprano: sin esto el día arranca con un destello negro */
+ var TH={
+  noche:{bg:"#15171D",bg2:"#1B1E26",card:"#1E222B",card2:"#262B36",line:"#333948",txt:"#EEF0F5",mut:"#98A0B0",acc:"#F2A33C"},
+  dia:{bg:"#F1F2F5",bg2:"#FFFFFF",card:"#FFFFFF",card2:"#F6F7FA",line:"#E0E3E9",txt:"#171A20",mut:"#6B7280",acc:"#D97A24"},
+  titanio:{bg:"#26262A",bg2:"#2E2F34",card:"#303036",card2:"#393940",line:"#4A4A53",txt:"#F1EFEA",mut:"#A8A59E",acc:"#CFA84A"}};
+ var thid=get("g.theme")||"dia",th=TH[thid]||TH.dia,rs=document.documentElement.style,k;
+ for(k in th)rs.setProperty("--"+k,th[k]);
+ var oscuro=(thid!=="dia");
+
+ var gate=document.getElementById("gate");
+ if(get("g.onb")||!gate)return;
+ document.documentElement.classList.add("gating");
+ gate.hidden=false;
+
+ var nombreApp=get("g.name")||"Joel Huillca";
+ document.getElementById("gName").textContent=nombreApp;
+ var ini=nombreApp.trim().split(/\s+/).map(function(w){return w.charAt(0)}).join("").slice(0,2).toUpperCase();
+ document.getElementById("gLogo").textContent=ini||"JH";
+
+ function jwt(t){
+  try{
+   var b=String(t).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+   while(b.length%4)b+="=";
+   var s=atob(b),p="",i;
+   for(i=0;i<s.length;i++)p+="%"+("00"+s.charCodeAt(i).toString(16)).slice(-2);
+   return JSON.parse(decodeURIComponent(p));
+  }catch(e){return null}
+ }
+
+ /* ---- navegación entre pasos ---- */
+ var ORD=["gs1","gs1b","gs2","gs3","gs4","gs5"],pila=["gs1"],D={};
+ ORD.forEach(function(id){D[id]=document.getElementById(id)});
+ var barW=document.getElementById("gBarW"),bar=document.getElementById("gBar"),back=document.getElementById("gBack");
+ function ve(id){
+  var ant=pila[pila.length-1];
+  if(ant!==id){D[ant].classList.remove("on");D[id].classList.add("on");pila.push(id)}
+  pinta();try{gate.scrollTop=0}catch(e){}
+ }
+ function atras(){
+  if(pila.length<2)return;
+  D[pila.pop()].classList.remove("on");
+  D[pila[pila.length-1]].classList.add("on");
+  pinta();
+ }
+ function pinta(){
+  var id=pila[pila.length-1],n={gs1:0,gs1b:0,gs2:1,gs3:2,gs4:3,gs5:4}[id];
+  barW.classList.toggle("on",n>0);
+  bar.style.width=(n/4*100)+"%";
+  back.classList.toggle("on",pila.length>1);
+ }
+ back.addEventListener("click",atras);
+
+ /* ---- paso 1: entrar ---- */
+ var datos={};
+ function entro(nom,foto){
+  if(nom)set("g.user",nom);
+  if(foto)set("g.foto",foto);
+  ve("gs2");
+ }
+ document.getElementById("gSinCuenta").addEventListener("click",function(){ve("gs2")});
+ document.getElementById("gCorreo").addEventListener("click",function(){ve("gs1b")});
+ document.getElementById("gMailOk").addEventListener("click",function(){
+  var v=(document.getElementById("gMail").value||"").trim();
+  if(v)set("g.user",v.split("@")[0]);
+  ve("gs2");
+ });
+
+ /* ---- paso 2: género ---- */
+ function elige(cont,campo,luego){
+  document.getElementById(cont).addEventListener("click",function(e){
+   var b=e.target.closest("button[data-v]");if(!b)return;
+   var bs=this.querySelectorAll("button"),i;
+   for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i]===b?"true":"false");
+   datos[campo]=b.dataset.v;
+   setTimeout(function(){luego()},170);
+  });
+ }
+ elige("gGen","sexo",function(){ve("gs3")});
+ elige("gObj","obj",function(){ve("gs5")});
+
+ /* ---- paso 3: año de nacimiento ---- */
+ var wh=document.getElementById("gYear"),ahora=new Date().getFullYear(),h="",y;
+ for(y=ahora-13;y>=ahora-85;y--)h+="<b data-y='"+y+"'>"+y+"</b>";
+ wh.innerHTML='<div class="wpad"></div>'+h+'<div class="wpad"></div>';
+ var items=wh.querySelectorAll("b"),selY=ahora-28,tmr=0;
+ function marca(){
+  var idx=Math.round(wh.scrollTop/40),i;
+  for(i=0;i<items.length;i++)items[i].classList.toggle("sel",i===idx);
+  if(items[idx])selY=Number(items[idx].dataset.y);
+ }
+ wh.addEventListener("scroll",function(){clearTimeout(tmr);tmr=setTimeout(marca,60)});
+ wh.addEventListener("click",function(e){
+  var b=e.target.closest("b[data-y]");if(!b)return;
+  wh.scrollTo({top:b.offsetTop-74,behavior:"smooth"});
+ });
+ function ponAnio(){
+  var i=(ahora-13)-selY;
+  wh.scrollTop=i*40;marca();
+ }
+
+ /* ---- paso 5: medidas ---- */
+ var iA=document.getElementById("gAlt"),iP=document.getElementById("gPeso"),err=document.getElementById("gErr");
+ function cerrar(){
+  gate.hidden=true;document.documentElement.classList.remove("gating");
+  try{window.__onbListo&&window.__onbListo()}catch(e){}
+ }
+ function guardar(saltado){
+  var o={v:2,saltado:!!saltado,fecha:Date.now()};
+  if(datos.sexo)o.sexo=datos.sexo;
+  if(datos.obj)o.obj=datos.obj;
+  if(datos.anio){o.anio=datos.anio;o.edad=ahora-datos.anio}
+  if(!saltado){
+   var a=parseInt(iA.value,10),p=parseFloat(iP.value);
+   if(a>=120&&a<=230)o.alt=a;
+   if(p>=30&&p<=250)o.peso=p;
+  }
+  set("g.onb",JSON.stringify(o));
+  cerrar();
+ }
+ document.getElementById("gYearOk").addEventListener("click",function(){datos.anio=selY;ve("gs4")});
+ document.getElementById("gListo").addEventListener("click",function(){
+  var p=parseFloat(iP.value);
+  if(!(p>=30&&p<=250)){err.textContent="Escribe tu peso, o toca Saltar.";return}
+  guardar(false);
+ });
+ document.getElementById("gSaltar").addEventListener("click",function(){guardar(true)});
+
+ /* el scroll de la rueda necesita que el paso esté visible para medir */
+ var obs=setInterval(function(){
+  if(D.gs3.classList.contains("on")&&wh.clientHeight>0&&!wh.dataset.listo){wh.dataset.listo="1";ponAnio()}
+ },120);
+ setTimeout(function(){clearInterval(obs)},60000);
+
+ /* ---- Google ---- */
+ var listo=false;
+ function sinRed(msg){
+  if(listo)return;
+  var c=document.getElementById("gBtn");
+  if(c)c.innerHTML='<p class="gleg" style="margin:0">'+(msg||"Entrar con Google necesita internet.")+'</p>';
+ }
+ function pintaG(){
+  if(!(window.google&&google.accounts&&google.accounts.id))return sinRed();
+  try{
+   google.accounts.id.initialize({client_id:CID,callback:function(r){
+     var p=jwt(r&&r.credential);
+     entro(p&&p.name,p&&p.picture);
+    },auto_select:false,itp_support:true,use_fedcm_for_prompt:true});
+   var c=document.getElementById("gBtn"),w=Math.max(240,Math.min(360,c.clientWidth||300));
+   google.accounts.id.renderButton(c,{theme:oscuro?"filled_black":"outline",size:"large",
+     shape:"pill",text:"continue_with",logo_alignment:"center",locale:"es",width:w});
+   listo=true;
+  }catch(e){sinRed()}
+ }
+ var sc=document.createElement("script");
+ sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.defer=true;
+ sc.onload=pintaG;sc.onerror=function(){sinRed()};
+ document.head.appendChild(sc);
+ setTimeout(function(){if(!listo)sinRed()},6000);
+})();
+</script>
+
 <div class="wrap">
 
 <style>
@@ -115,6 +413,18 @@ button{transition:transform .08s ease,background .15s ease,color .15s ease,borde
  </div>
  <p class="n">Cada perfil guarda sus propios ejercicios, pesos y preferencias. Sirve para que un amigo use la app sin mezclar sus datos con los tuyos.</p>
 
+ <div class="lab">Tus datos</div>
+ <div class="opts" id="dtSex">
+  <button type="button" data-s="h" aria-pressed="false">Hombre</button>
+  <button type="button" data-s="m" aria-pressed="false">Mujer</button>
+ </div>
+ <div class="inv">
+  <label>Edad<input type="number" id="dtEdad" inputmode="numeric" min="12" max="99" step="1"></label>
+  <label>Estatura cm<input type="number" id="dtAlt" inputmode="numeric" min="120" max="230" step="1"></label>
+  <label>Peso kg<input type="number" id="dtPeso" inputmode="decimal" min="30" max="250" step="0.5"></label>
+ </div>
+ <p class="n" id="dtNota"></p>
+
  <div class="lab">Mis ejercicios</div>
  <div id="misLista" class="mislista"></div>
  <div class="misform">
@@ -146,6 +456,19 @@ button{transition:transform .08s ease,background .15s ease,color .15s ease,borde
 </header>
 
 <style>
+.racha{padding:15px 16px 16px;margin-bottom:13px}
+.rtop{display:flex;align-items:baseline;gap:9px;margin-bottom:13px}
+.rtop .f{font-size:24px;line-height:1}
+.rtop b{font-size:27px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+.rtop i{font-style:normal;font-size:13.5px;color:var(--mut);font-weight:600}
+.rtop em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);font-weight:650}
+.rcal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.rcal span{font-size:9.5px;color:var(--mut);text-align:center;font-weight:700;padding-bottom:2px}
+.rcal i{aspect-ratio:1;border-radius:7px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;color:var(--mut);font-weight:650;font-variant-numeric:tabular-nums}
+.rcal i.on{background:var(--acc);border-color:var(--acc);color:#120D04}
+.rcal i.hoy{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--acc)}
+.rcal i.off{opacity:.3}
+.streak b{display:flex;align-items:center;gap:4px;justify-content:flex-end}
 .chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:0 0 auto;min-width:46px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:13.5px;font-weight:650}
@@ -168,12 +491,12 @@ button{transition:transform .08s ease,background .15s ease,color .15s ease,borde
 .last b{color:var(--txt);font-weight:650}
 .wt{display:flex;align-items:center;gap:9px;padding:0 15px 13px}
 .wt button{width:42px;height:42px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.wt input{flex:1;min-width:0;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#0E0E12;color:var(--txt);font-size:16px;font-weight:650;text-align:center;font-variant-numeric:tabular-nums}
+.wt input{flex:1;min-width:0;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px;font-weight:650;text-align:center;font-variant-numeric:tabular-nums}
 .wt .u{font-size:13px;color:var(--mut);flex:0 0 auto}
 .sets{display:flex;gap:8px;padding:0 15px 15px;flex-wrap:wrap}
-.sets button{flex:1;min-width:52px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:#0E0E12;color:var(--mut);font-size:14px;font-weight:700}
+.sets button{flex:1;min-width:52px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--mut);font-size:14px;font-weight:700}
 .sets button.done{background:var(--acc);border-color:var(--acc);color:#120D04}
-.up{margin:0 15px 14px;padding:10px 12px;border-radius:11px;background:#10251A;border:1px solid #1F5A3C;color:var(--ok);font-size:13px;font-weight:650}
+.up{margin:0 15px 14px;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--ok) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--ok) 42%,var(--bg));color:var(--ok);font-size:13px;font-weight:650}
 .restday{padding:26px 18px;text-align:center}
 .restday .big{font-size:30px;margin-bottom:8px}
 .restday p{margin:0;color:var(--mut);font-size:14px;line-height:1.55}
@@ -186,10 +509,11 @@ button{transition:transform .08s ease,background .15s ease,color .15s ease,borde
 .remrow{display:flex;gap:9px;align-items:center}
 .remrow input{flex:0 0 auto;padding:10px 12px;border-radius:11px;border:1px solid var(--line);
  background:var(--bg2);color:var(--txt);font-size:15px;font-variant-numeric:tabular-nums}
-.remrow button{flex:1;padding:12px;border-radius:12px;border:1px solid #4A3718;background:#1F1708;
+.remrow button{flex:1;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));background:color-mix(in srgb,var(--acc) 13%,var(--bg));
  color:var(--acc);font-size:13.5px;font-weight:700}
 .remnote{margin:11px 0 0;font-size:12.5px;color:var(--mut);line-height:1.5}
   </style>
+  <div class="card racha" id="rachaBox"></div>
   <div class="chips" id="dayChips"></div>
   <div id="sessBox"></div>
   <div class="card rem">
@@ -219,18 +543,18 @@ body.panon .hero canvas,body.panon #a3host canvas{touch-action:none}
 .hint.ido{opacity:0}
 .views{position:absolute;right:11px;top:52px;display:flex;gap:6px;z-index:2;flex-wrap:wrap;justify-content:flex-end;max-width:62%}
 .views button{padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--glass);color:var(--onglass);font-size:11.5px;font-weight:650}
-.views button[aria-pressed="true"]{color:var(--acc);border-color:#4A3718;background:#1F1708}
+.views button[aria-pressed="true"]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 38%,var(--bg));background:color-mix(in srgb,var(--acc) 13%,var(--bg))}
 .play{flex:0 0 42px;height:42px;border-radius:50%;background:var(--acc);color:#120D04;font-size:14px;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 3px 14px rgba(0,0,0,.5)}
 .scrub{flex:1;-webkit-appearance:none;appearance:none;height:5px;border-radius:99px;background:var(--line);outline:none}
-.scrub::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid #0E0E12}
-.scrub::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid #0E0E12}
+.scrub::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}
+.scrub::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}
 .exi{padding:16px}
 .exi h3{font-size:17px;margin:0 0 9px}
 .works{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
-.works span{font-size:12px;font-weight:650;padding:4px 10px;border-radius:999px;background:#1F1708;border:1px solid #4A3718;color:var(--acc)}
+.works span{font-size:12px;font-weight:650;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--acc) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));color:var(--acc)}
 .cue2{margin:0;font-size:14.5px;line-height:1.5}
 .cue2 b{color:var(--acc);font-weight:650}
-.err2{color:var(--txt);margin:11px 0 0;padding:10px 12px;background:#1C1008;border:1px solid #4A2A1C;border-radius:11px;font-size:13.5px;color:#D9B4A8;line-height:1.45}
+.err2{color:var(--txt);margin:11px 0 0;padding:10px 12px;background:color-mix(in srgb,var(--bad) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--bad) 40%,var(--bg));border-radius:11px;font-size:13.5px;color:var(--txt);line-height:1.45}
 .err2 b{color:var(--bad);font-weight:700}
 .rk{margin:10px 0 0;font-size:13.5px;color:var(--mut);line-height:1.5}
 .rk b{color:var(--acc);font-weight:650}
@@ -316,7 +640,7 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .a3leg{display:flex;gap:12px;justify-content:center;margin:7px 0 2px;font-size:11.5px;color:var(--mut)}
 .a3leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .anwork{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 9px}
-.anwork span{font-size:12px;font-weight:650;color:var(--acc);background:#2A2012;border:1px solid #4A3718;padding:4px 10px;border-radius:999px}
+.anwork span{font-size:12px;font-weight:650;color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));padding:4px 10px;border-radius:999px}
 .an3d{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:650;margin:22px 0 -2px;text-align:center}
 .charrow{display:flex;gap:7px;padding:9px 10px;margin:9px 0 11px}
 .charrow button{flex:1;padding:9px 6px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:12.5px;font-weight:650}
@@ -447,7 +771,7 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .qa button i{display:block;font-style:normal;color:var(--acc);font-size:11.5px;font-weight:700;margin-top:2px}
 .qa .clr{flex:1 1 100%;color:var(--mut);background:none;border-style:dashed;font-weight:600}
 .cre{display:flex;gap:13px;padding:15px 16px}
-.cre .n{flex:0 0 54px;height:54px;border-radius:13px;background:#1F1708;border:1px solid #4A3718;color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;text-align:center;line-height:1.1}
+.cre .n{flex:0 0 54px;height:54px;border-radius:13px;background:color-mix(in srgb,var(--acc) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;text-align:center;line-height:1.1}
 .cre div b{display:block;font-size:15px;margin-bottom:4px}
 .cre div p{margin:0;font-size:13.5px;color:var(--mut);line-height:1.5}
 .hh{padding:15px 16px 2px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:750}
@@ -463,113 +787,122 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .blk p strong{color:var(--acc);font-weight:650}
 </style>
 <section class="pane" id="p-comida">
-  <div class="eyebrow">Proteína de hoy</div>
-  <p class="lead">Toca lo que vayas comiendo. Se reinicia solo cada día.</p>
-  <div class="card">
-    <div class="prot">
-      <div class="big"><span id="pNow">0</span> g</div>
-      <div class="of">de 150 g · te faltan <span id="pLeft">150</span></div>
-      <div class="bar"><i id="pBar" style="width:0%"></i></div>
+<style>
+.dia{padding:15px 16px 16px;display:flex;gap:14px;align-items:center}
+.dring{flex:0 0 84px;position:relative;width:84px;height:84px}
+.dring svg{transform:rotate(-90deg)}
+.dring i{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal}
+.dring i b{font-size:21px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1}
+.dring i span{font-size:10px;color:var(--mut);font-weight:650;margin-top:1px}
+.dside{flex:1;min-width:0}
+.dside h3{font-size:13.5px;font-weight:700;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.dside h3 em{font-style:normal;font-size:12px;color:var(--mut);font-weight:650}
+.vasos{display:flex;gap:5px}
+.vasos button{flex:1;aspect-ratio:.62;max-width:26px;border-radius:5px 5px 7px 7px;border:1.5px solid var(--line);background:var(--card2);padding:0}
+.vasos button.on{background:#5BA9DE;border-color:#4A94C6}
+.fcar{display:flex;gap:11px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fcar::-webkit-scrollbar{display:none}
+.fc{flex:0 0 76%;max-width:280px;scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px;display:flex;flex-direction:column}
+.fc svg{width:74px;height:74px;display:block;margin:0 auto 8px}
+.fc .nm{display:flex;align-items:baseline;gap:7px;justify-content:center;margin-bottom:9px}
+.fc .nm b{font-size:16px;font-weight:750;letter-spacing:-.01em}
+.fc .nm span{font-size:12.5px;color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}
+.fc p{margin:0;font-size:13px;line-height:1.48;color:var(--mut);flex:1}
+.fc p b{color:var(--txt);font-weight:700}
+.fc cite{display:block;font-style:normal;font-size:10.5px;color:var(--mut);opacity:.7;margin-top:7px;letter-spacing:.02em}
+.fc .add{margin-top:11px;padding:11px;border-radius:12px;border:none;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--acc);font-size:14px;font-weight:750}
+.fc .add.hecho{background:var(--acc);color:#15171D}
+.seg2{display:flex;gap:6px;padding:4px;background:var(--card2);border:1px solid var(--line);border-radius:13px;margin-bottom:13px}
+.seg2 button{flex:1;padding:9px;border-radius:10px;border:none;background:none;color:var(--mut);font-size:13.5px;font-weight:700}
+.seg2 button[aria-pressed="true"]{background:var(--card);color:var(--txt);box-shadow:0 1px 4px rgba(0,0,0,.09)}
+.gchips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.gchips::-webkit-scrollbar{display:none}
+.gchips button{flex:0 0 auto;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:13.5px;font-weight:650}
+.gchips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#120D04}
+.guia{padding:15px 16px}
+.guia h4{margin:0 0 4px;font-size:15.5px;font-weight:750}
+.guia .pq{margin:0 0 12px;font-size:13px;color:var(--mut);line-height:1.45}
+.guia ul{margin:0;padding:0;list-style:none}
+.guia li{position:relative;padding:0 0 9px 20px;font-size:14px;line-height:1.5}
+.guia li:last-child{padding-bottom:0}
+.guia li:before{content:"";position:absolute;left:3px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.guia li b{font-weight:700}
+.guia cite{display:block;font-style:normal;font-size:11px;color:var(--mut);opacity:.75;margin-top:12px}
+</style>
+
+  <div class="card dia">
+    <div class="dring" id="dRing"></div>
+    <div class="dside">
+      <h3>Agua <em id="aTxt">0 de 8</em></h3>
+      <div class="vasos" id="vasos"></div>
     </div>
-    <div class="qa" id="qa"></div>
   </div>
-  <div class="card cre" style="margin-top:12px">
-    <div class="n">3-5<br>g</div>
-    <div><b>Creatina: todos los días</b><p>También los días que no entrenas, y a cualquier hora. No necesitas fase de carga. Con agua, y toma harto líquido en el día. Vas a subir 1 o 2 kilos la primera semana: es agua dentro del músculo, no grasa.</p></div>
+
+  <div class="eyebrow" style="margin-top:20px">Toca lo que comiste</div>
+  <div class="seg2" id="segDieta">
+    <button type="button" data-d="normal" aria-pressed="true">Normal</button>
+    <button type="button" data-d="vegano" aria-pressed="false">Vegano</button>
   </div>
-  <div class="card" style="margin-top:12px" id="mealBox"></div>
-  <div class="card blk" style="margin-top:12px">
-    <p><strong>¿Pollo u otra cosa?</strong> El pollo aparece seguido porque es la proteína más barata por gramo. El huevo, el atún en lata y las legumbres rinden igual de bien y cuestan menos todavía. No importa cuál comas: importa que en cada comida haya uno.</p>
-    <p>Los días que no entrenas te falta el batido de después: agrega un huevo al desayuno o media lata de atún a la cena.</p>
-  </div>
+  <div class="fcar" id="fcar"></div>
+  <button type="button" class="gghost" id="protCero" style="width:100%;padding:11px;border-radius:12px;font-size:13px;color:var(--mut);border:1px solid var(--line);background:var(--card);font-weight:650">Empezar el día de nuevo</button>
+
+  <div class="eyebrow" style="margin-top:26px">Gu&iacute;as</div>
+  <div class="gchips" id="gchips"></div>
+  <div class="card guia" id="guiaBox"></div>
+
+  <div class="card" style="margin-top:20px" id="mealBox"></div>
+
 <style>
 .hands{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.hand{padding:14px 12px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:12px}
-.hand svg{width:52px;height:52px;display:block;margin:0 auto 8px}
-.hand b{display:block;font-size:14.5px;font-weight:650}
-.hand span{display:block;font-size:12.5px;color:var(--mut);margin-top:4px;line-height:1.4}
-.hand em{display:block;font-style:normal;color:var(--acc);font-weight:700;font-size:13px;margin-top:5px;font-variant-numeric:tabular-nums}
-.blk{padding:16px;margin-top:12px}
-.blk p{margin:0 0 10px;font-size:14px;line-height:1.55}
-.blk p:last-child{margin-bottom:0}
-.blk p strong{color:var(--acc);font-weight:650}
-.scoopline{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-top:12px}
-.scoopline svg{flex:0 0 46px}
-.scoopline div b{display:block;font-size:15px}
-.scoopline div span{font-size:13.5px;color:var(--mut)}
+.hand{padding:14px 12px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.hand svg{width:46px;height:46px;display:block;margin:0 auto 7px}
+.hand b{display:block;font-size:14px;font-weight:700}
+.hand span{display:block;font-size:12px;color:var(--mut);margin-top:3px;line-height:1.35}
+.hand em{display:block;font-style:normal;color:var(--acc);font-weight:750;font-size:12.5px;margin-top:5px;font-variant-numeric:tabular-nums}
 </style>
 <section class="sec">
-  <h2>Cuánto comer, sin pesa</h2>
-  <p class="lead">Tu propia mano es la medida. Va contigo a todas partes y no se equivoca tanto como crees.</p>
+  <h2>Medir con la mano</h2>
+  <p class="lead">Tu mano va contigo a todas partes.</p>
   <div class="hands">
     <div class="hand">
-      <svg viewBox="0 0 60 60" fill="none" stroke="#F2A33C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="17" y="24" width="26" height="26" rx="8" fill="#1F1708"/>
-        <path d="M21 24V14M27.5 24V11M34 24V11.5M40.5 24V15"/>
-        <path d="M17 32l-6 4" />
+      <svg viewBox="0 0 60 60" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="17" y="24" width="26" height="26" rx="8" fill="color-mix(in srgb,var(--acc) 13%,var(--bg))"/>
+        <path d="M21 24V14M27.5 24V11M34 24V11.5M40.5 24V15"/><path d="M17 32l-6 4"/>
       </svg>
-      <b>Palma</b><span>Pollo, carne, pescado, atún</span><em>≈ 30 g de proteína</em>
+      <b>Palma</b><span>Pollo, carne, pescado</span><em>30 g de prote&iacute;na</em>
     </div>
     <div class="hand">
-      <svg viewBox="0 0 60 60" fill="none" stroke="#F2A33C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="14" y="18" width="32" height="27" rx="11" fill="#1F1708"/>
-        <path d="M21 27h18M21 34h18"/>
+      <svg viewBox="0 0 60 60" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="14" y="18" width="32" height="27" rx="11" fill="color-mix(in srgb,var(--acc) 13%,var(--bg))"/><path d="M21 27h18M21 34h18"/>
       </svg>
-      <b>Puño</b><span>Verduras, ensalada</span><em>sin límite</em>
+      <b>Pu&ntilde;o</b><span>Verduras, ensalada</span><em>sin l&iacute;mite</em>
     </div>
     <div class="hand">
-      <svg viewBox="0 0 60 60" fill="none" stroke="#F2A33C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M13 26c0 11 7.6 18 17 18s17-7 17-18" fill="#1F1708"/>
-        <path d="M13 26c0-4 3-6 5-6M47 26c0-4-3-6-5-6"/>
+      <svg viewBox="0 0 60 60" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M13 26c0 11 7.6 18 17 18s17-7 17-18" fill="color-mix(in srgb,var(--acc) 13%,var(--bg))"/><path d="M13 26c0-4 3-6 5-6M47 26c0-4-3-6-5-6"/>
       </svg>
-      <b>Mano ahuecada</b><span>Arroz, papas, fideos, pan</span><em>1 por comida</em>
+      <b>Mano ahuecada</b><span>Arroz, papas, fideos</span><em>1 por comida</em>
     </div>
     <div class="hand">
-      <svg viewBox="0 0 60 60" fill="none" stroke="#F2A33C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="23" y="16" width="15" height="29" rx="7.5" fill="#1F1708"/>
-        <path d="M23 33h15"/>
+      <svg viewBox="0 0 60 60" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="23" y="16" width="15" height="29" rx="7.5" fill="color-mix(in srgb,var(--acc) 13%,var(--bg))"/><path d="M23 33h15"/>
       </svg>
-      <b>Pulgar</b><span>Aceite, palta, maní, mantequilla</span><em>1 a 2 por comida</em>
+      <b>Pulgar</b><span>Aceite, palta, man&iacute;</span><em>1 a 2 por comida</em>
     </div>
-  </div>
-
-  <div class="card blk">
-    <p><strong>¿Necesitas comprar una pesa de gramos? No.</strong> El scoop del tarro ya mide tu proteína en polvo exacta, y para la comida la mano alcanza de sobra. Una pesa de cocina sirve si algún día quieres afinar, pero no es lo que decide si creces o no.</p>
-    <p>Lo que sí decide: que en <strong>cada una de tus comidas haya una palma de proteína</strong>. Desayuno, almuerzo y cena. Con eso más los 2 scoops llegas a tus 150 g casi sin pensarlo.</p>
-  </div>
-
-  <div class="card scoopline">
-    <svg viewBox="0 0 46 46" fill="none" stroke="#F2A33C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M11 16h20v16a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z" fill="#1F1708"/>
-      <path d="M11 16h20M31 20h7"/>
-      <path d="M13 22h16" stroke-dasharray="2 3" opacity=".7"/>
-    </svg>
-    <div><b>1 scoop al ras = 30 g = 25 g de proteína</b><span>Al ras, no copeteado. 2 los días de pesas, 1 los días libres.</span></div>
   </div>
 </section>
-
-<style>
-.foot{margin-top:34px;padding:16px;font-size:13.5px;color:var(--mut);line-height:1.6}
-.foot b{color:var(--txt)}
-</style>
-<div class="card foot">
-  <p style="margin:0 0 12px"><a href="https://claude.ai/artifact/783G61UZm34BYCzvC2Tf9G" style="color:#F2A33C;font-weight:650;text-decoration:none">Ir al plan semanal &rarr;</a> &nbsp;<span style="font-size:12.5px">(ahí anotas el peso de cada sesión)</span></p>
-  <p style="margin:0"><b>Un límite honesto de estos dibujos:</b> te enseñan el recorrido, no los detalles finos de tu espalda o tus rodillas. En sentadilla y peso muerto eso importa. Grábate o sácate una foto en la posición de abajo y mándamela: ahí sí te puedo corregir lo que el dibujo no alcanza a mostrar.</p>
-</div>
-
-
 </section>
 
 <style>
 .pc{padding:15px 16px 17px}
 .pc .tgt{display:flex;align-items:center;gap:9px;margin-bottom:14px}
 .pc .tgt button{width:42px;height:42px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:19px;font-weight:700}
-.pc .tgt input{flex:1;min-width:0;height:42px;border-radius:12px;border:1px solid var(--line);background:#0E0E12;color:var(--txt);text-align:center;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
-.pc .out{padding:13px 14px;border-radius:12px;background:#1F1708;border:1px solid #4A3718;font-size:14.5px;line-height:1.5;color:var(--acc);font-weight:650}
+.pc .tgt input{flex:1;min-width:0;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);text-align:center;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.pc .out{padding:13px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));font-size:14.5px;line-height:1.5;color:var(--acc);font-weight:650}
 .pc .out small{display:block;color:var(--mut);font-weight:500;font-size:12.5px;margin-top:5px}
 .inv{display:flex;gap:8px;margin-top:14px}
 .inv label{flex:1;text-align:center;font-size:11.5px;color:var(--mut)}
-.inv input{width:100%;height:38px;margin-top:5px;border-radius:10px;border:1px solid var(--line);background:#0E0E12;color:var(--txt);text-align:center;font-size:15px;font-weight:650}
+.inv input{width:100%;height:38px;margin-top:5px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);text-align:center;font-size:15px;font-weight:650}
 </style>
 <section class="pane" id="p-jaula">
   <style>
@@ -579,7 +912,7 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .legend{margin-top:10px}
 .lrow{display:flex;gap:11px;padding:13px 14px;border-bottom:1px solid var(--line)}
 .lrow:last-child{border-bottom:none}
-.lnum{flex:0 0 23px;height:23px;border-radius:7px;background:#1F1708;border:1px solid #4A3718;color:var(--acc);font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.lnum{flex:0 0 23px;height:23px;border-radius:7px;background:color-mix(in srgb,var(--acc) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));color:var(--acc);font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .lb b{display:block;font-size:15px;font-weight:650;margin-bottom:3px}
 .lb p{margin:0;font-size:13.5px;color:var(--mut);line-height:1.45}
 </style>
@@ -730,11 +1063,11 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .nav button{flex:1;padding:10px 2px 11px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut);font-size:10.5px;font-weight:650;letter-spacing:.01em}
 .nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .nav button[aria-pressed="true"]{color:var(--acc)}
-.rest{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));z-index:45;display:none;align-items:center;gap:12px;padding:12px 16px;background:#1F1708;border-top:1px solid #4A3718}
+.rest{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));z-index:45;display:none;align-items:center;gap:12px;padding:12px 16px;background:color-mix(in srgb,var(--acc) 13%,var(--bg));border-top:1px solid #4A3718}
 .rest.on{display:flex}
 .rest b{font-size:22px;color:var(--acc);font-variant-numeric:tabular-nums;font-weight:750;min-width:58px}
 .rest span{flex:1;font-size:13px;color:var(--acc)}
-.rest button{padding:9px 14px;border-radius:10px;border:1px solid #4A3718;color:var(--acc);font-size:13px;font-weight:650}
+.rest button{padding:9px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));color:var(--acc);font-size:13px;font-weight:650}
 </style>
 <div class="rest" id="restBar"><b id="restT">0:00</b><span>Descanso entre series</span><button type="button" id="restSkip">Saltar</button></div>
 <nav class="nav" id="nav"></nav>
@@ -7336,6 +7669,18 @@ function guardaPerfiles(){try{localStorage.setItem("gp.lista",JSON.stringify(PER
 /* ejercicios propios del perfil */
 function misEj(){try{return JSON.parse(LSget("g.mis")||"[]")||[]}catch(e){return []}}
 function guardaMis(a){LSset("g.mis",JSON.stringify(a))}
+/* ---------- datos de la persona (primeros pasos) ---------- */
+var ONB=(function(){try{return JSON.parse(LSget("g.onb")||"null")||{}}catch(e){return {}}})();
+function guardaOnb(){try{LSset("g.onb",JSON.stringify(ONB))}catch(e){}}
+/* 1,6 a 2,2 g por kilo es el rango con respaldo para ganar musculo (Morton 2018). Usamos 1,9. */
+function metaProt(){
+ var kg=Number(ONB.peso)||0;
+ if(!(kg>=30&&kg<=250))return 150;
+ return Math.max(80,Math.min(220,Math.round(kg*1.9/5)*5));
+}
+function esMujer(){return ONB.sexo==="m"}
+function usuarioNom(){return LSget("g.user")||""}
+function usuarioFoto(){return LSget("g.foto")||""}
 function b64buf(t){var bin=atob(t),u8=new Uint8Array(bin.length);
  for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return u8.buffer}
 /* ====== catalogo de ejercicios ====== */
@@ -8256,7 +8601,7 @@ TABS.forEach(function(t){
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[t[0]]+'</svg>'+t[1];
  b.addEventListener("click",function(){go(t[0])});nav.appendChild(b);
 });
-var HEAD={hoy:["Hoy",""],mover:["Movimientos","Cómo se hace cada uno"],cuerpo:["Tu cuerpo","Dónde está cada músculo"],comida:["Comida","150 g de proteína al día"],jaula:["Tu jaula","Cómo montar cada ejercicio"]};
+var HEAD={hoy:["Hoy",""],mover:["Movimientos","Cómo se hace cada uno"],cuerpo:["Tu cuerpo","Dónde está cada músculo"],comida:["Comida",""],jaula:["Tu jaula","Cómo montar cada ejercicio"]};
 function go(t){
  curTab=t;
  var ps=document.querySelectorAll(".pane");
@@ -8264,7 +8609,7 @@ function go(t){
  var bs=nav.querySelectorAll("button");
  for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.t===t?"true":"false");
  document.getElementById("tTitle").textContent=HEAD[t][0];
- document.getElementById("tSub").textContent=(t==="hoy")?subHoy():HEAD[t][1];
+ document.getElementById("tSub").textContent=(t==="hoy")?subHoy():(t==="comida"?(metaProt()+" g de proteína al día"):HEAD[t][1]);
  if(t==="mover"){vB.resize();vB.draw();if(window.__mide)setTimeout(window.__mide,40);
   var hm=document.getElementById("a3host");
   if(hm&&window.A3&&A3.ren&&A3.ren.domElement.parentNode!==hm){hm.appendChild(A3.ren.domElement);
@@ -8296,7 +8641,50 @@ setInterval(function(){
 var chips=document.getElementById("dayChips"),sessBox=document.getElementById("sessBox");
 var todayKey=(function(){var m={1:"lun",2:"mar",3:"mie",4:"jue",5:"vie",6:"fds",0:"fds"};return m[new Date().getDay()]})();
 var selDay=todayKey;
-function subHoy(){var s=SESS[selDay];return (selDay===todayKey?"":DNAME[selDay]+" · ")+s.t+(s.m?" · "+s.m:"")}
+var MESC=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+var DIAC=["dom","lun","mar","mié","jue","vie","sáb"];
+function fechaHoy(){var d=new Date();return DIAC[d.getDay()]+" "+d.getDate()+" "+MESC[d.getMonth()]}
+function subHoy(){
+ if(selDay===todayKey)return fechaHoy()+" · "+(LUGAR==="casa"?"Casa":"Jaula");
+ var s=SESS[selDay];return DNAME[selDay]+" · "+s.t;
+}
+/* ---------- racha ---------- */
+function hist(){try{return JSON.parse(LSget("g.hist")||"[]")||[]}catch(e){return []}}
+function marcaDia(d){var h=hist();if(h.indexOf(d)<0){h.push(d);if(h.length>500)h=h.slice(-500);LSset("g.hist",JSON.stringify(h))}}
+function dkey(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function racha(){
+ var set={},n=0,i=0;hist().forEach(function(d){set[d]=1});
+ if(!set[dayAgo(0)]){if(!set[dayAgo(1)])return 0;i=1}
+ while(set[dayAgo(i)]){n++;i++}
+ return n;
+}
+function mejorRacha(){
+ var h=hist().slice().sort();if(!h.length)return 0;
+ var best=1,run=1,i;
+ for(i=1;i<h.length;i++){
+  var a=new Date(h[i-1]+"T00:00:00"),b=new Date(h[i]+"T00:00:00");
+  if(Math.round((b-a)/86400000)===1){run++;if(run>best)best=run}else run=1;
+ }
+ return best;
+}
+function renderRacha(){
+ var box=document.getElementById("rachaBox");if(!box)return;
+ var r=racha(),mej=Math.max(r,mejorRacha()),set={},i;
+ hist().forEach(function(d){set[d]=1});
+ var h='<div class="rtop"><span class="f">'+(r>0?"\uD83D\uDD25":"\u00B7")+'</span><b>'+r+'</b><i>'
+   +(r===1?"día seguido":"días seguidos")+'</i>'+(mej>1?'<em>Mejor: '+mej+'</em>':'')+'</div><div class="rcal">';
+ ["L","M","M","J","V","S","D"].forEach(function(d){h+='<span>'+d+'</span>'});
+ var hoy=new Date();hoy.setHours(0,0,0,0);
+ var ini=new Date(hoy);ini.setDate(ini.getDate()-((hoy.getDay()+6)%7)-21);
+ for(i=0;i<28;i++){
+  var d=new Date(ini);d.setDate(d.getDate()+i);var k=dkey(d);
+  h+='<i class="'+(set[k]?"on":"")+(k===today()?" hoy":"")+(d>hoy?" off":"")+'">'+d.getDate()+'</i>';
+ }
+ box.innerHTML=h+'</div>';
+ var tk=document.getElementById("tStreak");
+ if(tk){tk.textContent=(r>0?"\uD83D\uDD25 ":"")+r;
+  var sp=document.querySelector(".streak span");if(sp)sp.textContent=(r===1?"día seguido":"días seguidos")}
+}
 function setsDone(id,d){return Number(S.g("g.s."+(d||today())+"."+id)||0)}
 function weekCount(){var c=0;DKEY.forEach(function(k){if(SESS[k].x&&thisWeek(S.g("g.done."+k)))c++});return c}
 function renderChips(){
@@ -8307,7 +8695,7 @@ function renderChips(){
   if(SESS[k].x&&thisWeek(S.g("g.done."+k)))b.classList.add("ok");
   b.addEventListener("click",function(){selDay=k;renderChips();renderSess();document.getElementById("tSub").textContent=subHoy()});
   chips.appendChild(b)});
- document.getElementById("tStreak").textContent=weekCount()+"/4";
+ renderRacha();
 }
 function renderSess(){
  var s=SESS[selDay];
@@ -8352,7 +8740,7 @@ sessBox.addEventListener("click",function(ev){
   if(nv>cur){var w2=S.g("g.w."+id2);if(w2)S.s("g.lw."+id2,w2);startRest(RESTS[id2]||90)}
   var ss=SESS[selDay].x,all=true;
   ss.forEach(function(r){if(setsDone(r[0])<r[1])all=false});
-  if(all)S.s("g.done."+selDay,String(Date.now()));
+  if(all){S.s("g.done."+selDay,String(Date.now()));marcaDia(today())}
   renderChips();renderSess();return}
 });
 sessBox.addEventListener("input",function(ev){
@@ -8879,6 +9267,53 @@ function applyName(n){
  applyTheme(THID);applyName(APPNAME);mark();
 })();
 
+/* ---------- quien entro y sus datos ---------- */
+function pintaUsuario(){
+ var f=usuarioFoto(),m=document.querySelector(".brand .mk");
+ if(!m)return;
+ if(f){m.classList.add("ph");m.style.backgroundImage='url("'+String(f).replace(/["\\]/g,"")+'")'}
+ else{m.classList.remove("ph");m.style.backgroundImage=""}
+}
+(function(){
+ var sx=document.getElementById("dtSex"),iE=document.getElementById("dtEdad"),
+     iA=document.getElementById("dtAlt"),iP=document.getElementById("dtPeso"),nt=document.getElementById("dtNota");
+ if(!sx)return;
+ function nota(){
+  nt.textContent = ONB.peso
+   ? ("Con "+ONB.peso+" kg tu meta es "+metaProt()+" g de proteína al día: 1,9 g por kilo, dentro del rango de 1,6 a 2,2 que usan los estudios para ganar músculo.")
+   : "Escribe tu peso y calculo cuánta proteína necesitas al día.";
+ }
+ window.pintaDatos=function(){
+  var bs=sx.querySelectorAll("button"),i;
+  for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.s===ONB.sexo?"true":"false");
+  iE.value=ONB.edad||"";iA.value=ONB.alt||"";iP.value=ONB.peso||"";
+  nota();
+ };
+ sx.addEventListener("click",function(ev){
+  var b=ev.target.closest("button[data-s]");if(!b)return;
+  ONB.sexo=b.dataset.s;guardaOnb();window.pintaDatos();
+  try{pintaSesion&&pintaSesion()}catch(e){}
+ });
+ function liga(el,k,mn,mx){
+  el.addEventListener("input",function(){
+   var v=parseFloat(el.value);
+   if(v>=mn&&v<=mx){ONB[k]=v}else if(el.value===""){delete ONB[k]}else{return}
+   guardaOnb();nota();try{renderProt()}catch(e){}
+   try{if(curTab==="comida")document.getElementById("tSub").textContent=metaProt()+" g de proteína al día"}catch(e){}
+  });
+ }
+ liga(iE,"edad",12,99);liga(iA,"alt",120,230);liga(iP,"peso",30,250);
+ window.pintaDatos();
+})();
+window.__onbListo=function(){
+ try{ONB=JSON.parse(LSget("g.onb")||"null")||{}}catch(e){ONB={}}
+ pintaUsuario();
+ try{renderProt()}catch(e){}
+ try{window.pintaDatos&&window.pintaDatos()}catch(e){}
+ try{document.getElementById("tSub").textContent=(curTab==="hoy")?subHoy():(curTab==="comida"?(metaProt()+" g de proteína al día"):HEAD[curTab][1])}catch(e){}
+};
+pintaUsuario();
+
 /* ---------- recordatorio al calendario ---------- */
 (function(){
  var btn=document.getElementById("remB");if(!btn)return;
@@ -8920,39 +9355,283 @@ function applyName(n){
 })();
 
 /* ---------- comida ---------- */
-var FOODS=[["1 scoop de whey",25],["1 huevo",6],["Pollo, una palma",35],["Lata de atún",25],["Vaso de leche",8],["Yogur",8],["Lentejas, un plato",18],["Carne, una palma",38]];
-var qa=document.getElementById("qa");
-function pKey(){return "g.p."+today()}
-function renderProt(){
- var v=Number(S.g(pKey())||0);
- document.getElementById("pNow").textContent=v;
- document.getElementById("pLeft").textContent=Math.max(0,150-v);
- document.getElementById("pBar").style.width=Math.min(100,v/150*100)+"%";
-}
-FOODS.forEach(function(f){var b=document.createElement("button");b.type="button";
- b.innerHTML=f[0]+'<i>+'+f[1]+' g</i>';
- b.addEventListener("click",function(){S.s(pKey(),Number(S.g(pKey())||0)+f[1]);renderProt()});qa.appendChild(b)});
-var clr=document.createElement("button");clr.type="button";clr.className="clr";clr.textContent="Empezar de nuevo";
-clr.addEventListener("click",function(){S.s(pKey(),0);renderProt()});qa.appendChild(clr);
+var INK="#4A3426";
+var /* Ilustraciones de comida: SVG dibujado a mano, trazo cálido sobre fondo propio.
+   Paleta independiente del tema: cada dibujo trae su disco de fondo. */
 
-var MEALS={
- lun:["Pollo a la plancha + arroz + ensalada de tomate","Tortilla de 3 huevos + pan + palta"],
- mar:["Carne molida salteada + puré + zanahoria","Una lata de atún + ensalada + pan"],
- mie:["Lentejas con arroz + un huevo duro encima","El pollo que sobró del almuerzo + ensalada"],
- jue:["Atún + fideos + ensalada","Yogur grande + avena + plátano"],
- vie:["Pollo al horno + papas + brócoli","Huevos revueltos + queso + tomate"],
- sab:["Bistec a la plancha + arroz + porotos verdes","Porotos con riendas, porción chica"],
- dom:["Cazuela o charquicán, comiéndote toda la carne","Carne molida + verduras salteadas"]
+ILUS={
+
+huevo:'<circle cx="60" cy="60" r="52" fill="#FFF6E2"/>'+
+ '<path d="M32 70c-6-9-3-20 6-25 3-2 4-5 4-8 1-9 10-15 19-12 4 1 8 1 12-1 9-4 19 2 20 12 0 3 2 6 4 8 7 7 5 18-4 23-3 2-5 4-6 7-3 9-14 13-22 8-3-2-7-2-10 0-8 4-18 0-21-8-1-2-1-3-2-4z" fill="#FFFDF8" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<circle cx="62" cy="58" r="17" fill="#F7B13C" stroke="'+INK+'" stroke-width="2.6"/>'+
+ '<path d="M54 52c2-3 6-5 9-5" stroke="#FFE09A" stroke-width="3.4" stroke-linecap="round" fill="none"/>',
+
+palta:'<circle cx="60" cy="60" r="52" fill="#EEF6E4"/>'+
+ '<path d="M60 16c14 0 25 13 25 29 0 6-2 11-3 16-2 8 1 13-2 22-3 8-11 13-20 13s-17-5-20-13c-3-9 0-14-2-22-1-5-3-10-3-16 0-16 11-29 25-29z" fill="#5E9637" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M60 25c10 0 18 10 18 21 0 5-2 9-3 14-2 8 1 12-1 19-2 6-8 10-14 10s-12-4-14-10c-2-7 1-11-1-19-1-5-3-9-3-14 0-11 8-21 18-21z" fill="#CFE08A" stroke="'+INK+'" stroke-width="2.2"/>'+
+ '<ellipse cx="60" cy="68" rx="15" ry="17" fill="#8C5A2B" stroke="'+INK+'" stroke-width="2.4"/>'+
+ '<path d="M52 60c2-4 6-6 9-6" stroke="#C08B4F" stroke-width="3" stroke-linecap="round" fill="none"/>',
+
+avena:'<circle cx="60" cy="60" r="52" fill="#FBF1DF"/>'+
+ '<ellipse cx="60" cy="54" rx="33" ry="11" fill="#E3C98E" stroke="'+INK+'" stroke-width="2.5"/>'+
+ '<ellipse cx="48" cy="51" rx="8" ry="4.4" fill="#F0E0B8" stroke="'+INK+'" stroke-width="1.9" transform="rotate(-16 48 51)"/>'+
+ '<ellipse cx="70" cy="53" rx="8" ry="4.4" fill="#F0E0B8" stroke="'+INK+'" stroke-width="1.9" transform="rotate(12 70 53)"/>'+
+ '<ellipse cx="59" cy="58" rx="7.5" ry="4.2" fill="#EDD9A8" stroke="'+INK+'" stroke-width="1.9" transform="rotate(-4 59 58)"/>'+
+ '<path d="M27 54h66c0 19-15 32-33 32S27 73 27 54z" fill="#F3F6F8" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M36 68c3 7 11 12 19 13" stroke="#D8DEE4" stroke-width="3.2" stroke-linecap="round" fill="none"/>',
+
+lenteja:'<circle cx="60" cy="60" r="52" fill="#FBEDE2"/>'+
+ '<ellipse cx="60" cy="54" rx="33" ry="11" fill="#C4652F" stroke="'+INK+'" stroke-width="2.5"/>'+
+ '<circle cx="47" cy="51" r="5.4" fill="#E08B4C" stroke="'+INK+'" stroke-width="1.9"/>'+
+ '<circle cx="61" cy="48" r="5.4" fill="#D9793C" stroke="'+INK+'" stroke-width="1.9"/>'+
+ '<circle cx="73" cy="53" r="5.4" fill="#E08B4C" stroke="'+INK+'" stroke-width="1.9"/>'+
+ '<circle cx="54" cy="58" r="5" fill="#D9793C" stroke="'+INK+'" stroke-width="1.9"/>'+
+ '<circle cx="67" cy="59" r="4.6" fill="#C4652F" stroke="'+INK+'" stroke-width="1.9"/>'+
+ '<path d="M27 54h66c0 19-15 32-33 32S27 73 27 54z" fill="#F3F6F8" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M36 68c3 7 11 12 19 13" stroke="#D8DEE4" stroke-width="3.2" stroke-linecap="round" fill="none"/>',
+
+pollo:'<circle cx="60" cy="60" r="52" fill="#FDF0E6"/>'+
+ '<path d="M36 76c-5-2-10 0-12 5-1 4 1 7 4 8 0 4 3 7 7 7 5 0 8-4 7-9 3-2 4-5 3-8z" fill="#FBF7F0" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+ '<path d="M72 22c13 0 23 11 23 25 0 10-5 18-13 23-6 4-9 7-13 12-6 7-17 7-23 0-4-5-5-11-3-17 2-5 2-9 0-14-4-12 4-24 16-25 4 0 7-2 9-4z" fill="#EFC396" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M66 36c6 1 11 6 12 12" stroke="#FFE2C4" stroke-width="3.6" stroke-linecap="round" fill="none"/>'+
+ '<path d="M50 64c5 4 12 5 18 3" stroke="#D29A69" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".8"/>',
+
+atun:'<circle cx="60" cy="60" r="52" fill="#EAF2F7"/>'+
+ '<ellipse cx="60" cy="74" rx="34" ry="12" fill="#9AA7B2" stroke="'+INK+'" stroke-width="2.6"/>'+
+ '<path d="M26 56v18M94 56v18" stroke="'+INK+'" stroke-width="2.6" stroke-linecap="round"/>'+
+ '<ellipse cx="60" cy="56" rx="34" ry="12" fill="#C3CED7" stroke="'+INK+'" stroke-width="2.6"/>'+
+ '<ellipse cx="60" cy="56" rx="25" ry="8" fill="#E4A86A" stroke="'+INK+'" stroke-width="2.2"/>'+
+ '<path d="M48 54h8M62 58h10M54 59h4" stroke="#B9763C" stroke-width="2.4" stroke-linecap="round"/>'+
+ '<path d="M84 46c7-7 13-9 16-7 2 2 0 8-6 15" fill="#DCE4EA" stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round"/>',
+
+platano:'<circle cx="60" cy="60" r="52" fill="#FDF6DC"/>'+
+ '<path d="M30 40c0 26 16 46 40 46 10 0 17-3 20-7 2-3 1-6-3-6-18 0-35-14-39-33-1-5-4-7-9-7-6 0-9 3-9 7z" fill="#F4CE3E" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M34 37c3 22 18 38 38 40" stroke="#FFE785" stroke-width="3.6" stroke-linecap="round" fill="none"/>'+
+ '<path d="M30 40c-1-5-3-7-6-8" stroke="'+INK+'" stroke-width="2.6" stroke-linecap="round" fill="none"/>'+
+ '<path d="M90 79c4 1 6 3 7 6" stroke="'+INK+'" stroke-width="2.6" stroke-linecap="round" fill="none"/>'+
+ '<path d="M44 68c6 8 14 13 23 15" stroke="#D8A92C" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".8"/>',
+
+yogur:'<circle cx="60" cy="60" r="52" fill="#F6EFFA"/>'+
+ '<path d="M36 44h48l-5 42c-1 6-6 9-19 9s-18-3-19-9z" fill="#FBFBFD" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<ellipse cx="60" cy="44" rx="24" ry="7" fill="#FFFFFF" stroke="'+INK+'" stroke-width="2.6"/>'+
+ '<path d="M39 60c7 4 14 6 21 6s14-2 21-6l-3 26c-1 5-5 8-18 8s-17-3-18-8z" fill="#F0E4F6" stroke="'+INK+'" stroke-width="2.2" stroke-linejoin="round"/>'+
+ '<circle cx="54" cy="42" r="4.6" fill="#D1537E" stroke="'+INK+'" stroke-width="2"/>'+
+ '<circle cx="67" cy="43" r="4" fill="#B23A66" stroke="'+INK+'" stroke-width="2"/>'+
+ '<path d="M80 36c6-9 11-13 14-11 3 2 2 8-3 16" fill="none" stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round"/>',
+
+whey:'<circle cx="60" cy="60" r="52" fill="#FBF0E4"/>'+
+ '<path d="M34 46h52v38c0 8-9 13-26 13s-26-5-26-13z" fill="#E9EDF2" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<rect x="36" y="34" width="48" height="12" rx="4" fill="#D97A24" stroke="'+INK+'" stroke-width="2.5"/>'+
+ '<rect x="44" y="58" width="32" height="24" rx="3" fill="#F7F9FB" stroke="'+INK+'" stroke-width="2.2"/>'+
+ '<path d="M50 66h20M50 74h13" stroke="#C3CED7" stroke-width="2.6" stroke-linecap="round"/>'+
+ '<path d="M90 62c7 0 12 6 12 12s-5 12-12 12z" fill="#E0C79D" stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round"/>'+
+ '<path d="M90 62v24" stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round"/>',
+
+carne:'<circle cx="60" cy="60" r="52" fill="#FBEBEA"/>'+
+ '<path d="M44 28c16-5 34 0 43 13 8 12 6 29-5 39-9 8-23 11-35 8-13-4-22-15-23-28-1-14 7-28 20-32z" fill="#F3E8D8" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M47 36c13-4 28 0 35 11 7 10 5 24-4 32-8 7-19 9-29 6-11-3-18-12-19-23-1-11 6-23 17-26z" fill="#C4524C" stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round"/>'+
+ '<path d="M53 44c8-3 17-1 23 5" stroke="#E08A82" stroke-width="3.4" stroke-linecap="round" fill="none"/>'+
+ '<path d="M50 62c6 2 12 2 17 0M56 72c6 1 11 0 15-2M66 54c4 1 7 3 9 6" stroke="#9B3A36" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".75"/>'
 };
+
+ILUS.garbanzo='<circle cx="60" cy="60" r="52" fill="#FBF4E4"/>'+
+ '<ellipse cx="60" cy="54" rx="33" ry="11" fill="#D9B263" stroke="'+INK+'" stroke-width="2.5"/>'+
+ '<path d="M47 48c4 0 6 2 6 5s-2 6-6 6-6-3-6-6c0-2 1-3 2-4 0-2 1-3 4-1z" fill="#EBCB8A" stroke="'+INK+'" stroke-width="1.9"/>'+
+ '<path d="M61 44c4 0 6 2 6 5s-2 6-6 6-6-3-6-6c0-2 1-3 2-4 0-2 1-3 4-1z" fill="#F0D79E" stroke="'+INK+'" stroke-width="1.9"/>'+
+ '<path d="M74 50c4 0 6 2 6 5s-2 6-6 6-6-3-6-6c0-2 1-3 2-4 0-2 1-3 4-1z" fill="#EBCB8A" stroke="'+INK+'" stroke-width="1.9"/>'+
+ '<path d="M27 54h66c0 19-15 32-33 32S27 73 27 54z" fill="#F3F6F8" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M36 68c3 7 11 12 19 13" stroke="#D8DEE4" stroke-width="3.2" stroke-linecap="round" fill="none"/>';
+
+ILUS.tofu='<circle cx="60" cy="60" r="52" fill="#F7F4EA"/>'+
+ '<path d="M30 52l24-13 36 10-24 14z" fill="#FFFDF4" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M30 52v22l36 11V63z" fill="#F3EFDE" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M66 63v22l24-14V49z" fill="#E7E1CA" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M38 60l8 2M38 68l8 2" stroke="#D5CEB4" stroke-width="2.4" stroke-linecap="round"/>'+
+ '<path d="M74 60l8-5" stroke="#CFC7AC" stroke-width="2.4" stroke-linecap="round"/>';
+
+ILUS.nuez='<circle cx="60" cy="60" r="52" fill="#F7EFE6"/>'+
+ '<path d="M42 34c11-6 24-2 30 8 6 11 3 25-7 32-9 6-21 4-28-4-8-9-7-24 5-36z" fill="#C98B4B" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M50 38c8-3 16 0 20 7 4 8 2 18-5 23-7 5-15 3-20-3-6-7-5-18 5-27z" fill="#E6B377" stroke="'+INK+'" stroke-width="2.2"/>'+
+ '<path d="M57 40c2 10 0 22-4 30M50 48c6 2 13 2 18-1M51 62c6 2 13 1 18-2" stroke="#A86B32" stroke-width="2.2" stroke-linecap="round" fill="none"/>'+
+ '<ellipse cx="84" cy="78" rx="12" ry="9" fill="#8C5A2B" stroke="'+INK+'" stroke-width="2.4" transform="rotate(-20 84 78)"/>';
+
+ILUS.quinoa='<circle cx="60" cy="60" r="52" fill="#F4F1E6"/>'+
+ '<ellipse cx="60" cy="54" rx="33" ry="11" fill="#D8C9A0" stroke="'+INK+'" stroke-width="2.5"/>'+
+ '<circle cx="48" cy="50" r="3.4" fill="#EFE6C9" stroke="'+INK+'" stroke-width="1.7"/>'+
+ '<circle cx="58" cy="46" r="3.4" fill="#E3D5AE" stroke="'+INK+'" stroke-width="1.7"/>'+
+ '<circle cx="69" cy="50" r="3.4" fill="#EFE6C9" stroke="'+INK+'" stroke-width="1.7"/>'+
+ '<circle cx="53" cy="57" r="3.2" fill="#E3D5AE" stroke="'+INK+'" stroke-width="1.7"/>'+
+ '<circle cx="65" cy="58" r="3.2" fill="#EFE6C9" stroke="'+INK+'" stroke-width="1.7"/>'+
+ '<path d="M27 54h66c0 19-15 32-33 32S27 73 27 54z" fill="#F3F6F8" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M36 68c3 7 11 12 19 13" stroke="#D8DEE4" stroke-width="3.2" stroke-linecap="round" fill="none"/>';
+
+/* alimentos: proteina por porcion y un dato con fuente real */
+var FOOD={
+ normal:[
+  ["huevo","Huevo",6,"El huevo <b>entero</b> construye 40% m&aacute;s m&uacute;sculo despu&eacute;s de entrenar que la misma prote&iacute;na solo de clara. La yema no sobra.","Am J Clin Nutr, 2017"],
+  ["whey","1 scoop",25,"Un scoop <b>al ras</b> son 30 g de polvo y 25 g de prote&iacute;na. Copeteado te sube la cuenta sin que te des cuenta.","Etiqueta del tarro"],
+  ["pollo","Pollo, una palma",35,"100 g de pechuga cocida llevan <b>31 g</b> de prote&iacute;na. Es la m&aacute;s barata por gramo en Chile.","USDA FoodData Central"],
+  ["carne","Carne, una palma",38,"El hierro de la carne se absorbe <b>mucho mejor</b> que el de las plantas: tu cuerpo lo reconoce distinto.","Int J Vitam Nutr Res"],
+  ["atun","Lata de at&uacute;n",25,"El at&uacute;n <b>light</b> tiene bastante menos mercurio que el albacora. Para comer seguido, elige light.","FDA"],
+  ["palta","Media palta",2,"Media palta en la ensalada multiplica por <b>15</b> el betacaroteno que alcanzas a absorber de las verduras.","J Nutr, 2005"],
+  ["avena","Avena, un plato",8,"3 g de betaglucano al d&iacute;a <b>bajan el colesterol malo</b>. Un plato de avena trae cerca de la mitad.","EFSA"],
+  ["lenteja","Lentejas, un plato",18,"Con tomate o lim&oacute;n al lado absorbes <b>varias veces m&aacute;s hierro</b> de ese plato. Sin eso, se pierde.","Am J Clin Nutr"],
+  ["yogur","Yogur",8,"El <b>griego</b> tiene casi el doble de prote&iacute;na que el normal, por el mismo precio del pote.","USDA FoodData Central"],
+  ["platano","Pl&aacute;tano",1,"Un pl&aacute;tano lleva cerca de <b>400 mg de potasio</b>, el mineral que te ayuda a bajar la presi&oacute;n.","USDA FoodData Central"]
+ ],
+ vegano:[
+  ["tofu","Tofu firme, 100 g",17,"El tofu firme llega a <b>17 g</b> de prote&iacute;na por 100 g y trae calcio si est&aacute; cuajado con sales de calcio.","USDA FoodData Central"],
+  ["lenteja","Lentejas, un plato",18,"Con tomate o lim&oacute;n al lado absorbes <b>varias veces m&aacute;s hierro</b>. Sin vitamina C, se pierde casi todo.","Am J Clin Nutr"],
+  ["garbanzo","Garbanzos, un plato",15,"Garbanzo m&aacute;s arroz se <b>completan</b>: juntos traen todos los amino&aacute;cidos que te faltan por separado.","FAO"],
+  ["quinoa","Quinoa, un plato",8,"La quinoa es de las pocas plantas con los <b>nueve amino&aacute;cidos esenciales</b> completos.","FAO"],
+  ["avena","Avena, un plato",8,"3 g de betaglucano al d&iacute;a <b>bajan el colesterol malo</b>. Un plato trae cerca de la mitad.","EFSA"],
+  ["nuez","Pu&ntilde;ado de nueces",6,"Un pu&ntilde;ado son <b>180 calor&iacute;as</b>. Rinden mucho para subir de peso, poco si quieres bajar.","USDA FoodData Central"],
+  ["palta","Media palta",2,"Media palta multiplica por <b>15</b> el betacaroteno que absorbes de las verduras del plato.","J Nutr, 2005"],
+  ["platano","Pl&aacute;tano",1,"Cerca de <b>400 mg de potasio</b>. Despu&eacute;s de entrenar repone lo que botaste sudando.","USDA FoodData Central"]
+ ]};
+
+var DIETA=LSget("g.dieta")||"normal";
+function pKey(){return "g.p."+today()}
+function aKey(){return "g.agua."+today()}
+
+function renderProt(){
+ var meta=metaProt(),v=Number(S.g(pKey())||0),pct=Math.min(1,v/meta),C=2*Math.PI*34;
+ var r=document.getElementById("dRing");
+ if(r)r.innerHTML='<svg width="84" height="84"><circle cx="42" cy="42" r="34" stroke="var(--card2)" stroke-width="8" fill="none"/>'
+  +'<circle cx="42" cy="42" r="34" stroke="var(--acc)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pct))+'"/></svg>'
+  +'<i><b>'+v+'</b><span>de '+meta+' g</span></i>';
+ var sub=document.getElementById("tSub");
+ if(sub&&curTab==="comida")sub.textContent=meta+" g de proteína al día";
+ pintaTarjetas();
+}
+function renderAgua(){
+ var n=Number(S.g(aKey())||0),h="",i;
+ for(i=1;i<=8;i++)h+='<button type="button" class="'+(i<=n?"on":"")+'" data-v="'+i+'" aria-label="Vaso '+i+'"></button>';
+ var c=document.getElementById("vasos");if(c)c.innerHTML=h;
+ var t=document.getElementById("aTxt");if(t)t.textContent=n+" de 8";
+}
+function pintaTarjetas(){
+ var car=document.getElementById("fcar");if(!car)return;
+ var h="",hoy=Number(S.g(pKey())||0);
+ FOOD[DIETA].forEach(function(f,i){
+  h+='<article class="fc"><svg viewBox="0 0 120 120">'+(ILUS[f[0]]||"")+'</svg>'
+   +'<div class="nm"><b>'+f[1]+'</b><span>'+f[2]+' g</span></div>'
+   +'<p>'+f[3]+'</p><cite>'+f[4]+'</cite>'
+   +'<button type="button" class="add" data-add="'+i+'">Sumar '+f[2]+' g</button></article>';
+ });
+ car.innerHTML=h;
+}
 (function(){
- var mk=["dom","lun","mar","mie","jue","vie","sab"][new Date().getDay()],m=MEALS[mk];
- document.getElementById("mealBox").innerHTML='<div class="hh">Lo que comes hoy</div><div class="dl">'
-  +'<div class="d"><b>1</b><span>Desayuno: 3 huevos + 2 panes + 1 scoop en leche</span><i>51 g</i></div>'
-  +'<div class="d"><b>2</b><span>Almuerzo: '+m[0]+'</span><i>35 g</i></div>'
-  +'<div class="d"><b>3</b><span>Media tarde: yogur + puñado de maní, o una fruta</span><i>15 g</i></div>'
-  +'<div class="d"><b>4</b><span>Después de entrenar: 1 scoop en agua</span><i>25 g</i></div>'
-  +'<div class="d"><b>5</b><span>Cena: '+m[1]+'</span><i>25 g</i></div></div>';
+ var car=document.getElementById("fcar");
+ if(car)car.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-add]");if(!b)return;
+  var f=FOOD[DIETA][Number(b.dataset.add)];
+  S.s(pKey(),Number(S.g(pKey())||0)+f[2]);
+  b.classList.add("hecho");b.textContent="Sumado";
+  var t=setTimeout(function(){renderProt()},620);
+ });
+ var v=document.getElementById("vasos");
+ if(v)v.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-v]");if(!b)return;
+  var k=Number(b.dataset.v),cur=Number(S.g(aKey())||0);
+  S.s(aKey(),k<=cur?k-1:k);renderAgua();
+ });
+ var c0=document.getElementById("protCero");
+ if(c0)c0.addEventListener("click",function(){S.s(pKey(),0);S.s(aKey(),0);renderProt();renderAgua()});
+ var sd=document.getElementById("segDieta");
+ if(sd)sd.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-d]");if(!b)return;
+  DIETA=b.dataset.d;LSset("g.dieta",DIETA);
+  var bs=this.querySelectorAll("button"),i;
+  for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i]===b?"true":"false");
+  pintaTarjetas();pintaComidas();
+ });
+ var bs=sd?sd.querySelectorAll("button"):[],i;
+ for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.d===DIETA?"true":"false");
 })();
+
+/* ---------- guias por objetivo y por persona ---------- */
+var GUIAS=[
+ ["masa","Subir masa","Comer un poco m&aacute;s de lo que gastas, sin pasarte.",[
+   "<b>1,6 a 2,2 g</b> de prote&iacute;na por kilo al d&iacute;a. En tu caso ya lo calcula la app arriba.",
+   "<b>300 a 500 calor&iacute;as</b> por sobre tu gasto. M&aacute;s que eso es grasa, no m&uacute;sculo.",
+   "Reparte la prote&iacute;na en <b>3 o 4 comidas</b>, no toda junta en la noche.",
+   "Pesas <b>3 o 4 veces por semana</b>. Sin eso el extra se va a grasa."],
+  "Morton 2018 (Br J Sports Med) · ISSN position stand"],
+ ["peso","Bajar de peso","Comer menos, pero cuidando el m&uacute;sculo.",[
+   "<b>Sube</b> la prote&iacute;na, no la bajes: es lo que protege el m&uacute;sculo mientras adelgazas.",
+   "<b>300 a 500 calor&iacute;as</b> por debajo de tu gasto. M&aacute;s r&aacute;pido no es mejor.",
+   "Entre <b>0,5% y 1%</b> de tu peso por semana. Con 75 kg son 400 a 750 g.",
+   "Sigue levantando pesas. Solo cardio te hace bajar tambi&eacute;n de m&uacute;sculo."],
+  "Helms 2014 (Int J Sport Nutr Exerc Metab)"],
+ ["futbol","F&uacute;tbol","El carbohidrato es el combustible del partido.",[
+   "<b>El d&iacute;a antes</b>: arroz, fideos, papas o pan en cada comida.",
+   "<b>3 horas antes</b> del partido, una comida con carbohidrato y poca grasa.",
+   "<b>En el partido</b>: agua. Si hace calor y sudas mucho, agua con algo de sal.",
+   "<b>Dentro de 1 a 2 horas</b> de terminar: prote&iacute;na m&aacute;s carbohidrato."],
+  "UEFA Expert Group Statement 2021 (Br J Sports Med)"],
+ ["mujer","Mujeres","Lo mismo por kilo, con dos minerales que vigilar.",[
+   "La prote&iacute;na por kilo es <b>igual</b> que la del hombre. No menos.",
+   "<b>Hierro</b>: lentejas, carne o esp&iacute;naca siempre con tomate o lim&oacute;n al lado.",
+   "<b>Calcio y vitamina D</b> todos los d&iacute;as, para el hueso.",
+   "Comer <b>suficiente</b>. Entrenar comiendo de menos corta la regla y frena el avance."],
+  "Mountjoy 2023 (Br J Sports Med), consenso REDs"],
+ ["ninos","Ni&ntilde;os","Comida de verdad, nada de dietas.",[
+   "<b>Sin dietas</b> ni contar calor&iacute;as. Comida de verdad en horarios fijos.",
+   "Algo de prote&iacute;na en <b>cada comida</b>: huevo, leche, legumbres, carne.",
+   "<b>Calcio todos los d&iacute;as</b>: est&aacute;n construyendo el hueso de toda su vida.",
+   "<b>Sin suplementos</b>, salvo que lo indique el pediatra. Tampoco creatina."],
+  "Consulta siempre al pediatra antes de cambiar su alimentaci&oacute;n"]
+];
+var GSEL=LSget("g.guia")||"masa";
+function pintaGuia(){
+ var ch=document.getElementById("gchips"),bx=document.getElementById("guiaBox");
+ if(!ch||!bx)return;
+ var h="";
+ GUIAS.forEach(function(g){h+='<button type="button" data-g="'+g[0]+'" aria-pressed="'+(g[0]===GSEL)+'">'+g[1]+'</button>'});
+ ch.innerHTML=h;
+ var g=GUIAS.filter(function(x){return x[0]===GSEL})[0]||GUIAS[0];
+ var li="";g[3].forEach(function(t){li+="<li>"+t+"</li>"});
+ bx.innerHTML='<h4>'+g[1]+'</h4><p class="pq">'+g[2]+'</p><ul>'+li+'</ul><cite>'+g[4]+'</cite>';
+}
+(function(){
+ var ch=document.getElementById("gchips");
+ if(ch)ch.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-g]");if(!b)return;
+  GSEL=b.dataset.g;LSset("g.guia",GSEL);pintaGuia();
+ });
+})();
+
+/* ---------- lo que comes hoy ---------- */
+var MEALS={
+ normal:{
+  lun:["Pollo a la plancha + arroz + ensalada","Tortilla de 3 huevos + pan + palta"],
+  mar:["Carne molida + pur&eacute; + zanahoria","At&uacute;n + ensalada + pan"],
+  mie:["Lentejas con arroz + un huevo duro","El pollo que sobr&oacute; + ensalada"],
+  jue:["At&uacute;n + fideos + ensalada","Yogur grande + avena + pl&aacute;tano"],
+  vie:["Pollo al horno + papas + br&oacute;coli","Huevos revueltos + queso + tomate"],
+  sab:["Bistec + arroz + porotos verdes","Porotos con riendas, porci&oacute;n chica"],
+  dom:["Cazuela, comi&eacute;ndote toda la carne","Carne molida + verduras salteadas"]},
+ vegano:{
+  lun:["Garbanzos con arroz + ensalada","Tofu salteado + pan + palta"],
+  mar:["Lentejas + arroz + zanahoria","Hummus + pan pita + tomate"],
+  mie:["Porotos con quinoa + ensalada","Tofu revuelto + palta"],
+  jue:["Quinoa + verduras salteadas + nueces","Avena con leche vegetal + pl&aacute;tano"],
+  vie:["Curry de garbanzos + arroz","Pan con hummus y tomate"],
+  sab:["Porotos negros + arroz + palta","Tofu a la plancha + ensalada"],
+  dom:["Charquic&aacute;n de verduras + legumbres","Lentejas que sobraron + pan"]}};
+function pintaComidas(){
+ var mk=["dom","lun","mar","mie","jue","vie","sab"][new Date().getDay()];
+ var m=MEALS[DIETA][mk],bat=(DIETA==="vegano"?"prote&iacute;na de arveja":"1 scoop");
+ var box=document.getElementById("mealBox");if(!box)return;
+ box.innerHTML='<div class="hh">Lo que comes hoy</div><div class="dl">'
+  +'<div class="d"><b>1</b><span>Desayuno: '+(DIETA==="vegano"?"avena + "+bat+" + pl&aacute;tano":"3 huevos + 2 panes + 1 scoop en leche")+'</span><i>'+(DIETA==="vegano"?"33":"51")+' g</i></div>'
+  +'<div class="d"><b>2</b><span>Almuerzo: '+m[0]+'</span><i>'+(DIETA==="vegano"?"20":"35")+' g</i></div>'
+  +'<div class="d"><b>3</b><span>Media tarde: '+(DIETA==="vegano"?"pu&ntilde;ado de nueces + fruta":"yogur + man&iacute;, o una fruta")+'</span><i>'+(DIETA==="vegano"?"8":"15")+' g</i></div>'
+  +'<div class="d"><b>4</b><span>Despu&eacute;s de entrenar: '+bat+' en agua</span><i>25 g</i></div>'
+  +'<div class="d"><b>5</b><span>Cena: '+m[1]+'</span><i>'+(DIETA==="vegano"?"18":"25")+' g</i></div></div>';
+}
+renderProt();renderAgua();pintaGuia();pintaComidas();
 
 /* ---------- calculadora de discos ---------- */
 function calcPlates(){
