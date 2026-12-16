@@ -645,11 +645,17 @@ window.NUBE=(function(){
    if(ocupado)return; modo=(modo==="entrar"?"crear":"entrar"); di(""); pinta();
   });
   olv.addEventListener("click",function(){
-   var c=(mail.value||"").trim().toLowerCase();
-   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)){di("Escribe tu correo primero.");mail.focus();return}
-   trabaja(true);
-   NUBE.recuperar(c).then(function(){trabaja(false);di("Te mandamos un correo para cambiar la contrase\u00f1a.")})
-    .catch(function(e){trabaja(false);di((e&&e.message)||"No se pudo enviar el correo.")});
+   /* No se le pide el correo: ya no se envia nada, pedirselo seria un
+      tramite para nada justo cuando la persona esta trabada. */
+   /* El correo de recuperacion esta apagado a proposito, no es un olvido.
+      El servidor de correo que viene incluido solo entrega a las direcciones
+      del duenio del proyecto: a cualquier otra le responde "Email address not
+      authorized". Entonces decir "te mandamos un correo" seria mentir, y la
+      persona se quedaria esperando algo que nunca llega. Mejor la verdad, y
+      el dato que de verdad tranquiliza: lo suyo no se borra, esta en el
+      telefono. Cuando haya un remitente de verdad, se vuelve a encender. */
+   di("Por ahora no podemos mandarte ese correo: todav\u00eda falta conectar el env\u00edo. "
+      +"Tus datos no se pierden, siguen guardados en este tel\u00e9fono.");
   });
   clave.addEventListener("keydown",function(e){if(e.key==="Enter")ok.click()});
   mail.addEventListener("keydown",function(e){if(e.key==="Enter")clave.focus()});
