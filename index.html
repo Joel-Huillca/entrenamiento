@@ -49,15 +49,25 @@ button{transition:transform .08s ease,background .15s ease,color .15s ease,borde
 <style>
 /* ---------- entrada y primeros pasos ---------- */
 #auro{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:none;pointer-events:none}
-html.auro #auro{display:block}
-html.auro{--solido:#191922}
-html.auro .sheet{background:rgba(0,0,0,.66)}
-html.auro .sheet .in{-webkit-backdrop-filter:none;backdrop-filter:none}
-html.auro .fiesta{background:rgba(6,6,9,.95)}
-html.auro .wrap,html.auro .nav,html.auro .top{position:relative;z-index:1}
-html.auro .nav{background:rgba(12,12,18,.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-html.auro .top{background:rgba(12,12,18,.7);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-html.auro .card,html.auro .pane .card{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+html.fondo #auro{display:block}
+html.fondo{--solido:#191922}
+/* en los temas con fondo vivo, los campos no deben ser agujeros negros */
+html.fondo .wt input,html.fondo .sets button,html.fondo .pc .tgt input,
+html.fondo .amAdd input{background:var(--card2);border-color:var(--line)}
+html.fondo .wt input:focus,html.fondo .pc .tgt input:focus{border-color:var(--acc)}
+html.fondo.hierba{--solido:#101C16}
+html.fondo.hierba .nav{background:rgba(8,16,12,.82)}
+html.fondo.hierba .top{background:rgba(8,16,12,.70)}
+html.fondo.hierba .sheet{background:rgba(3,8,5,.68)}
+html.fondo.hierba .fiesta{background:rgba(4,9,6,.95)}
+html.fondo.hierba .top .brand .cog{background:rgba(16,28,22,.8)}
+html.fondo .sheet{background:rgba(0,0,0,.66)}
+html.fondo .sheet .in{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.fondo .fiesta{background:rgba(6,6,9,.95)}
+html.fondo .wrap{position:relative;z-index:1}
+html.fondo .nav{background:rgba(12,12,18,.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html.fondo .top{background:rgba(12,12,18,.7);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html.fondo .card,html.fondo .pane .card{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .gate{position:fixed;inset:0;z-index:300;background:#08080B;overflow-y:auto;
  display:flex;align-items:center;justify-content:center;
  padding:26px 20px calc(26px + env(safe-area-inset-bottom))}
@@ -689,8 +699,10 @@ window.NUBE=(function(){
 .top .brand .nm,.top .brand .tg{display:none}
 .top .brand .mk{width:38px;height:38px;border-radius:12px;font-size:13px}
 .top .brand .cog{position:fixed;right:14px;top:calc(8px + env(safe-area-inset-top));z-index:31}
-.top{padding-left:48px;padding-right:0;min-height:46px}
-html.auro .top .brand .cog{background:rgba(22,22,30,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.top{padding-left:48px;padding-right:4px;min-height:46px}
+ /* el engranaje va fijo arriba a la derecha: la racha le deja su lugar */
+ .top .streak{padding-right:52px}
+html.fondo .top .brand .cog{background:rgba(22,22,30,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .brand{display:flex;align-items:center;gap:9px;padding:15px 2px 2px}
 .brand .mk{width:27px;height:27px;border-radius:9px;display:flex;align-items:center;justify-content:center;
  font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:#15171D;
@@ -897,6 +909,7 @@ html.auro .top .brand .cog{background:rgba(22,22,30,.8);-webkit-backdrop-filter:
 .rcal i.vac{background:none;border:none}
 .rcal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .rcal span{font-size:9.5px;color:var(--mut);text-align:center;font-weight:700;padding-bottom:2px}
+.rtop .f.apag{filter:grayscale(1);opacity:.3}
 .rcal i{aspect-ratio:1;border-radius:7px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;color:var(--mut);font-weight:650;font-variant-numeric:tabular-nums}
 .rcal i.on{background:var(--acc);border-color:var(--acc);color:#120D04}
 .rcal i.hoy{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--acc)}
@@ -977,7 +990,7 @@ html.auro .top .brand .cog{background:rgba(22,22,30,.8);-webkit-backdrop-filter:
 #a3host canvas{touch-action:pan-y}
 body.panon .hero canvas,body.panon #a3host canvas{touch-action:none}
 .hname{padding:8px 4px 2px;text-align:center}
-.stage.full .hname{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));padding:0;pointer-events:none;z-index:3}
+.stage.full .hname{position:absolute;left:16px;right:16px;bottom:calc(26px + env(safe-area-inset-bottom));padding:0;pointer-events:none;z-index:3}
 .hname b{display:block;font-size:16.5px;font-weight:750;letter-spacing:-.02em;color:var(--txt)}
 .stage.full .hname b{font-size:20px;color:var(--onglass);text-shadow:0 1px 10px var(--glass),0 0 20px var(--glass)}
 .hname span{display:block;font-size:12.5px;color:var(--mut);font-weight:650;margin-top:2px}
@@ -1022,7 +1035,7 @@ body.panon .hero canvas,body.panon #a3host canvas{touch-action:none}
 /* en pantalla completa el nombre del músculo va abajo, grande y centrado */
 body.fullon .a3wrap .a3name{
  left:50%;right:auto;transform:translateX(-50%);max-width:88%;
- bottom:calc(88px + env(safe-area-inset-bottom));
+ bottom:calc(104px + env(safe-area-inset-bottom));
  padding:12px 22px;border-radius:15px;font-size:17px;font-weight:750;
  text-align:center;letter-spacing:-.01em;line-height:1.25;
  box-shadow:0 10px 30px -12px rgba(0,0,0,.55)}
@@ -1239,9 +1252,10 @@ body.cufull .pane.on{animation:none!important;transform:none!important;filter:no
 body.cufull{overflow:hidden}
 body.cufull .cutools{top:calc(10px + env(safe-area-inset-top))}
 .a3cu .cutools,.a3cu .a3views{transition:opacity .4s ease}
-.a3cu.limpio .cutools,.a3cu.limpio .a3views{opacity:0;pointer-events:none}
+.a3cu.limpio .cutools,.a3cu.limpio .a3views{opacity:.2}
+.a3cu.limpio .cutools:active,.a3cu.limpio .a3views:active{opacity:1}
 body.cufull .a3cu .a3name{left:50%;right:auto;transform:translateX(-50%);max-width:88%;
- bottom:calc(20px + env(safe-area-inset-bottom));padding:12px 22px;border-radius:15px;font-size:17px;
+ bottom:calc(38px + env(safe-area-inset-bottom));padding:12px 22px;border-radius:15px;font-size:17px;
  font-weight:750;text-align:center}
 .anpz{overflow:hidden;touch-action:none}
 .anpz>svg{transition:transform .14s ease-out;will-change:transform}
@@ -9574,6 +9588,19 @@ TABS.forEach(function(t){
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[t[0]]+'</svg>'+t[1];
  b.addEventListener("click",function(){go(t[0])});nav.appendChild(b);
 });
+/* La barra de abajo no siempre mide lo mismo (letra del sistema, gestos).
+   Se mide de verdad y se reserva justo eso: si no, queda una franja muerta
+   encima de la barra en todas las pantallas. */
+function midaNav(){
+ if(!nav)return;
+ var h=Math.round(nav.getBoundingClientRect().height);
+ if(h>24&&h<160)document.documentElement.style.setProperty("--nav",h+"px");
+}
+midaNav();
+addEventListener("resize",midaNav);
+addEventListener("orientationchange",function(){setTimeout(midaNav,220)});
+if(window.ResizeObserver){try{new ResizeObserver(midaNav).observe(nav)}catch(e){}}
+setTimeout(midaNav,400);
 var HEAD={hoy:["Hoy",""],mover:["Movimientos","Cómo se hace cada uno"],cuerpo:["Tu cuerpo","Dónde está cada músculo"],comida:["Comida",""],jaula:["Tu progreso","Lo que vas midiendo"]};
 /* el encabezado se va al bajar y vuelve apenas subes un poco */
 (function(){
@@ -9690,7 +9717,7 @@ function renderRacha(){
  var primero=new Date(y,m,1),dias=new Date(y,m+1,0).getDate();
  var hueco=(primero.getDay()+6)%7, cuenta=0;
 
- var h='<div class="rtop"><span class="f">'+(r>0?"\uD83D\uDD25":"\u00B7")+'</span><b>'+r+'</b><i>'
+ var h='<div class="rtop"><span class="f'+(r>0?"":" apag")+'">\uD83D\uDD25</span><b>'+r+'</b><i>'
    +(r===1?"día seguido":"días seguidos")+'</i>'+(mej>1?'<em>Mejor: '+mej+'</em>':'')+'</div>';
  h+='<div class="rnav"><button type="button" data-mes="-1" aria-label="Mes anterior">&#8249;</button>'
    +'<b>'+MESL[m]+' '+y+'</b>'
@@ -10393,9 +10420,10 @@ var THEMES={
  aurora:["Aurora",{bg:"#0B0B10",bg2:"#121219",card:"rgba(30,30,40,.74)",card2:"rgba(44,44,58,.62)",
   line:"rgba(255,255,255,.12)",txt:"#F2EFEA",mut:"#9C98A8",acc:"#F2A33C",acc2:"#E07B4A",
   ok:"#5BC98B",bad:"#E8795A",glass:"rgba(16,16,22,.62)",onglass:"#F2EFEA"}],
- lino:["Lino",{bg:"#F6F5F0",bg2:"#FFFFFF",card:"#FFFFFF",card2:"#EFEFE7",line:"#E0E0D5",
-  txt:"#272A26",mut:"#767C72",acc:"#5F7D5A",acc2:"#86A37F",ok:"#4F9E6E",bad:"#C4604A",
-  glass:"rgba(255,255,255,.74)",onglass:"#272A26"}],
+ /* Hierba: luz verde entre hojas, viva y en calma. El fondo respira. */
+ lino:["Hierba",{bg:"#070C09",bg2:"#0C1512",card:"rgba(17,32,25,.72)",card2:"rgba(27,48,37,.58)",
+  line:"rgba(168,239,201,.14)",txt:"#E9F3EC",mut:"#8FAB9B",acc:"#4FD9A4",acc2:"#A8EFC9",
+  ok:"#4FD9A4",bad:"#E8836A",glass:"rgba(8,16,12,.62)",onglass:"#E9F3EC"}],
  rosa:["Rosa",{bg:"#FBF3F5",bg2:"#FFFFFF",card:"#FFFFFF",card2:"#F8EBEF",line:"#EEDCE3",
   txt:"#3A2630",mut:"#8C6B78",acc:"#C2497A",acc2:"#E0789F",ok:"#4F9E6E",bad:"#C4604A",
   glass:"rgba(255,255,255,.74)",onglass:"#3A2630"}]};
@@ -10443,37 +10471,67 @@ function applyName(n){
 /* ---------- quien entro y sus datos ---------- */
 /* ---------- el tema Aurora trae la misma luz de la entrada ---------- */
 var _auroRaf=0;
-function auroCheck(){
- var on=(THID==="aurora");
- document.documentElement.classList.toggle("auro",on);
+/* ---------- fondos vivos ----------
+   Aurora y Hierba comparten motor. Se dibuja chico y se escala: en un
+   telefono eso es la diferencia entre fluido y caliente. */
+/* se declara como funcion y no como objeto: al arrancar, el tema se aplica
+   antes de llegar a esta linea, y un objeto no estaria listo todavia */
+function fondoDe(id){
+ if(id==="aurora")return {base:"#0B0B10",luces:[
+  {x:.20,y:.18,r:.80,c:"242,163,60",a:.26,sx:.000018,sy:.000011},
+  {x:.84,y:.30,r:.68,c:"224,123,74",a:.21,sx:-.000015,sy:.00002},
+  {x:.50,y:.88,r:.95,c:"126,92,196",a:.16,sx:.000012,sy:-.000014}]};
+ /* Hierba: mas lento que Aurora a proposito. Tiene que calmar, no llamar. */
+ if(id==="lino")return {base:"#070C09",respira:true,luces:[
+  {x:.22,y:.16,r:.86,c:"79,217,164",a:.25,sx:.0000115,sy:.0000078},
+  {x:.80,y:.34,r:.74,c:"34,150,112",a:.23,sx:-.0000094,sy:.0000132},
+  {x:.52,y:.86,r:1.00,c:"150,226,120",a:.15,sx:.0000071,sy:-.0000089},
+  {x:.66,y:.07,r:.54,c:"226,214,140",a:.09,sx:-.0000052,sy:.0000061}]};
+ return null;
+}
+var _fonRaf=0,_fonLimpia=null;
+function fondoCheck(){
+ var cfg=fondoDe(THID), raiz=document.documentElement;
+ raiz.classList.toggle("fondo",!!cfg);
+ raiz.classList.toggle("hierba",THID==="lino");
  var cv=document.getElementById("auro");if(!cv)return;
- if(!on){if(_auroRaf)cancelAnimationFrame(_auroRaf);_auroRaf=0;return}
- if(_auroRaf)return;
+ /* al cambiar de tema se apaga el anterior y se suelta su oyente de resize */
+ if(_fonLimpia){_fonLimpia();_fonLimpia=null}
+ if(_fonRaf){cancelAnimationFrame(_fonRaf);_fonRaf=0}
+ if(!cfg)return;
  var cx=cv.getContext("2d");if(!cx)return;
- var ESC=0.34,t0=performance.now();
- var luces=[{x:.2,y:.18,r:.80,c:"242,163,60",a:.26,sx:.000018,sy:.000011},
-            {x:.84,y:.3,r:.68,c:"224,123,74",a:.21,sx:-.000015,sy:.00002},
-            {x:.5,y:.88,r:.95,c:"126,92,196",a:.16,sx:.000012,sy:-.000014}];
- function mide(){var w=innerWidth,h=innerHeight;
-  cv.width=Math.max(1,Math.round(w*ESC));cv.height=Math.max(1,Math.round(h*ESC))}
+ var ESC=0.34,t0=performance.now(),luces=cfg.luces;
+ var quieto=false;
+ try{quieto=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+ function mide(){
+  var w=innerWidth,h=innerHeight;
+  cv.width=Math.max(1,Math.round(w*ESC));
+  cv.height=Math.max(1,Math.round(h*ESC));
+ }
  function dib(now){
   var t=now-t0,w=cv.width,h=cv.height,R=Math.max(w,h),k;
+  var resp=cfg.respira?(1+Math.sin(t*0.00014)*0.13):1;
   cx.globalCompositeOperation="source-over";
-  cx.fillStyle="#0B0B10";cx.fillRect(0,0,w,h);
+  cx.fillStyle=cfg.base;cx.fillRect(0,0,w,h);
   cx.globalCompositeOperation="lighter";
   for(k=0;k<luces.length;k++){
-   var b2=luces[k],x=(b2.x+Math.sin(t*b2.sx)*.13)*w,y=(b2.y+Math.cos(t*b2.sy)*.11)*h,r=b2.r*R*.62;
+   var L=luces[k];
+   var x=(L.x+Math.sin(t*L.sx)*.13)*w, y=(L.y+Math.cos(t*L.sy)*.11)*h, r=L.r*R*.62;
+   var al=L.a*resp;
    var g=cx.createRadialGradient(x,y,0,x,y,r);
-   g.addColorStop(0,"rgba("+b2.c+","+b2.a+")");
-   g.addColorStop(.55,"rgba("+b2.c+","+(b2.a*.3).toFixed(3)+")");
-   g.addColorStop(1,"rgba("+b2.c+",0)");
+   g.addColorStop(0,"rgba("+L.c+","+al.toFixed(3)+")");
+   g.addColorStop(.55,"rgba("+L.c+","+(al*.3).toFixed(3)+")");
+   g.addColorStop(1,"rgba("+L.c+",0)");
    cx.fillStyle=g;cx.fillRect(0,0,w,h);
   }
-  _auroRaf=requestAnimationFrame(dib);
+  if(!quieto)_fonRaf=requestAnimationFrame(dib);
  }
- mide();addEventListener("resize",mide);
- _auroRaf=requestAnimationFrame(dib);
+ mide();
+ addEventListener("resize",mide);
+ _fonLimpia=function(){removeEventListener("resize",mide)};
+ _fonRaf=requestAnimationFrame(dib);
 }
+function auroCheck(){return fondoCheck()}
 
 function pintaCuenta(){
  var box=document.getElementById("cuentaBox");if(!box)return;
