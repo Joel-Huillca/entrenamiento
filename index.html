@@ -47,6 +47,12 @@ button{transition:transform .08s ease,background .15s ease,color .15s ease,borde
 <body>
 <style>
 /* ---------- entrada y primeros pasos ---------- */
+#auro{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:none;pointer-events:none}
+html.auro #auro{display:block}
+html.auro .wrap,html.auro .nav,html.auro .top{position:relative;z-index:1}
+html.auro .nav{background:rgba(12,12,18,.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html.auro .top{background:rgba(12,12,18,.7);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html.auro .card,html.auro .pane .card{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .gate{position:fixed;inset:0;z-index:300;background:#08080B;overflow-y:auto;
  display:flex;align-items:center;justify-content:center;
  padding:26px 20px calc(26px + env(safe-area-inset-bottom))}
@@ -127,6 +133,7 @@ html.gating .intro{display:none}
 .gback.on{display:block}
 .brand .mk.ph{background-size:cover;background-position:center;color:transparent;background-image:none}
 </style>
+<canvas id="auro" aria-hidden="true"></canvas>
 <div class="gate" id="gate" hidden>
  <canvas id="gfx" aria-hidden="true"></canvas>
  <div class="gin">
@@ -438,10 +445,45 @@ html.gating .intro{display:none}
 .cog{width:28px;height:28px;margin-left:9px;border-radius:9px;border:1px solid var(--line);background:transparent;
  color:var(--mut);opacity:.55;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto}
 .cog svg{width:14px;height:14px;fill:currentColor}
+.fiesta{position:fixed;inset:0;z-index:420;display:flex;align-items:center;justify-content:center;
+ background:rgba(6,6,9,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+ animation:fin .34s ease both;overflow:hidden}
+.fiesta[hidden]{display:none}
+.fiesta.sale{animation:fout .42s ease both}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+@keyframes fout{to{opacity:0}}
+.frayos{position:absolute;width:190vmax;height:190vmax;left:50%;top:50%;margin:-95vmax 0 0 -95vmax;
+ background:conic-gradient(from 0deg,rgba(242,163,60,.17) 0deg,transparent 14deg,transparent 30deg,
+ rgba(242,163,60,.13) 44deg,transparent 58deg,transparent 76deg,rgba(255,215,154,.15) 90deg,transparent 104deg,
+ transparent 128deg,rgba(242,163,60,.12) 142deg,transparent 156deg,transparent 184deg,rgba(224,123,74,.14) 198deg,
+ transparent 212deg,transparent 240deg,rgba(242,163,60,.15) 254deg,transparent 268deg,transparent 300deg,
+ rgba(255,215,154,.12) 314deg,transparent 328deg,transparent 360deg);
+ animation:gira 15s linear infinite;pointer-events:none}
+@keyframes gira{to{transform:rotate(360deg)}}
+.fnucleo{position:relative;text-align:center;padding:0 28px}
+.fem{font-size:74px;line-height:1;filter:drop-shadow(0 0 34px rgba(242,163,60,.85));
+ animation:fpop .62s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes fpop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.ftit{margin-top:16px;font-size:25px;font-weight:800;letter-spacing:-.025em;color:#F7F4EE;
+ animation:fsube .5s .16s cubic-bezier(.3,1,.4,1) both}
+.fsub{margin-top:7px;font-size:14.5px;color:rgba(240,236,228,.68);font-weight:600;
+ animation:fsube .5s .26s cubic-bezier(.3,1,.4,1) both}
+@keyframes fsube{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 .sheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.52);display:none;align-items:flex-end}
 .sheet.on{display:flex}
 .sheet .in{width:100%;background:var(--card);border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:16px 16px 26px;max-height:82vh;overflow:auto}
 .sheet h3{font-size:16px;margin:0 0 3px}
+.cuenta{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:14px;
+ background:var(--card2);border:1px solid var(--line)}
+.cuenta .av{flex:0 0 42px;width:42px;height:42px;border-radius:50%;background-size:cover;background-position:center;
+ background-image:linear-gradient(135deg,#FFD79A,var(--acc));display:flex;align-items:center;justify-content:center;
+ font-size:15px;font-weight:800;color:#15171D}
+.cuenta .av.ph{color:transparent;background-image:none}
+.cuenta .dt{flex:1;min-width:0}
+.cuenta .dt b{display:block;font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cuenta .dt span{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.cuenta button{flex:0 0 auto;padding:8px 12px;border-radius:10px;border:1px solid var(--line);
+ background:var(--card);color:var(--mut);font-size:12.5px;font-weight:650}
 .sheet .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:650;margin:16px 0 7px}
 .sheet .opts{display:flex;gap:7px}
 .sheet .opts button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:12.5px;font-weight:650}
@@ -462,6 +504,14 @@ html.gating .intro{display:none}
 <div class="intro" id="intro" aria-hidden="true"><b>Joel Huillca</b></div>
 <div class="brand"><span class="mk">JH</span><span class="nm">Joel Huillca</span><span class="tg" id="brTag">Entrenamiento</span>
 <button class="cog" id="cogB" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5zm7.4-2.1a7.6 7.6 0 0 0 0-2.8l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.4-1.4L14.2 2H9.8l-.4 2.6A7.6 7.6 0 0 0 7 6L4.6 5l-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2.8l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.4 1.4l.4 2.6h4.4l.4-2.6a7.6 7.6 0 0 0 2.4-1.4l2.4 1 2-3.4z"/></svg></button></div>
+<div class="fiesta" id="fiesta" hidden>
+ <div class="frayos"></div>
+ <div class="fnucleo">
+  <div class="fem" id="fEm">&#128293;</div>
+  <div class="ftit" id="fTit">&iexcl;Listo!</div>
+  <div class="fsub" id="fSub"></div>
+ </div>
+</div>
 <div class="sheet" id="shRacha"><div class="in">
  <h3>Tu racha</h3>
  <div class="racha" id="rachaBox" style="padding:14px 2px 2px"></div>
@@ -489,6 +539,8 @@ html.gating .intro{display:none}
  </div>
  <p class="n" id="nivNota"></p>
 
+ <div class="lab">Tu cuenta</div>
+ <div class="cuenta" id="cuentaBox"></div>
  <div class="lab">Perfil</div>
  <div class="opts" id="pfOpts"></div>
  <div class="pfadd">
@@ -533,6 +585,13 @@ html.gating .intro{display:none}
 .rtop b{font-size:27px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
 .rtop i{font-style:normal;font-size:13.5px;color:var(--mut);font-weight:600}
 .rtop em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);font-weight:650}
+.rnav{display:flex;align-items:center;justify-content:space-between;margin:2px 0 11px}
+.rnav b{font-size:14.5px;font-weight:750;letter-spacing:-.01em;text-transform:capitalize}
+.rnav button{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--card2);
+ color:var(--txt);font-size:17px;line-height:1;padding:0}
+.rnav button[disabled]{opacity:.3}
+.rpie{margin:12px 0 0;font-size:12.5px;color:var(--mut);font-weight:650;text-align:center}
+.rcal i.vac{background:none;border:none}
 .rcal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .rcal span{font-size:9.5px;color:var(--mut);text-align:center;font-weight:700;padding-bottom:2px}
 .rcal i{aspect-ratio:1;border-radius:7px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;color:var(--mut);font-weight:650;font-variant-numeric:tabular-nums}
@@ -614,9 +673,9 @@ html.gating .intro{display:none}
 .stage.full .hero canvas,.stage.full #a3host canvas{touch-action:none}
 #a3host canvas{touch-action:pan-y}
 body.panon .hero canvas,body.panon #a3host canvas{touch-action:none}
-.hname{padding:11px 4px 3px;text-align:center}
+.hname{padding:8px 4px 2px;text-align:center}
 .stage.full .hname{position:absolute;left:16px;right:16px;bottom:72px;padding:0;pointer-events:none;z-index:3}
-.hname b{display:block;font-size:18px;font-weight:750;letter-spacing:-.02em;color:var(--txt)}
+.hname b{display:block;font-size:16.5px;font-weight:750;letter-spacing:-.02em;color:var(--txt)}
 .stage.full .hname b{font-size:20px;color:var(--onglass);text-shadow:0 1px 10px var(--glass),0 0 20px var(--glass)}
 .hname span{display:block;font-size:12.5px;color:var(--mut);font-weight:650;margin-top:2px}
 .stage.full .hname span{color:var(--acc);text-shadow:0 1px 10px var(--glass),0 0 16px var(--glass)}
@@ -683,7 +742,7 @@ body.fullon .stage.limpio .a3wrap .a3name{opacity:1}
 .anhero .anstage>div{flex:1;min-width:0}
 [hidden]{display:none!important}
 /* el visor se ajusta para que la pantalla Mover quepa entera */
-#p-mover .stage .hero,#p-mover .anhero{height:var(--visorh,300px);min-height:190px}
+#p-mover .stage .hero,#p-mover .anhero{height:var(--visorh,380px);min-height:240px}
 #p-mover .anhero{min-height:300px}
 .stage.full .hero,.stage.full .anhero{height:100dvh!important;height:100vh!important;min-height:0!important;max-height:none!important}
 #p-mover.pane.on{display:flex;flex-direction:column;min-height:0}
@@ -760,7 +819,6 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
     </div>
     <div class="hint" id="hint3d">gira · pellizca para acercar</div>
   </div>
-  <div class="hname"><b id="hnB">—</b><span id="hwB"></span></div>
   <div class="anhero" id="anPane" hidden>
     <div class="anwork" id="anWork"></div>
     <div class="a3wrap">
@@ -776,6 +834,7 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
       <div><div id="amB"></div><div class="ancap">Espalda</div></div>
     </div>
   </div>
+  <div class="hname"><b id="hnB">—</b><span id="hwB"></span></div>
     <div class="stbar">
       <div class="seg" id="segVw">
         <button type="button" data-v="3d" aria-pressed="true">3D</button>
@@ -855,6 +914,18 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .fib{pointer-events:none}
 .fib path{fill:none;stroke:#1C2029;stroke-width:.55;opacity:.8}
 .mu.on + .fib path{stroke:#933D13;opacity:.55}
+.cutools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.cutools .tb{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--glass);
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--onglass);font-size:15px;line-height:1;padding:0}
+.cutools .tb[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#15171D}
+body.cufull .a3cu{position:fixed;inset:0;z-index:260;border-radius:0;background:var(--bg);
+ height:100vh!important;max-height:none!important;min-height:0!important;margin:0!important}
+body.cufull .pane.on{animation:none!important;transform:none!important;filter:none!important}
+body.cufull{overflow:hidden}
+body.cufull .cutools{top:calc(10px + env(safe-area-inset-top))}
+body.cufull .a3cu .a3name{left:50%;right:auto;transform:translateX(-50%);max-width:88%;
+ bottom:calc(18px + env(safe-area-inset-bottom));padding:12px 22px;border-radius:15px;font-size:17px;
+ font-weight:750;text-align:center}
 .anpz{overflow:hidden;touch-action:none}
 .anpz>svg{transition:transform .14s ease-out;will-change:transform}
 .anmini{display:flex;gap:6px;margin:12px 0 0;max-width:230px}
@@ -866,6 +937,10 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
     <span class="ansub" id="anSub">Se enciende donde está en tu cuerpo</span>
     <div class="a3wrap a3cu"><div id="a3cuerpo"></div>
       <div class="a3views" id="a3viewsC"></div>
+      <div class="cutools">
+        <button type="button" id="cuMove" class="tb" aria-pressed="false" aria-label="Mover el cuerpo">&#10021;</button>
+        <button type="button" id="cuFull" class="tb" aria-label="Pantalla completa">&#9974;</button>
+      </div>
       <div class="a3name" id="a3nameC">toca un m&uacute;sculo</div>
     </div>
     <div class="anstage" id="anStage" hidden>
@@ -7968,8 +8043,8 @@ function a3drag(el){
    A3.cy+=dy*(A3.dist/640); A3.cx=(A3.cx||0)-dx*(A3.dist/640); A3.pide(); return}
   if(e.pointerType==="touch"&&!gira){
    acx+=Math.abs(dx); acy+=Math.abs(dy);
-   if(acx+acy<9)return;
-   var libre=document.body.classList.contains("panon")||document.getElementById("stage").classList.contains("full");
+   if(acx+acy<6)return;
+   var libre=document.body.classList.contains("panon")||document.body.classList.contains("cufull")||document.getElementById("stage").classList.contains("full");
    if(!libre&&acy>acx){dn=false;return}   // va a desplazar la página, no a girar
    gira=true;
   }
@@ -7982,6 +8057,33 @@ function a3drag(el){
  el.addEventListener("touchmove",function(e){ if(e.touches.length!==2)return; e.preventDefault();
   var d=dist2(e.touches); if(pd>0){A3.dist=Math.max((A3.base||3)*0.14,Math.min((A3.base||3)*2.2,A3.dist*pd/d));A3.pide()} pd=d},{passive:false});
 }
+/* ---------- controles del visor de Cuerpo ---------- */
+(function(){
+ var mv=document.getElementById("cuMove"),fu=document.getElementById("cuFull");
+ if(!mv||!fu)return;
+ mv.addEventListener("click",function(){
+  var on=document.body.classList.toggle("panon");
+  mv.setAttribute("aria-pressed",on?"true":"false");
+ });
+ function redibuja(){
+  setTimeout(function(){try{if(window.A3&&A3.ready){A3.resize();A3.draw()}}catch(e){}},70);
+ }
+ fu.addEventListener("click",function(){
+  document.body.classList.toggle("cufull");
+  fu.innerHTML=document.body.classList.contains("cufull")?"&#10005;":"&#9974;";
+  redibuja();
+ });
+ /* doble toque sobre el cuerpo: entra y sale de pantalla completa */
+ var host=document.getElementById("a3cuerpo"),ult=0;
+ if(host)host.addEventListener("pointerup",function(){
+  var t=Date.now();
+  if(t-ult<320){fu.click();ult=0}else ult=t;
+ });
+ addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&document.body.classList.contains("cufull"))fu.click();
+ });
+})();
+
 var a3ray=null,a3v2=null;
 function a3pick(e){ if(!A3.ready)return;
  a3ray=a3ray||new THREE.Raycaster(); a3v2=a3v2||new THREE.Vector2();
@@ -8156,7 +8258,7 @@ function glow(list){
   var bn=BONE[o[0]]; if(!bn||n>=GLOW.length)return;
   bn.getWorldPosition(_v);
   var g=GLOW[n++]; g.position.set(_v.x+o[1],_v.y+o[2],_v.z+o[3]);
-  g.scale.setScalar(k==="hombro"?21:24); g.material.opacity=0.72; g.visible=true})});
+  g.scale.setScalar(k==="hombro"?21:24); g.material.opacity=0.72; g.visible=false})});
  for(;n<GLOW.length;n++)GLOW[n].visible=false;
 }
 function palm(side){
@@ -8280,7 +8382,7 @@ function views(el,vw){
   vw.yaw=deg*RAD;vw.pitch=0.10};
 }
 function styleRow(el,on){
- [["atleta","Atleta"],["anat","Músculos"],["holo","Holograma"]].forEach(function(o){
+ [["atleta","Atleta"],["holo","Holograma"]].forEach(function(o){
   var b=document.createElement("button");b.type="button";b.textContent=o[1];b.dataset.st=o[0];
   b.setAttribute("aria-pressed",STYLE===o[0]?"true":"false");
   b.addEventListener("click",function(){STYLE=o[0];applyStyle();
@@ -8737,6 +8839,26 @@ function subHoy(){
  if(selDay===todayKey)return fechaHoy()+" · "+(LUGAR==="casa"?"Casa":"Jaula");
  var s=SESS[selDay];return DNAME[selDay]+" · "+s.t;
 }
+/* ---------- premio al completar algo ---------- */
+var _fTmr=0;
+function celebra(tit,sub,emo){
+ var f=document.getElementById("fiesta");if(!f)return;
+ document.getElementById("fEm").innerHTML=emo||"&#128293;";
+ document.getElementById("fTit").textContent=tit;
+ document.getElementById("fSub").textContent=sub||"";
+ f.classList.remove("sale");f.hidden=false;
+ try{navigator.vibrate&&navigator.vibrate([24,70,24,70,120])}catch(e){}
+ try{beep&&beep()}catch(e){}
+ clearTimeout(_fTmr);
+ _fTmr=setTimeout(cierraFiesta,2900);
+ f.onclick=cierraFiesta;
+}
+function cierraFiesta(){
+ var f=document.getElementById("fiesta");if(!f||f.hidden)return;
+ clearTimeout(_fTmr);f.classList.add("sale");
+ setTimeout(function(){f.hidden=true;f.classList.remove("sale")},420);
+}
+
 /* ---------- racha ---------- */
 function hist(){try{return JSON.parse(LSget("g.hist")||"[]")||[]}catch(e){return []}}
 function marcaDia(d){var h=hist();if(h.indexOf(d)<0){h.push(d);if(h.length>500)h=h.slice(-500);LSset("g.hist",JSON.stringify(h))}}
@@ -8756,24 +8878,56 @@ function mejorRacha(){
  }
  return best;
 }
+var MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+var mesVer=null;
 function renderRacha(){
  var box=document.getElementById("rachaBox");if(!box)return;
  var r=racha(),mej=Math.max(r,mejorRacha()),set={},i;
  hist().forEach(function(d){set[d]=1});
- var h='<div class="rtop"><span class="f">'+(r>0?"\uD83D\uDD25":"\u00B7")+'</span><b>'+r+'</b><i>'
-   +(r===1?"día seguido":"días seguidos")+'</i>'+(mej>1?'<em>Mejor: '+mej+'</em>':'')+'</div><div class="rcal">';
- ["L","M","M","J","V","S","D"].forEach(function(d){h+='<span>'+d+'</span>'});
  var hoy=new Date();hoy.setHours(0,0,0,0);
- var ini=new Date(hoy);ini.setDate(ini.getDate()-((hoy.getDay()+6)%7)-21);
- for(i=0;i<28;i++){
-  var d=new Date(ini);d.setDate(d.getDate()+i);var k=dkey(d);
-  h+='<i class="'+(set[k]?"on":"")+(k===today()?" hoy":"")+(d>hoy?" off":"")+'">'+d.getDate()+'</i>';
+ if(!mesVer)mesVer=new Date(hoy.getFullYear(),hoy.getMonth(),1);
+ var y=mesVer.getFullYear(),m=mesVer.getMonth();
+ var primero=new Date(y,m,1),dias=new Date(y,m+1,0).getDate();
+ var hueco=(primero.getDay()+6)%7, cuenta=0;
+
+ var h='<div class="rtop"><span class="f">'+(r>0?"\uD83D\uDD25":"\u00B7")+'</span><b>'+r+'</b><i>'
+   +(r===1?"día seguido":"días seguidos")+'</i>'+(mej>1?'<em>Mejor: '+mej+'</em>':'')+'</div>';
+ h+='<div class="rnav"><button type="button" data-mes="-1" aria-label="Mes anterior">&#8249;</button>'
+   +'<b>'+MESL[m]+' '+y+'</b>'
+   +'<button type="button" data-mes="1" aria-label="Mes siguiente"'+( (y>hoy.getFullYear()||(y===hoy.getFullYear()&&m>=hoy.getMonth()))?' disabled':'')+'>&#8250;</button></div>';
+ h+='<div class="rcal">';
+ ["L","M","M","J","V","S","D"].forEach(function(d){h+='<span>'+d+'</span>'});
+ for(i=0;i<hueco;i++)h+='<i class="vac"></i>';
+ for(i=1;i<=dias;i++){
+  var d=new Date(y,m,i),k=dkey(d),on=!!set[k];
+  if(on)cuenta++;
+  h+='<i class="'+(on?"on":"")+(k===today()?" hoy":"")+(d>hoy?" off":"")+'">'+i+'</i>';
  }
- box.innerHTML=h+'</div>';
+ h+='</div><p class="rpie">'+(cuenta?(cuenta+(cuenta===1?" entrenamiento":" entrenamientos")+" en "+MESL[m]):("Ning\u00fan entrenamiento en "+MESL[m]))+'</p>';
+ box.innerHTML=h;
  var tk=document.getElementById("tStreak");
  if(tk){tk.textContent=(r>0?"\uD83D\uDD25 ":"")+r;
   var sp=document.querySelector(".streak span");if(sp)sp.textContent=(r===1?"día seguido":"días seguidos")}
 }
+(function(){
+ var box=document.getElementById("rachaBox");if(!box)return;
+ function salta(k){
+  var hoy=new Date();
+  var n=new Date(mesVer.getFullYear(),mesVer.getMonth()+k,1);
+  if(n>new Date(hoy.getFullYear(),hoy.getMonth(),1))return;
+  if(n<new Date(hoy.getFullYear()-3,hoy.getMonth(),1))return;
+  mesVer=n;renderRacha();
+ }
+ box.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-mes]");if(!b||b.disabled)return;
+  salta(Number(b.dataset.mes));
+ });
+ var x0=0,dx=0,arr=false;
+ box.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;dx=0;arr=true},{passive:true});
+ box.addEventListener("touchmove",function(e){if(arr)dx=e.touches[0].clientX-x0},{passive:true});
+ box.addEventListener("touchend",function(){if(arr&&Math.abs(dx)>45)salta(dx<0?1:-1);arr=false});
+})();
+
 function setsDone(id,d){return Number(S.g("g.s."+(d||today())+"."+id)||0)}
 function weekCount(){var c=0;DKEY.forEach(function(k){if(SESS[k].x&&thisWeek(S.g("g.done."+k)))c++});return c}
 function renderChips(){
@@ -8843,7 +8997,11 @@ sessBox.addEventListener("click",function(ev){
   abierto=null;
   var ss=SESS[selDay].x,all=true;
   ss.forEach(function(r){if(setsDone(r[0])<r[1])all=false});
-  if(all){S.s("g.done."+selDay,String(Date.now()));marcaDia(today())}
+  if(all&&!S.g("g.done."+selDay)){
+   S.s("g.done."+selDay,String(Date.now()));marcaDia(today());
+   var rr=racha();
+   celebra("\u00a1D\u00eda completo!", rr>1?("Llevas "+rr+" d\u00edas seguidos"):"Primer d\u00eda de tu racha","&#128293;");
+  }else if(all){S.s("g.done."+selDay,String(Date.now()));marcaDia(today())}
   renderChips();renderSess();return}
 });
 sessBox.addEventListener("input",function(ev){
@@ -9081,18 +9239,13 @@ function saltaSiOculto(){
 
 /* el visor se mide solo: ocupa lo que sobra en cada celular */
 (function(){
+ /* el visor manda: se queda grande y lo demás baja con el scroll */
  function mide(){
   var pane=document.getElementById("p-mover");
   if(!pane||!pane.classList.contains("on"))return;
-  var cs=getComputedStyle(document.documentElement);
-  var act=parseFloat(cs.getPropertyValue("--visorh"))||300;
-  for(var i=0;i<4;i++){
-   var sobra=document.documentElement.scrollHeight-(window.visualViewport?visualViewport.height:innerHeight);
-   if(Math.abs(sobra)<4)break;
-   act=Math.max(190,Math.min(620,act-sobra));
-   document.documentElement.style.setProperty("--visorh",act+"px");
-   document.documentElement.scrollHeight; /* forzar relayout */
-  }
+  var vh=(window.visualViewport?visualViewport.height:innerHeight);
+  var act=Math.max(300,Math.min(620,Math.round(vh*0.50)));
+  document.documentElement.style.setProperty("--visorh",act+"px");
   try{if(!document.getElementById("heroB").hidden){vB.resize();vB.draw()}}catch(e){}
   try{if(window.A3&&A3.ready){A3.resize();A3.draw()}}catch(e){}
  }
@@ -9330,7 +9483,10 @@ var THEMES={
   "radial-gradient(ellipse 85% 60% at 50% 34%,#FFFFFF 0%,#EDEFF3 52%,#DFE3EA 100%)","#E9ECF1"],
  titanio:["Titanio",{bg:"#26262A",bg2:"#2E2F34",card:"#303036",card2:"#393940",line:"#4A4A53",txt:"#F1EFEA",mut:"#A8A59E",acc:"#CFA84A",glass:"rgba(26,26,30,.72)",onglass:"#F1EFEA"},
   "radial-gradient(1100px 620px at 50% -140px,#3A3A41 0%,transparent 62%)",
-  "radial-gradient(ellipse 85% 60% at 50% 34%,#3C3C44 0%,#2A2A30 50%,#1C1C20 100%)","#24242A"]};
+  "radial-gradient(ellipse 85% 60% at 50% 34%,#3C3C44 0%,#2A2A30 50%,#1C1C20 100%)","#24242A"],
+ aurora:["Aurora",{bg:"#0B0B10",bg2:"#121219",card:"rgba(30,30,40,.74)",card2:"rgba(44,44,58,.62)",
+  line:"rgba(255,255,255,.12)",txt:"#F2EFEA",mut:"#9C98A8",acc:"#F2A33C",acc2:"#E07B4A",
+  ok:"#5BC98B",bad:"#E8795A",glass:"rgba(16,16,22,.62)",onglass:"#F2EFEA"}]};
 var THID=(function(){try{return LSget("g.theme")||"dia"}catch(e){return "dia"}})();
 var APPNAME=(function(){try{return LSget("g.name")||"Joel Huillca"}catch(e){return "Joel Huillca"}})();
 var heroCSS=null;
@@ -9357,7 +9513,7 @@ function applyName(n){
  var sh=document.getElementById("sheet"),op=document.getElementById("thOpts"),nm=document.getElementById("nmIn");
  Object.keys(THEMES).forEach(function(k){
   var b=document.createElement("button");b.type="button";b.textContent=THEMES[k][0];b.dataset.t=k;
-  b.addEventListener("click",function(){applyTheme(k);try{LSset("g.theme",k)}catch(e){}mark()});
+  b.addEventListener("click",function(){applyTheme(k);try{LSset("g.theme",k)}catch(e){}mark();auroCheck()});
   op.appendChild(b)});
  function mark(){var bs=op.querySelectorAll("button");
   for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.t===THID?"true":"false")}
@@ -9369,10 +9525,56 @@ function applyName(n){
  shR.addEventListener("click",function(ev){if(ev.target===shR)shR.classList.remove("on")});
  sh.addEventListener("click",function(e){if(e.target===sh)sh.classList.remove("on")});
  nm.addEventListener("input",function(){applyName(nm.value);try{LSset("g.name",nm.value)}catch(e){}});
- applyTheme(THID);applyName(APPNAME);mark();
+ applyTheme(THID);applyName(APPNAME);mark();auroCheck();
 })();
 
 /* ---------- quien entro y sus datos ---------- */
+/* ---------- el tema Aurora trae la misma luz de la entrada ---------- */
+var _auroRaf=0;
+function auroCheck(){
+ var on=(THID==="aurora");
+ document.documentElement.classList.toggle("auro",on);
+ var cv=document.getElementById("auro");if(!cv)return;
+ if(!on){if(_auroRaf)cancelAnimationFrame(_auroRaf);_auroRaf=0;return}
+ if(_auroRaf)return;
+ var cx=cv.getContext("2d");if(!cx)return;
+ var ESC=0.34,t0=performance.now();
+ var luces=[{x:.2,y:.18,r:.80,c:"242,163,60",a:.26,sx:.000018,sy:.000011},
+            {x:.84,y:.3,r:.68,c:"224,123,74",a:.21,sx:-.000015,sy:.00002},
+            {x:.5,y:.88,r:.95,c:"126,92,196",a:.16,sx:.000012,sy:-.000014}];
+ function mide(){var w=innerWidth,h=innerHeight;
+  cv.width=Math.max(1,Math.round(w*ESC));cv.height=Math.max(1,Math.round(h*ESC))}
+ function dib(now){
+  var t=now-t0,w=cv.width,h=cv.height,R=Math.max(w,h),k;
+  cx.globalCompositeOperation="source-over";
+  cx.fillStyle="#0B0B10";cx.fillRect(0,0,w,h);
+  cx.globalCompositeOperation="lighter";
+  for(k=0;k<luces.length;k++){
+   var b2=luces[k],x=(b2.x+Math.sin(t*b2.sx)*.13)*w,y=(b2.y+Math.cos(t*b2.sy)*.11)*h,r=b2.r*R*.62;
+   var g=cx.createRadialGradient(x,y,0,x,y,r);
+   g.addColorStop(0,"rgba("+b2.c+","+b2.a+")");
+   g.addColorStop(.55,"rgba("+b2.c+","+(b2.a*.3).toFixed(3)+")");
+   g.addColorStop(1,"rgba("+b2.c+",0)");
+   cx.fillStyle=g;cx.fillRect(0,0,w,h);
+  }
+  _auroRaf=requestAnimationFrame(dib);
+ }
+ mide();addEventListener("resize",mide);
+ _auroRaf=requestAnimationFrame(dib);
+}
+
+function pintaCuenta(){
+ var box=document.getElementById("cuentaBox");if(!box)return;
+ var n=usuarioNom(),f=usuarioFoto();
+ var ini=(n||"Invitado").trim().split(/\s+/).map(function(w){return w.charAt(0)}).join("").slice(0,2).toUpperCase();
+ box.innerHTML='<div class="av'+(f?" ph":"")+'"'+(f?' style="background-image:url(&quot;'+String(f).replace(/["\\]/g,"")+'&quot;)"':"")+'>'+ini+'</div>'
+  +'<div class="dt"><b>'+(n||"Entraste sin cuenta")+'</b><span>'+(n?"Entraste con Google":"Tus datos solo est\u00e1n en este tel\u00e9fono")+'</span></div>'
+  +(n?'<button type="button" id="salirB">Salir</button>':"");
+ var sb=document.getElementById("salirB");
+ if(sb)sb.addEventListener("click",function(){
+  LSset("g.user","");LSset("g.foto","");pintaCuenta();pintaUsuario();
+ });
+}
 function pintaUsuario(){
  var f=usuarioFoto(),m=document.querySelector(".brand .mk");
  if(!m)return;
@@ -9412,12 +9614,12 @@ function pintaUsuario(){
 })();
 window.__onbListo=function(){
  try{ONB=JSON.parse(LSget("g.onb")||"null")||{}}catch(e){ONB={}}
- pintaUsuario();
+ pintaUsuario();pintaCuenta();
  try{renderProt()}catch(e){}
  try{window.pintaDatos&&window.pintaDatos()}catch(e){}
  try{document.getElementById("tSub").textContent=(curTab==="hoy")?subHoy():(curTab==="comida"?(metaProt()+" g de proteína al día"):HEAD[curTab][1])}catch(e){}
 };
-pintaUsuario();
+pintaUsuario();pintaCuenta();
 
 /* ---------- recordatorio al calendario ---------- */
 (function(){
@@ -9570,6 +9772,54 @@ ILUS.quinoa='<circle cx="60" cy="60" r="52" fill="#F4F1E6"/>'+
  '<path d="M27 54h66c0 19-15 32-33 32S27 73 27 54z" fill="#F3F6F8" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
  '<path d="M36 68c3 7 11 12 19 13" stroke="#D8DEE4" stroke-width="3.2" stroke-linecap="round" fill="none"/>';
 
+ILUS.arroz='<circle cx="60" cy="60" r="52" fill="#F6F4EE"/>'+
+ '<ellipse cx="60" cy="54" rx="33" ry="11" fill="#F2EFE4" stroke="'+INK+'" stroke-width="2.5"/>'+
+ '<ellipse cx="49" cy="50" rx="5" ry="2.6" fill="#FFFFFF" stroke="'+INK+'" stroke-width="1.6" transform="rotate(-24 49 50)"/>'+
+ '<ellipse cx="61" cy="47" rx="5" ry="2.6" fill="#FFFFFF" stroke="'+INK+'" stroke-width="1.6" transform="rotate(12 61 47)"/>'+
+ '<ellipse cx="72" cy="52" rx="5" ry="2.6" fill="#FFFFFF" stroke="'+INK+'" stroke-width="1.6" transform="rotate(-8 72 52)"/>'+
+ '<ellipse cx="56" cy="57" rx="4.6" ry="2.4" fill="#FBFAF6" stroke="'+INK+'" stroke-width="1.6" transform="rotate(20 56 57)"/>'+
+ '<path d="M27 54h66c0 19-15 32-33 32S27 73 27 54z" fill="#EDE3F0" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M36 68c3 7 11 12 19 13" stroke="#DCCFE0" stroke-width="3.2" stroke-linecap="round" fill="none"/>';
+
+ILUS.fideo='<circle cx="60" cy="60" r="52" fill="#FDF6E4"/>'+
+ '<ellipse cx="60" cy="56" rx="34" ry="12" fill="#F0D98E" stroke="'+INK+'" stroke-width="2.5"/>'+
+ '<path d="M36 52c7-7 16-9 24-5M44 46c7-5 16-5 23 0M52 42c6-3 13-3 19 1M62 50c7-4 15-3 21 2" stroke="#D9B85E" stroke-width="2.6" stroke-linecap="round" fill="none"/>'+
+ '<path d="M38 56c8-6 18-8 26-4M58 58c8-5 17-4 24 1" stroke="#E8CC79" stroke-width="2.6" stroke-linecap="round" fill="none"/>'+
+ '<path d="M26 56h68c0 20-15 33-34 33S26 76 26 56z" fill="#F3F6F8" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M35 70c3 7 11 12 19 13" stroke="#D8DEE4" stroke-width="3.2" stroke-linecap="round" fill="none"/>';
+
+ILUS.pan='<circle cx="60" cy="60" r="52" fill="#FBF0DF"/>'+
+ '<path d="M26 58c0-16 15-26 34-26s34 10 34 26c0 15-13 24-34 24S26 73 26 58z" fill="#E3B472" stroke="'+INK+'" stroke-width="2.6"/>'+
+ '<path d="M34 54c6-5 15-8 26-8s20 3 26 8" stroke="#F0C98A" stroke-width="3.4" stroke-linecap="round" fill="none"/>'+
+ '<path d="M44 40c2-4 5-6 8-6M60 36c3-3 7-4 10-3M74 42c3-2 6-2 9 0" stroke="'+INK+'" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
+
+ILUS.papa='<circle cx="60" cy="60" r="52" fill="#FAF3E4"/>'+
+ '<path d="M38 36c12-7 28-6 38 3 9 9 10 24 2 34-8 11-24 15-36 9-13-6-18-21-13-33 2-6 5-10 9-13z" fill="#C99A5E" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M46 44c8-4 17-3 23 3" stroke="#E0BA87" stroke-width="3.4" stroke-linecap="round" fill="none"/>'+
+ '<ellipse cx="50" cy="60" rx="3.4" ry="2.4" fill="#9B6E3C" transform="rotate(-20 50 60)"/>'+
+ '<ellipse cx="68" cy="56" rx="3" ry="2.1" fill="#9B6E3C" transform="rotate(14 68 56)"/>'+
+ '<ellipse cx="62" cy="72" rx="3.2" ry="2.2" fill="#9B6E3C" transform="rotate(-6 62 72)"/>';
+
+ILUS.leche='<circle cx="60" cy="60" r="52" fill="#F2F6FA"/>'+
+ '<path d="M44 34h32v14l6 9v39c0 4-3 6-8 6H46c-5 0-8-2-8-6V57l6-9z" fill="#FBFCFE" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M38 66h44" stroke="'+INK+'" stroke-width="2.3"/>'+
+ '<path d="M38 66v30c0 4 3 6 8 6h28c5 0 8-2 8-6V66z" fill="#E6EFF7" stroke="'+INK+'" stroke-width="2.3" stroke-linejoin="round"/>'+
+ '<path d="M44 34h32" stroke="'+INK+'" stroke-width="2.6" stroke-linecap="round"/>'+
+ '<circle cx="60" cy="82" r="8" fill="#FFFFFF" stroke="'+INK+'" stroke-width="2.2"/>';
+
+ILUS.queso='<circle cx="60" cy="60" r="52" fill="#FDF5DE"/>'+
+ '<path d="M24 56l50-20 24 14v24l-24 12-50-6z" fill="#F2C94C" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M24 56l50 6 24-12M74 62v30" stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round" fill="none"/>'+
+ '<ellipse cx="42" cy="62" rx="6" ry="4.4" fill="#E0AE2C" stroke="'+INK+'" stroke-width="1.8"/>'+
+ '<ellipse cx="60" cy="68" rx="5" ry="3.6" fill="#E0AE2C" stroke="'+INK+'" stroke-width="1.8"/>'+
+ '<ellipse cx="86" cy="70" rx="4" ry="6" fill="#D9A92C" stroke="'+INK+'" stroke-width="1.8"/>';
+
+ILUS.semilla='<circle cx="60" cy="60" r="52" fill="#F1F6E8"/>'+
+ '<path d="M48 34c7 0 12 8 12 17s-5 16-12 16-12-7-12-16 5-17 12-17z" fill="#9BBF5C" stroke="'+INK+'" stroke-width="2.3" transform="rotate(-24 48 45)"/>'+
+ '<path d="M74 40c7 0 12 8 12 17s-5 16-12 16-12-7-12-16 5-17 12-17z" fill="#B4D06F" stroke="'+INK+'" stroke-width="2.3" transform="rotate(20 74 51)"/>'+
+ '<path d="M60 64c7 0 12 8 12 17s-5 16-12 16-12-7-12-16 5-17 12-17z" fill="#8FB150" stroke="'+INK+'" stroke-width="2.3" transform="rotate(-6 60 75)"/>'+
+ '<path d="M44 40c2 5 2 11 0 16M70 46c2 5 2 11 0 16M56 70c2 5 2 11 0 16" stroke="#6F8F3C" stroke-width="1.9" stroke-linecap="round" fill="none"/>';
+
 /* alimentos: proteina por porcion y un dato con fuente real */
 var FOOD={
  normal:[
@@ -9582,7 +9832,13 @@ var FOOD={
   ["avena","Avena, un plato",8,"3 g de betaglucano al d&iacute;a <b>bajan el colesterol malo</b>. Un plato de avena trae cerca de la mitad.","EFSA"],
   ["lenteja","Lentejas, un plato",18,"Con tomate o lim&oacute;n al lado absorbes <b>varias veces m&aacute;s hierro</b> de ese plato. Sin eso, se pierde.","Am J Clin Nutr"],
   ["yogur","Yogur",8,"El <b>griego</b> tiene casi el doble de prote&iacute;na que el normal, por el mismo precio del pote.","USDA FoodData Central"],
-  ["platano","Pl&aacute;tano",1,"Un pl&aacute;tano lleva cerca de <b>400 mg de potasio</b>, el mineral que te ayuda a bajar la presi&oacute;n.","USDA FoodData Central"]
+  ["platano","Pl&aacute;tano",1,"Un pl&aacute;tano lleva cerca de <b>400 mg de potasio</b>, el mineral que te ayuda a bajar la presi&oacute;n.","USDA FoodData Central"],
+  ["arroz","Arroz, un plato",4,"Es el combustible, no el enemigo. Si entrenas fuerte, <b>sin arroz no rindes</b>. El problema es el plato de m&aacute;s, no el arroz.","Br J Sports Med"],
+  ["fideo","Fideos, un plato",8,"Los fideos al dente suben <b>menos la glucosa</b> que los recocidos. Mismo paquete, distinto efecto.","Am J Clin Nutr"],
+  ["pan","Pan, dos marraquetas",8,"La marraqueta trae harina, agua, sal y levadura. Es <b>comida de verdad</b>, sin grasa agregada.","Tabla chilena de composici&oacute;n"],
+  ["papa","Papas, dos medianas",5,"La papa cocida y <b>enfriada</b> hace almid&oacute;n resistente: alimenta tus bacterias y llena m&aacute;s.","Food Chem"],
+  ["leche","Leche, un vaso grande",8,"Despu&eacute;s de entrenar, la leche funciona tan bien como muchos batidos, y <b>cuesta la cuarta parte</b>.","Am J Clin Nutr"],
+  ["queso","Queso, dos rebanadas",10,"Diez gramos de prote&iacute;na y buen calcio. Vigila la sal: es <b>lo m&aacute;s salado</b> de la mesa.","USDA FoodData Central"]
  ],
  vegano:[
   ["tofu","Tofu firme, 100 g",17,"El tofu firme llega a <b>17 g</b> de prote&iacute;na por 100 g y trae calcio si est&aacute; cuajado con sales de calcio.","USDA FoodData Central"],
@@ -9592,7 +9848,13 @@ var FOOD={
   ["avena","Avena, un plato",8,"3 g de betaglucano al d&iacute;a <b>bajan el colesterol malo</b>. Un plato trae cerca de la mitad.","EFSA"],
   ["nuez","Pu&ntilde;ado de nueces",6,"Un pu&ntilde;ado son <b>180 calor&iacute;as</b>. Rinden mucho para subir de peso, poco si quieres bajar.","USDA FoodData Central"],
   ["palta","Media palta",2,"Media palta multiplica por <b>15</b> el betacaroteno que absorbes de las verduras del plato.","J Nutr, 2005"],
-  ["platano","Pl&aacute;tano",1,"Cerca de <b>400 mg de potasio</b>. Despu&eacute;s de entrenar repone lo que botaste sudando.","USDA FoodData Central"]
+  ["platano","Pl&aacute;tano",1,"Cerca de <b>400 mg de potasio</b>. Despu&eacute;s de entrenar repone lo que botaste sudando.","USDA FoodData Central"],
+  ["arroz","Arroz, un plato",4,"Arroz con legumbres es la pareja de siempre: <b>juntos arman la prote&iacute;na completa</b>.","FAO"],
+  ["fideo","Fideos, un plato",8,"El trigo trae m&aacute;s prote&iacute;na de la que crees: un plato llega a <b>8 g</b>.","USDA FoodData Central"],
+  ["pan","Pan, dos marraquetas",8,"Pan con hummus o con palta y tomate: <b>barato, r&aacute;pido y completo</b>.","Tabla chilena de composici&oacute;n"],
+  ["papa","Papas, dos medianas",5,"Cocida y <b>enfriada</b> hace almid&oacute;n resistente, que alimenta tus bacterias buenas.","Food Chem"],
+  ["leche","Bebida de soya, un vaso",7,"De las vegetales es la &uacute;nica con <b>prote&iacute;na parecida a la leche</b>. La de almendra casi no trae.","USDA FoodData Central"],
+  ["semilla","Semillas, dos cucharadas",5,"Las de z&aacute;pallo traen hierro y zinc, dos de los que m&aacute;s <b>faltan en dieta vegana</b>.","J Acad Nutr Diet"]
  ]};
 
 var DIETA=LSget("g.dieta")||"normal";
@@ -9638,8 +9900,9 @@ function pintaTarjetas(){
  var v=document.getElementById("vasos");
  if(v)v.addEventListener("click",function(e){
   var b=e.target.closest("button[data-v]");if(!b)return;
-  var k=Number(b.dataset.v),cur=Number(S.g(aKey())||0);
-  S.s(aKey(),k<=cur?k-1:k);renderAgua();
+  var k=Number(b.dataset.v),cur=Number(S.g(aKey())||0),nv=(k<=cur?k-1:k);
+  S.s(aKey(),nv);renderAgua();
+  if(nv===8&&cur<8)celebra("\u00a18 vasos!","Dos litros. El cuerpo te lo agradece","&#128167;");
  });
  var c0=document.getElementById("protCero");
  if(c0)c0.addEventListener("click",function(){S.s(pKey(),0);S.s(aKey(),0);renderProt();renderAgua()});
@@ -9909,7 +10172,7 @@ document.getElementById("pcM").addEventListener("click",function(){var i=documen
 document.getElementById("pcP").addEventListener("click",function(){var i=document.getElementById("pcT");i.value=(Number(i.value)||0)+2.5;calcPlates()});
 
 /* ---------- arranque ---------- */
-try{var sv=LSget("g.style");if(sv)STYLE=(sv==="maniqui"?"atleta":sv);applyStyle()}catch(e){}
+try{var sv=LSget("g.style");if(sv)STYLE=((sv==="maniqui"||sv==="anat")?"atleta":sv);applyStyle()}catch(e){}
 function redraw(){vB.draw()}
 styleRow(document.getElementById("stB"),redraw);
 renderChips();renderSess();renderProt();calcPlates();showMus("hombro");setEx(EX[0]);
