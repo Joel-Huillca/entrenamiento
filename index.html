@@ -329,6 +329,35 @@ window.NUBE=(function(){
    return pide("/auth/v1/token?grant_type=password",{metodo:"POST",auth:false,
      body:{email:correo,password:clave}}).then(recuerda);
   },
+  /* Google de verdad: lo valida Supabase, no el navegador.
+     Vuelve a esta misma pagina con la sesion en el hash de la URL. */
+  entrarGoogle:function(){
+   var vuelta=location.origin+location.pathname;
+   location.href=URL+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(vuelta);
+  },
+  /* sincrono a proposito: el portal necesita saber ya si volvimos con sesion */
+  recogeHash:function(){
+   var h=location.hash||"";
+   if(h.indexOf("access_token")<0&&h.indexOf("error")<0)return null;
+   var p={},tr=h.replace(/^#/,"").split("&"),i,kv;
+   for(i=0;i<tr.length;i++){
+    kv=tr[i].split("=");
+    try{p[decodeURIComponent(kv[0])]=decodeURIComponent((kv[1]||"").replace(/\+/g," "))}catch(e){}
+   }
+   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+   if(p.error||p.error_description)return {error:p.error_description||p.error};
+   if(!p.access_token)return null;
+   guarda({access_token:p.access_token,refresh_token:p.refresh_token||"",
+           expira:Date.now()+((+p.expires_in||3600)*1000),user:null});
+   return ses;
+  },
+  /* completa el perfil de la sesion con lo que diga el servidor */
+  traeUsuario:function(){
+   return con("/auth/v1/user").then(function(u){
+    if(u&&u.id&&ses){ses.user=u;guarda(ses)}
+    return u;
+   });
+  },
   recuperar:function(correo){
    return pide("/auth/v1/recover",{metodo:"POST",auth:false,
      body:{email:correo}}).then(function(){return true});
@@ -386,6 +415,28 @@ window.NUBE=(function(){
  var reentra=false;
  try{reentra=sessionStorage.getItem("reentrar")==="1";if(reentra)sessionStorage.removeItem("reentrar")}catch(e){}
  if(!gate)return;
+
+ /* ---- vuelta de Google ----
+    Supabase devuelve la sesion en el hash de la URL. Se recoge aqui,
+    antes de decidir si el portal se abre, porque si ya hiciste los
+    primeros pasos esta funcion se corta mas abajo. */
+ var deGoogle=null, errGoogle="";
+ try{
+  if(window.NUBE&&NUBE.recogeHash){
+   var rg=NUBE.recogeHash();
+   if(rg&&rg.error){errGoogle=rg.error}
+   else if(rg&&rg.access_token){
+    var pl=jwt(rg.access_token)||{}, md=pl.user_metadata||{};
+    deGoogle={nom:md.full_name||md.name||"",
+              foto:md.avatar_url||md.picture||"",
+              correo:pl.email||md.email||""};
+    /* solo si ya hizo los primeros pasos: si es cuenta nueva, los hace igual */
+    if(get("g.onb"))reentra=true;
+   }
+  }
+ }catch(e){}
+ if(errGoogle){reentra=true}
+
  if(get("g.onb")&&!reentra)return;
 
  /* luz que se mueve despacio: la idea es una sala oscura bien iluminada */
@@ -433,6 +484,23 @@ window.NUBE=(function(){
  })();
  document.documentElement.classList.add("gating");
  gate.hidden=false;
+ /* si venimos de Google ya hay sesion: se entra solo */
+ if(deGoogle){
+  /* el token trae lo justo; el servidor tiene el perfil completo */
+  try{if(window.NUBE&&NUBE.traeUsuario)NUBE.traeUsuario().catch(function(){})}catch(e){}
+  setTimeout(function(){
+   entro(deGoogle.nom||(deGoogle.correo||"").split("@")[0],
+         deGoogle.foto, deGoogle.correo, "google");
+  },60);
+ }else if(errGoogle){
+  setTimeout(function(){
+   ve("gs1b");
+   var e2=document.getElementById("gMailErr");
+   if(e2)e2.textContent=/provider|not enabled|disabled/i.test(errGoogle)
+     ? "Entrar con Google todav\u00eda no est\u00e1 habilitado. Usa tu correo y contrase\u00f1a."
+     : errGoogle;
+  },60);
+ }
 
  var nombreApp=get("g.name")||"Joel Huillca";
  document.getElementById("gName").textContent=nombreApp;
@@ -656,30 +724,28 @@ window.NUBE=(function(){
  setTimeout(function(){clearInterval(obs)},60000);
 
  /* ---- Google ---- */
- var listo=false;
- function sinRed(msg){
-  if(listo)return;
+ (function(){
   var c=document.getElementById("gBtn");
-  if(c)c.innerHTML='<p class="gleg" style="margin:0">'+(msg||"Entrar con Google necesita internet.")+'</p>';
- }
- function pintaG(){
-  if(!(window.google&&google.accounts&&google.accounts.id))return sinRed();
-  try{
-   google.accounts.id.initialize({client_id:CID,callback:function(r){
-     var p=jwt(r&&r.credential);
-     entro(p&&p.name,p&&p.picture,p&&(p.email||p.sub),"google");
-    },auto_select:false,itp_support:true,use_fedcm_for_prompt:true});
-   var c=document.getElementById("gBtn"),w=Math.max(240,Math.min(360,c.clientWidth||300));
-   google.accounts.id.renderButton(c,{theme:"filled_black",size:"large",
-     shape:"pill",text:"continue_with",logo_alignment:"center",locale:"es",width:w});
-   listo=true;
-  }catch(e){sinRed()}
- }
- var sc=document.createElement("script");
- sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.defer=true;
- sc.onload=pintaG;sc.onerror=function(){sinRed()};
- document.head.appendChild(sc);
- setTimeout(function(){if(!listo)sinRed()},6000);
+  if(!c)return;
+  if(!window.NUBE||!NUBE.entrarGoogle){
+   c.innerHTML='<p class="gleg" style="margin:0">Entrar con Google necesita internet.</p>';
+   return;
+  }
+  var b=document.createElement("button");
+  b.type="button"; b.className="gprim"; b.id="gGoogle";
+  b.style.cssText="display:flex;align-items:center;justify-content:center;gap:10px;width:100%";
+  b.innerHTML='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">'
+   +'<path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.2 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/>'
+   +'<path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.2 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>'
+   +'<path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.3C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.1-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>'
+   +'<path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4 5.5l6.3 5.3C37.2 40.8 44 36 44 24c0-1.3-.1-2.4-.4-3.5z"/>'
+   +'</svg>Continuar con Google';
+  b.addEventListener("click",function(){
+   b.disabled=true; b.textContent="Abriendo Google\u2026";
+   NUBE.entrarGoogle();
+  });
+  c.innerHTML=""; c.appendChild(b);
+ })();
 })();
 </script>
 
@@ -10965,7 +11031,8 @@ function pintaNube(){
  else if(e.error)txt=e.error;
  else if(e.ultima)txt="Todo guardado en tu cuenta, "+haceRato(e.ultima)+".";
  else txt="Conectado. En unos segundos se guarda todo.";
- b.innerHTML='<div class="nube'+(e.error?" mal":"")+'"><i></i><div><b>'+NUBE.correo()+'</b><br>'+txt+'</div></div>'
+ var quien=NUBE.correo()||LSget("g.cuenta")||"Tu cuenta";
+ b.innerHTML='<div class="nube'+(e.error?" mal":"")+'"><i></i><div><b>'+quien+'</b><br>'+txt+'</div></div>'
   +'<div class="cuentaAcc">'
   +'<button type="button" id="nbSync">Guardar ahora</button>'
   +'<button type="button" class="peli" id="nbVaciar">'+(_vaciarArmado?"\u00bfSeguro? toca otra vez":"Vaciar mi cuenta")+'</button>'
