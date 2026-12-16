@@ -8127,7 +8127,7 @@ function guardaPerfiles(){try{localStorage.setItem("gp.lista",JSON.stringify(PER
 var ESPEJO=(function(){
  var VENT=400;            /* días hacia atrás que se miran */
  var TROZO=60;            /* fechas por petición, para no armar URLs gigantes */
- var pend={}, timer=0, yendo=false, cola=false;
+ var pend={}, timer=0, yendo=false, cola=false, bajando=false;
  var estado={ultima:0,error:"",subiendo:false};
 
  function esFecha(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)}
@@ -8284,9 +8284,18 @@ var ESPEJO=(function(){
     }));
    }));
   }
+  var mios=filasEjercicios(uid);
   tareas.push(
-   NUBE.borrarDonde("ejercicios","usuario=eq."+uid).catch(function(){})
-    .then(function(){return NUBE.subir("ejercicios",filasEjercicios(uid),"usuario,nombre")})
+   NUBE.subir("ejercicios",mios,"usuario,nombre").then(function(){
+    /* y se quitan de la nube solo los que borraste aca */
+    return NUBE.leer("ejercicios","usuario=eq."+uid+"&select=nombre").then(function(hay){
+     var tengo={},i;for(i=0;i<mios.length;i++)tengo[mios[i].nombre]=1;
+     var sobran=(hay||[]).filter(function(e){return !tengo[e.nombre]});
+     return Promise.all(sobran.slice(0,40).map(function(e){
+      return NUBE.borrarDonde("ejercicios","usuario=eq."+uid+"&nombre=eq."+encodeURIComponent(e.nombre)).catch(function(){});
+     }));
+    });
+   })
   );
 
   return Promise.all(tareas).then(function(){
@@ -8309,6 +8318,7 @@ var ESPEJO=(function(){
   if(!window.NUBE||!NUBE.hay())return Promise.resolve(false);
   var uid=NUBE.uid();if(!uid)return Promise.resolve(false);
   var q="usuario=eq."+uid+"&select=*&limit=5000", nuevos=0;
+  bajando=true;
   function pon(k,v){if(LSget(k)===null){LSset(k,v);nuevos++;return true}return false}
   return Promise.all([
    NUBE.leer("perfiles","id=eq."+uid+"&select=*").catch(function(){return []}),
@@ -8375,10 +8385,12 @@ var ESPEJO=(function(){
              kg:Number(e.kilos)||0,ser:e.series||3,rep:Number(e.reps)||10};
     })));nuevos++;
    }
+   bajando=false;
    estado.ultima=Date.now();estado.error="";avisa();
    return nuevos;
-  }).catch(function(e){
-   estado.error=(e&&e.message)||"No se pudo bajar tus datos.";avisa();return 0;
+  }).catch(function(er){
+   bajando=false;
+   estado.error=(er&&er.message)||"No se pudo bajar tus datos.";avisa();return 0;
   });
  }
 
@@ -8386,6 +8398,7 @@ var ESPEJO=(function(){
  var FECHADAS=["g.plog.","g.agua.","g.sue.","g.p."];
  function marca(k){
   if(!window.NUBE||!NUBE.hay())return;
+  if(bajando)return;   /* esto vino de la nube: no hay que devolverlo */
   var i;
   if(k==="g.hist"||k==="g.pesoh"||k==="g.mis"||k==="g.onb"||
      k==="g.user"||k==="g.foto"||k==="g.theme"||k==="g.nivel"||k==="g.lugar"||k==="g.dieta"){
