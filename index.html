@@ -49,6 +49,10 @@ button{transition:transform .08s ease,background .15s ease,color .15s ease,borde
 /* ---------- entrada y primeros pasos ---------- */
 #auro{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:none;pointer-events:none}
 html.auro #auro{display:block}
+html.auro{--solido:#191922}
+html.auro .sheet{background:rgba(0,0,0,.66)}
+html.auro .sheet .in{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.auro .fiesta{background:rgba(6,6,9,.95)}
 html.auro .wrap,html.auro .nav,html.auro .top{position:relative;z-index:1}
 html.auro .nav{background:rgba(12,12,18,.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 html.auro .top{background:rgba(12,12,18,.7);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
@@ -471,7 +475,7 @@ html.gating .intro{display:none}
 @keyframes fsube{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 .sheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.52);display:none;align-items:flex-end}
 .sheet.on{display:flex}
-.sheet .in{width:100%;background:var(--card);border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:16px 16px 26px;max-height:82vh;overflow:auto}
+.sheet .in{width:100%;background:var(--solido,var(--card));border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:16px 16px 26px;max-height:82vh;overflow:auto}
 .sheet h3{font-size:16px;margin:0 0 3px}
 .cuenta{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:14px;
  background:var(--card2);border:1px solid var(--line)}
@@ -914,7 +918,7 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
 .fib{pointer-events:none}
 .fib path{fill:none;stroke:#1C2029;stroke-width:.55;opacity:.8}
 .mu.on + .fib path{stroke:#933D13;opacity:.55}
-.cutools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.cutools{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
 .cutools .tb{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--glass);
  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--onglass);font-size:15px;line-height:1;padding:0}
 .cutools .tb[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#15171D}
@@ -923,6 +927,8 @@ body.cufull .a3cu{position:fixed;inset:0;z-index:260;border-radius:0;background:
 body.cufull .pane.on{animation:none!important;transform:none!important;filter:none!important}
 body.cufull{overflow:hidden}
 body.cufull .cutools{top:calc(10px + env(safe-area-inset-top))}
+.a3cu .cutools,.a3cu .a3views{transition:opacity .4s ease}
+.a3cu.limpio .cutools,.a3cu.limpio .a3views{opacity:0;pointer-events:none}
 body.cufull .a3cu .a3name{left:50%;right:auto;transform:translateX(-50%);max-width:88%;
  bottom:calc(18px + env(safe-area-inset-bottom));padding:12px 22px;border-radius:15px;font-size:17px;
  font-weight:750;text-align:center}
@@ -8061,6 +8067,19 @@ function a3drag(el){
 (function(){
  var mv=document.getElementById("cuMove"),fu=document.getElementById("cuFull");
  if(!mv||!fu)return;
+ /* la imagen manda: los botones se apagan solos */
+ var wrap=document.querySelector(".a3cu"),tl=0;
+ function vivo(){
+  if(!wrap)return;
+  wrap.classList.remove("limpio");
+  clearTimeout(tl);tl=setTimeout(function(){wrap.classList.add("limpio")},2800);
+ }
+ if(wrap){
+  wrap.addEventListener("pointerdown",vivo,{passive:true});
+  wrap.addEventListener("touchstart",vivo,{passive:true});
+  wrap.addEventListener("mousemove",vivo,{passive:true});
+ }
+ window.__vivoCuerpo=vivo;
  mv.addEventListener("click",function(){
   var on=document.body.classList.toggle("panon");
   mv.setAttribute("aria-pressed",on?"true":"false");
@@ -8807,7 +8826,7 @@ function go(t){ if(t==="jaula"){try{pintaProgreso()}catch(e){}}
    A3.onName=function(n){var e=document.getElementById("a3name");if(e)e.textContent=n};
    if(typeof cur!=="undefined"&&cur&&cur.p)A3.setEx(cur.p,cur.s);
    setTimeout(function(){A3.resize();A3.draw()},40)}}
- if(t==="cuerpo"){renderVol();a3cuerpo()}
+ if(t==="cuerpo"){renderVol();a3cuerpo();try{window.__vivoCuerpo&&window.__vivoCuerpo()}catch(e){}}
  window.scrollTo(0,0);
 }
 
@@ -10100,7 +10119,13 @@ function pintaPeso(){
 (function(){
  var b=document.getElementById("pesoOk"),inp=document.getElementById("pesoIn");
  if(!b)return;
- if(ONB.peso)inp.placeholder=kg(ONB.peso);
+ /* viene con tu último peso puesto: anotar es un solo toque */
+ function rellena(){
+  var hh=pesoHist(),v=hh.length?hh[hh.length-1][1]:(ONB.peso||0);
+  if(v)inp.value=kg(v);
+ }
+ rellena();
+ window.__rellenaPeso=rellena;
  b.addEventListener("click",function(){
   var v=parseFloat(String(inp.value).replace(",","."));
   if(!(v>=30&&v<=250))return;
@@ -10111,7 +10136,7 @@ function pintaPeso(){
   if(hh.length>60)hh=hh.slice(-60);
   LSset("g.pesoh",JSON.stringify(hh));
   ONB.peso=v;guardaOnb();
-  inp.value="";pintaPeso();
+  pintaPeso();rellena();
   try{renderProt();window.pintaDatos&&window.pintaDatos()}catch(e){}
  });
 })();
