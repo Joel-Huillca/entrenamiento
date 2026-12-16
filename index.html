@@ -833,6 +833,10 @@ html.auro .top .brand .cog{background:rgba(22,22,30,.8);-webkit-backdrop-filter:
  </div>
  <p class="n">En casa: solo tu cuerpo, una silla, el piso y cuerda si tienes. Con equipo: tu jaula, barra y mancuernas.</p>
 
+ <div class="lab" id="eqLab">Qu&eacute; tienes</div>
+ <div class="eqgrid" id="eqGrid"></div>
+ <p class="n" id="eqNota"></p>
+
  <div class="lab">Nivel</div>
  <div class="opts" id="nivelOpts">
   <button type="button" data-v="1" aria-pressed="false">F&aacute;cil</button>
@@ -1062,6 +1066,17 @@ body.fullon .stage.limpio .a3wrap .a3name{opacity:1}
 .grid button{all:unset;box-sizing:border-box;display:block;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:12.5px;font-weight:650;line-height:1.25;cursor:pointer;min-height:42px}
 .grid button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#15171D}
 .grid button.vacio{display:none}
+.grid button.fav{position:relative;padding-right:21px}
+.grid button.fav:after{content:"\2605";position:absolute;top:6px;right:6px;font-size:10px;color:var(--acc);line-height:1}
+.grid button.fav[aria-pressed="true"]:after{color:#15171D}
+.eqgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:4px}
+.eqgrid button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:9px;padding:12px 13px;
+ border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--txt);
+ font-size:13px;font-weight:650;cursor:pointer}
+.eqgrid button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 11%,var(--card))}
+.eqgrid button i{flex:0 0 18px;width:18px;height:18px;border-radius:6px;border:1.5px solid var(--line);
+ display:flex;align-items:center;justify-content:center;font-size:11px;font-style:normal;color:transparent}
+.eqgrid button[aria-pressed="true"] i{background:var(--acc);border-color:var(--acc);color:#15171D}
 .mtabs{display:flex;gap:4px;margin:10px 0 0;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px}
 .mtabs button{all:unset;box-sizing:border-box;flex:1;text-align:center;padding:9px 2px;border-radius:9px;color:var(--mut);font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .mtabs button[aria-pressed="true"]{background:var(--acc);color:#15171D}
@@ -1157,6 +1172,7 @@ body.fullon .mtabs,body.fullon .mbox{display:none}
     <div class="mpan on" data-m="ej">
       <div class="estrow" id="estRow"></div>
       <div class="grid" id="picker"></div>
+      <p class="n" id="favTip" style="margin:9px 2px 0">Mant&eacute;n apretado un ejercicio para dejarlo en favoritos.</p>
       <details class="mios">
         <summary>Agregar un ejercicio m&iacute;o</summary>
  <div id="misLista" class="mislista"></div>
@@ -1428,9 +1444,42 @@ body.cufull .a3cu .a3name{left:50%;right:auto;transform:translateX(-50%);max-wid
 .rec{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
 .rec b{flex:1;font-size:14px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rec span{font-size:15px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
+.amCod{display:flex;align-items:center;gap:12px;padding:14px 15px;border-radius:14px;
+ background:color-mix(in srgb,var(--acc) 10%,var(--bg));border:1px solid var(--line)}
+.amCod b{flex:1;font-size:23px;font-weight:800;letter-spacing:.16em;color:var(--txt);font-variant-numeric:tabular-nums}
+.amCod button{flex:0 0 auto;padding:9px 14px;border-radius:11px;border:none;background:var(--acc);
+ color:#15171D;font-size:13px;font-weight:750}
+.amAdd{display:flex;gap:8px;margin-top:9px}
+.amAdd input{flex:1;min-width:0;height:46px;border-radius:12px;border:1.5px solid var(--line);
+ background:var(--bg);color:var(--txt);text-align:center;font-size:17px;font-weight:750;
+ letter-spacing:.14em;text-transform:uppercase;outline:none}
+.amAdd input:focus{border-color:var(--acc)}
+.amAdd button{flex:0 0 auto;padding:0 18px;height:46px;border-radius:12px;border:1.5px solid var(--line);
+ background:var(--card);color:var(--txt);font-size:13.5px;font-weight:700}
+.amAdd button[disabled]{opacity:.45}
+.amFila{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:13px;
+ background:var(--card2);border:1px solid var(--line);margin-top:7px;-webkit-tap-highlight-color:transparent}
+.amFila .av{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+ justify-content:center;background:var(--acc);color:#15171D;font-size:13.5px;font-weight:800;
+ background-size:cover;background-position:center}
+.amFila .av.ph{color:transparent}
+.amFila .dt{flex:1;min-width:0}
+.amFila .dt b{display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amFila .dt span{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
+.amFila .rch{flex:0 0 auto;font-size:15px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.amFila .si,.amFila .no{flex:0 0 auto;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
+ background:var(--card);color:var(--txt);font-size:15px;font-weight:800;padding:0}
+.amFila .si{background:var(--acc);border-color:var(--acc);color:#15171D}
+.amFila.quita{border-color:var(--bad,#C4604A);background:color-mix(in srgb,var(--bad,#C4604A) 9%,var(--card2))}
+.amNota{font-size:12.5px;color:var(--mut);line-height:1.5;margin:10px 2px 0}
+.amErr{font-size:12.5px;color:var(--bad,#C4604A);font-weight:650;margin:9px 2px 0}
 </style>
 
   <div class="frase" id="fraseBox"></div>
+
+  <div class="eyebrow" style="margin-top:22px">Amigos</div>
+  <p class="lead">Entrenar sabiendo que alguien mira dura m&aacute;s. De todo lo que se ha medido, es lo que m&aacute;s hace volver.</p>
+  <div class="card" style="padding:14px" id="amigosBox"></div>
 
   <div class="eyebrow" style="margin-top:24px">Cu&aacute;nto dormiste</div>
   <p class="lead">Dos toques. El m&uacute;sculo crece mientras duermes, no mientras entrenas.</p>
@@ -8168,6 +8217,10 @@ var ESPEJO=(function(){
    lugar:uno(LSget("g.lugar"),["casa","equipo"],"equipo"),
    dieta:uno(LSget("g.dieta"),["normal","vegano"],"normal"),
    tema:LSget("g.theme")||"dia",
+   favoritos:(function(){try{var x=JSON.parse(LSget("g.fav")||"[]");
+     return Array.isArray(x)?x.slice(0,60).map(String):[]}catch(e){return []}})(),
+   equipo:(function(){try{var x=JSON.parse(LSget("g.equipo")||"null");
+     return (x&&typeof x==="object")?x:null}catch(e){return null}})(),
    actualizado:new Date().toISOString()};
  }
  function filasDias(uid,D){
@@ -8347,6 +8400,8 @@ var ESPEJO=(function(){
     if(P.nivel)pon("g.nivel",String(P.nivel));
     if(P.lugar)pon("g.lugar",P.lugar);
     if(P.dieta)pon("g.dieta",P.dieta);
+    if(P.favoritos&&P.favoritos.length)pon("g.fav",JSON.stringify(P.favoritos));
+    if(P.equipo)pon("g.equipo",JSON.stringify(P.equipo));
    }
    /* racha: la unión de los dos lados */
    var h=jsonDe("g.hist","[]"),set={},i;
@@ -8401,7 +8456,8 @@ var ESPEJO=(function(){
   if(bajando)return;   /* esto vino de la nube: no hay que devolverlo */
   var i;
   if(k==="g.hist"||k==="g.pesoh"||k==="g.mis"||k==="g.onb"||
-     k==="g.user"||k==="g.foto"||k==="g.theme"||k==="g.nivel"||k==="g.lugar"||k==="g.dieta"){
+     k==="g.user"||k==="g.foto"||k==="g.theme"||k==="g.nivel"||k==="g.lugar"||
+     k==="g.dieta"||k==="g.fav"||k==="g.equipo"){
    pend[hoyISO()]=1;
    if(k==="g.hist"||k==="g.pesoh")jsonDe(k==="g.hist"?"g.hist":"g.pesoh","[]")
      .slice(-10).forEach(function(r){var f=(k==="g.hist")?r:(r&&r[0]);if(esFecha(f))pend[f]=1});
@@ -9534,7 +9590,7 @@ var HEAD={hoy:["Hoy",""],mover:["Movimientos","Cómo se hace cada uno"],cuerpo:[
  },{passive:true});
 })();
 
-function go(t){ if(t==="jaula"){try{pintaProgreso()}catch(e){}}
+function go(t){ if(t==="jaula"){try{pintaProgreso()}catch(e){}try{cargaAmigos()}catch(e){}}
  if(t==="mover"||t==="cuerpo"){try{window.__muestraCtrl&&window.__muestraCtrl()}catch(e){}}
  
  curTab=t;
@@ -9923,6 +9979,40 @@ function pinchZoom(host){
 
 
 /* ---------- dónde entrenas y a qué nivel ---------- */
+/* ---------- favoritos: se marcan manteniendo apretado, sin botones a la vista ---------- */
+var FAV=(function(){try{var a=JSON.parse(LSget("g.fav")||"[]");return Array.isArray(a)?a:[]}catch(e){return []}})();
+function esFav(id){return FAV.indexOf(id)>=0}
+function pintaFav(){
+ var ps=document.querySelectorAll("#picker button"),i;
+ for(i=0;i<ps.length;i++)ps[i].classList.toggle("fav",esFav(ps[i].dataset.i));
+ var ch=document.querySelector("#estRow button[data-e='fav']");
+ if(ch)ch.style.display=FAV.length?"":"none";
+ var tip=document.getElementById("favTip");
+ if(tip)tip.textContent=FAV.length
+   ? (FAV.length===1?"1 favorito. Mantén apretado para quitarlo o marcar otro."
+                    :FAV.length+" favoritos. Mantén apretado para quitar o marcar otro.")
+   : "Mantén apretado un ejercicio para dejarlo en favoritos.";
+}
+function cambiaFav(id){
+ if(!id)return;
+ var i=FAV.indexOf(id);
+ if(i>=0)FAV.splice(i,1); else FAV.push(id);
+ if(FAV.length>60)FAV=FAV.slice(-60);
+ LSset("g.fav",JSON.stringify(FAV));
+ try{navigator.vibrate&&navigator.vibrate(13)}catch(e){}
+ pintaFav();
+}
+
+/* ---------- lo que tienes: si no lo tienes, no te lo muestro ---------- */
+var EQ_NOM={bar:"Barra y discos",mn:"Mancuernas",dom:"Barra de dominadas",
+            pa:"Polea alta",pb:"Polea baja",liga:"Ligas",pal:"Palanca"};
+var EQUIPO=(function(){try{var o=JSON.parse(LSget("g.equipo")||"null");
+  return (o&&typeof o==="object")?o:null}catch(e){return null}})();
+function tengo(est){
+ if(!est||est==="piso")return true;
+ if(!EQUIPO)return true;        /* mientras no toques nada, se ve todo */
+ return EQUIPO[est]!==false;
+}
 var LUGAR=LSget("g.lugar")||"equipo";
 var NIVEL=+(LSget("g.nivel")||2);
 var NIVNOTA={
@@ -9934,7 +10024,7 @@ function filtraNivel(){
  for(i=0;i<ps.length;i++){
   var e=EXBY[ps[i].dataset.i]; if(!e){continue}
   var esCasa=!!e.casa, mio=!!e.mio;
-  var okLugar = mio || (LUGAR==="casa" ? esCasa : !esCasa);
+  var okLugar = mio || (LUGAR==="casa" ? esCasa : (!esCasa && tengo(e.est)));
   var okNivel = mio || ((e.niv||2)<=NIVEL);
   ps[i].dataset.fuera = (okLugar&&okNivel)?"":"1";
   if(okLugar&&okNivel)vis++;
@@ -9951,7 +10041,9 @@ function filtraNivel(){
   if(nn)nn.textContent=NIVNOTA[NIVEL]||"";
  }
  if(lb)lb.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");
-  if(!b||!b.dataset.l)return; LUGAR=b.dataset.l; LSset("g.lugar",LUGAR); pinta(); filtraNivel(); saltaSiOculto()});
+  if(!b||!b.dataset.l)return; LUGAR=b.dataset.l; LSset("g.lugar",LUGAR); pinta();
+  try{window.__pintaEquipo&&window.__pintaEquipo()}catch(e2){}
+  filtraNivel(); saltaSiOculto()});
  if(nb)nb.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");
   if(!b||!b.dataset.v)return; NIVEL=+b.dataset.v; LSset("g.nivel",String(NIVEL)); pinta(); filtraNivel(); saltaSiOculto()});
  pinta();
@@ -9967,8 +10059,8 @@ function saltaSiOculto(){
 /* ---------- filtro por estación en el selector ---------- */
 (function(){
  var row=document.getElementById("estRow"); if(!row)return;
- var ORD=["todo","pa","pb","dom","bar","mn","pal","piso","liga"];
- var NOM={todo:"Todos",pa:"Polea alta",pb:"Polea baja",dom:"Dominadas",bar:"Barra",mn:"Mancuernas",pal:"Palanca",piso:"Piso",liga:"Ligas"};
+ var ORD=["todo","fav","pa","pb","dom","bar","mn","pal","piso","liga"];
+ var NOM={todo:"Todos",fav:"\u2605 Favoritos",pa:"Polea alta",pb:"Polea baja",dom:"Dominadas",bar:"Barra",mn:"Mancuernas",pal:"Palanca",piso:"Piso",liga:"Ligas"};
  var hay={}; EX.forEach(function(e){if(e.est)hay[e.est]=1});
  function filtra(k){
   var bs=row.querySelectorAll("button"),i;
@@ -9976,15 +10068,79 @@ function saltaSiOculto(){
   var ps=document.querySelectorAll("#picker button");
   for(i=0;i<ps.length;i++){var e=EXBY[ps[i].dataset.i];
    var fuera = ps[i].dataset.fuera==="1";
-   ps[i].classList.toggle("vacio", fuera || !(k==="todo"|| (e&&e.est===k)))}
+   var pasa = (k==="todo") || (k==="fav" ? esFav(ps[i].dataset.i) : (e&&e.est===k));
+   ps[i].classList.toggle("vacio", fuera || !pasa)}
  }
  ORD.forEach(function(k){
-  if(k!=="todo"&&!hay[k])return;
+  if(k!=="todo"&&k!=="fav"&&!hay[k])return;
   var b=document.createElement("button");b.type="button";b.textContent=NOM[k];b.dataset.e=k;
   b.setAttribute("aria-pressed",k==="todo"?"true":"false");
   b.addEventListener("click",function(){filtra(k)});
   row.appendChild(b)});
  window.__filtraEst=filtra;
+ pintaFav();
+})();
+
+/* ---------- el cuadro de lo que tienes, en Ajustes ---------- */
+(function(){
+ var g=document.getElementById("eqGrid"), nota=document.getElementById("eqNota"),
+     lab=document.getElementById("eqLab");
+ if(!g)return;
+ var hay={}; EX.forEach(function(e){if(e.est&&e.est!=="piso"&&!e.casa)hay[e.est]=1});
+ var orden=["bar","mn","dom","pa","pb","liga","pal"].filter(function(k){return hay[k]});
+ function cuantos(){
+  var n=0;
+  EX.forEach(function(e){
+   if(e.casa||e.mio)return;
+   if((e.niv||2)>NIVEL)return;
+   if(tengo(e.est))n++;
+  });
+  return n;
+ }
+ function pinta(){
+  var ve = (LUGAR==="equipo");
+  g.style.display   = ve?"":"none";
+  lab.style.display = ve?"":"none";
+  nota.style.display= ve?"":"none";
+  if(!ve)return;
+  g.innerHTML=orden.map(function(k){
+   return '<button type="button" data-q="'+k+'" aria-pressed="'+(tengo(k)?"true":"false")+'">'
+    +'<i>✓</i>'+EQ_NOM[k]+'</button>';
+  }).join("");
+  var n=cuantos();
+  nota.textContent="Desmarca lo que no tienes y esos ejercicios dejan de aparecer. "
+   +(n?("Con lo marcado te quedan "+n+" ejercicios."):"Marca algo o no te queda ninguno.");
+ }
+ g.addEventListener("click",function(ev){
+  var b=ev.target.closest&&ev.target.closest("button[data-q]"); if(!b)return;
+  if(!EQUIPO){EQUIPO={};orden.forEach(function(k){EQUIPO[k]=true})}
+  var k=b.dataset.q;
+  EQUIPO[k]=!(EQUIPO[k]!==false);
+  LSset("g.equipo",JSON.stringify(EQUIPO));
+  pinta(); filtraNivel(); saltaSiOculto();
+ });
+ window.__pintaEquipo=pinta;
+ pinta();
+})();
+
+/* ---------- mantener apretado un ejercicio para marcarlo favorito ---------- */
+(function(){
+ var pk=document.getElementById("picker"); if(!pk)return;
+ var t=0, largo=false, cual=null;
+ pk.addEventListener("pointerdown",function(ev){
+  var b=ev.target.closest&&ev.target.closest("button[data-i]"); if(!b)return;
+  cual=b.dataset.i; largo=false;
+  clearTimeout(t);
+  t=setTimeout(function(){largo=true;cambiaFav(cual)},480);
+ });
+ function suelta(){clearTimeout(t)}
+ pk.addEventListener("pointerup",suelta);
+ pk.addEventListener("pointercancel",suelta);
+ pk.addEventListener("pointerleave",suelta);
+ /* si fue apretón largo, el toque no debe además cambiar de ejercicio */
+ pk.addEventListener("click",function(ev){
+  if(largo){largo=false;ev.stopPropagation();ev.preventDefault()}
+ },true);
 })();
 
 /* el visor se mide solo: ocupa lo que sobra en cada celular */
@@ -10350,6 +10506,190 @@ function haceRato(t){
  if(m<60)return "hace "+m+" min";
  var h=Math.floor(m/60); if(h<24)return "hace "+h+" h";
  return "hace "+Math.floor(h/24)+" d\u00edas";
+}
+/* ============================================================
+   AMIGOS — por codigo corto, que se pasa por WhatsApp.
+   No se busca por correo a proposito: asi nadie puede averiguar
+   si un correo tiene cuenta aqui. Tu amigo ve tu racha y nada mas;
+   tu comida, tu peso y tus series siguen siendo solo tuyos.
+   ============================================================ */
+var AMI={lista:null,codigo:"",cargando:false,error:"",quitando:null,aviso:""};
+function amIni(n){
+ return String(n||"?").trim().split(/\s+/).map(function(w){return w.charAt(0)})
+   .join("").slice(0,2).toUpperCase();
+}
+function amAvatar(n,f){
+ return '<div class="av'+(f?" ph":"")+'"'
+  +(f?' style="background-image:url(&quot;'+String(f).replace(/["\\]/g,"")+'&quot;)"':"")
+  +'>'+amIni(n)+'</div>';
+}
+function cargaAmigos(forzar){
+ var b=document.getElementById("amigosBox"); if(!b)return;
+ if(!(window.NUBE&&NUBE.hay())){AMI.lista=null;pintaAmigos();return}
+ if(AMI.cargando)return;
+ if(AMI.lista&&!forzar){pintaAmigos();return}
+ AMI.cargando=true;pintaAmigos();
+ Promise.all([
+  NUBE.rpc("mis_amigos").catch(function(){return []}),
+  AMI.codigo?Promise.resolve(AMI.codigo):NUBE.rpc("mi_codigo").catch(function(){return ""})
+ ]).then(function(r){
+  AMI.lista=r[0]||[]; AMI.codigo=r[1]||AMI.codigo; AMI.error="";
+ }).catch(function(e){
+  AMI.error=(e&&e.message)||"No se pudo cargar.";
+ }).then(function(){AMI.cargando=false;pintaAmigos()});
+}
+function pintaAmigos(){
+ var b=document.getElementById("amigosBox"); if(!b)return;
+
+ if(!(window.NUBE&&NUBE.hay())){
+  b.innerHTML='<p class="amNota" style="margin-top:0">Para seguir a un amigo necesitas una cuenta: '
+   +'es la \u00fanica forma de que su racha llegue a tu tel\u00e9fono.</p>'
+   +'<div class="amAdd"><button type="button" id="amEntrar" style="flex:1">Crear cuenta o entrar</button></div>';
+  var ee=document.getElementById("amEntrar");
+  if(ee)ee.addEventListener("click",function(){
+   try{sessionStorage.setItem("reentrar","1")}catch(e){}
+   location.reload();
+  });
+  return;
+ }
+ if(AMI.lista===null){
+  b.innerHTML='<p class="amNota" style="margin-top:0">'+(AMI.cargando?"Buscando\u2026":"\u2014")+'</p>';
+  if(!AMI.cargando)cargaAmigos();
+  return;
+ }
+ var l=AMI.lista,i,h="";
+ h+='<div class="amCod"><b>'+(AMI.codigo||"\u2026")+'</b>'
+   +'<button type="button" id="amShare">Compartir</button></div>'
+   +'<p class="amNota">Este es tu c\u00f3digo. P\u00e1saselo a quien quieras que vea tu racha.</p>'
+   +'<div class="amAdd"><input id="amIn" maxlength="7" inputmode="text" autocapitalize="characters" '
+   +'autocomplete="off" spellcheck="false" placeholder="C\u00d3DIGO">'
+   +'<button type="button" id="amOk">Agregar</button></div>';
+ if(AMI.error)h+='<p class="amErr">'+AMI.error+'</p>';
+ if(AMI.aviso)h+='<p class="amNota" style="color:var(--acc);font-weight:650">'+AMI.aviso+'</p>';
+
+ var piden=l.filter(function(x){return x.estado==="pendiente"&&x.dir==="suya"});
+ var mande=l.filter(function(x){return x.estado==="pendiente"&&x.dir==="mia"});
+ var son  =l.filter(function(x){return x.estado==="aceptado"});
+
+ if(piden.length){
+  h+='<div class="eyebrow" style="margin-top:18px">Te quieren seguir</div>';
+  for(i=0;i<piden.length;i++){
+   var q=piden[i];
+   h+='<div class="amFila">'+amAvatar(q.nombre,q.foto)
+    +'<div class="dt"><b>'+q.nombre+'</b><span>quiere ver tu racha</span></div>'
+    +'<button type="button" class="si" data-si="'+q.id+'">\u2713</button>'
+    +'<button type="button" class="no" data-no="'+q.id+'">\u2715</button></div>';
+  }
+ }
+ if(son.length){
+  h+='<div class="eyebrow" style="margin-top:18px">Tus amigos</div>';
+  for(i=0;i<son.length;i++){
+   var a=son[i], q2=(AMI.quitando===a.id);
+   var sub = a.racha>0
+     ? (a.racha===1?"1 d\u00eda seguido":a.racha+" d\u00edas seguidos")+" \u00b7 "+a.dias30+" de los \u00faltimos 30"
+     : (a.dias30>0? a.dias30+" de los \u00faltimos 30 d\u00edas" : "a\u00fan no empieza su racha");
+   h+='<div class="amFila'+(q2?" quita":"")+'" data-am="'+a.id+'">'+amAvatar(a.nombre,a.foto)
+    +'<div class="dt"><b>'+a.nombre+'</b><span>'+(q2?"mantener para quitar \u00b7 suelta para dejarlo":sub)+'</span></div>'
+    +(q2?'<button type="button" class="no" data-quitar="'+a.id+'">Quitar</button>'
+        :'<div class="rch">'+(a.racha>0?"\ud83d\udd25 "+a.racha:"\u2014")+'</div>')
+    +'</div>';
+  }
+ }
+ if(mande.length){
+  h+='<div class="eyebrow" style="margin-top:18px">Esperando respuesta</div>';
+  for(i=0;i<mande.length;i++){
+   var m=mande[i];
+   h+='<div class="amFila">'+amAvatar(m.nombre,m.foto)
+    +'<div class="dt"><b>'+m.nombre+'</b><span>le lleg\u00f3 tu solicitud</span></div>'
+    +'<button type="button" class="no" data-no="'+m.id+'">\u2715</button></div>';
+  }
+ }
+ if(!son.length&&!piden.length&&!mande.length){
+  h+='<p class="amNota">Todav\u00eda no sigues a nadie. Pide el c\u00f3digo de alguien que entrene '
+    +'y escr\u00edbelo arriba.</p>';
+ }
+ b.innerHTML=h;
+
+ /* compartir el codigo */
+ var sh=document.getElementById("amShare");
+ if(sh)sh.addEventListener("click",function(){
+  var txt="Entrena conmigo. Mi c\u00f3digo es "+AMI.codigo+" \u00b7 https://joel-huillca.github.io/entrenamiento/";
+  function copiado(){sh.textContent="Copiado";setTimeout(function(){if(sh)sh.textContent="Compartir"},1800)}
+  if(navigator.share){navigator.share({text:txt}).catch(function(){})}
+  else if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(txt).then(copiado,function(){})
+  }
+ });
+
+ /* agregar por codigo */
+ var inp=document.getElementById("amIn"), ok=document.getElementById("amOk");
+ function agrega(){
+  var v=(inp.value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(v.length<4){AMI.error="Escribe el c\u00f3digo completo.";AMI.aviso="";pintaAmigos();return}
+  ok.disabled=true;ok.textContent="\u2026";
+  NUBE.rpc("pedir_amigo",{cod:v}).then(function(r){
+   if(!r||!r.ok){
+    AMI.error = (r&&r.motivo==="eres tu") ? "Ese es tu propio c\u00f3digo."
+              : "No existe nadie con ese c\u00f3digo. Rev\u00edsalo.";
+    AMI.aviso="";pintaAmigos();return;
+   }
+   AMI.error="";
+   if(r.estado==="aceptado"){
+    AMI.aviso="";
+    try{celebra("Ya son amigos",r.nombre+" tambi\u00e9n te hab\u00eda pedido. Ahora ven sus rachas.","\ud83e\udd1d")}catch(e){}
+   }else{
+    AMI.aviso="Le lleg\u00f3 tu solicitud a "+r.nombre+". Falta que la acepte.";
+   }
+   cargaAmigos(true);
+  }).catch(function(e){
+   AMI.error=(e&&e.message)||"No se pudo. Revisa tu conexi\u00f3n.";AMI.aviso="";pintaAmigos();
+  });
+ }
+ if(ok)ok.addEventListener("click",agrega);
+ if(inp)inp.addEventListener("keydown",function(e){if(e.key==="Enter")agrega()});
+
+ /* aceptar, rechazar y quitar */
+ b.querySelectorAll("[data-si]").forEach(function(x){
+  x.addEventListener("click",function(){
+   x.disabled=true;
+   NUBE.rpc("responder_amigo",{quien:x.dataset.si,acepta:true}).then(function(){
+    AMI.aviso="";try{celebra("Nuevo amigo","Ahora ve tu racha, y t\u00fa la suya.","\ud83e\udd1d")}catch(e){}
+    cargaAmigos(true);
+   },function(){AMI.error="No se pudo aceptar.";pintaAmigos()});
+  });
+ });
+ b.querySelectorAll("[data-no]").forEach(function(x){
+  x.addEventListener("click",function(){
+   x.disabled=true;
+   NUBE.rpc("responder_amigo",{quien:x.dataset.no,acepta:false})
+    .catch(function(){return NUBE.rpc("quitar_amigo",{quien:x.dataset.no})})
+    .then(function(){AMI.aviso="";cargaAmigos(true)},
+          function(){AMI.error="No se pudo.";pintaAmigos()});
+  });
+ });
+ b.querySelectorAll("[data-quitar]").forEach(function(x){
+  x.addEventListener("click",function(){
+   x.disabled=true;
+   NUBE.rpc("quitar_amigo",{quien:x.dataset.quitar}).then(function(){
+    AMI.quitando=null;AMI.aviso="";cargaAmigos(true);
+   },function(){AMI.error="No se pudo quitar.";pintaAmigos()});
+  });
+ });
+ /* mantener apretado sobre un amigo para quitarlo: sin botones a la vista */
+ b.querySelectorAll("[data-am]").forEach(function(x){
+  var t=0;
+  function arma(){clearTimeout(t);t=setTimeout(function(){
+   AMI.quitando=x.dataset.am;
+   try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}
+   pintaAmigos();
+   setTimeout(function(){if(AMI.quitando===x.dataset.am){AMI.quitando=null;pintaAmigos()}},5000);
+  },480)}
+  function suelta(){clearTimeout(t)}
+  x.addEventListener("pointerdown",arma);
+  x.addEventListener("pointerup",suelta);
+  x.addEventListener("pointercancel",suelta);
+  x.addEventListener("pointerleave",suelta);
+ });
 }
 var _vaciarArmado=0;
 function pintaNube(){
