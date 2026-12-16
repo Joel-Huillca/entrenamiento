@@ -228,7 +228,10 @@ html.gating .intro{display:none}
  for(k in th)rs.setProperty("--"+k,th[k]);
 
  var gate=document.getElementById("gate");
- if(get("g.onb")||!gate)return;
+ var reentra=false;
+ try{reentra=sessionStorage.getItem("reentrar")==="1";if(reentra)sessionStorage.removeItem("reentrar")}catch(e){}
+ if(!gate)return;
+ if(get("g.onb")&&!reentra)return;
 
  /* luz que se mueve despacio: la idea es una sala oscura bien iluminada */
  (function(){
@@ -316,7 +319,27 @@ html.gating .intro{display:none}
 
  /* ---- paso 1: entrar ---- */
  var datos={};
- function entro(nom,foto){
+ /* cada cuenta tiene su propio cajón de datos en este teléfono */
+ function ataCuenta(id){
+  if(!id)return false;
+  id=String(id).toLowerCase().replace(/[^a-z0-9._@-]/g,"").slice(0,40);
+  var mapa={};
+  try{mapa=JSON.parse(LS("gp.cuentas")||"{}")||{}}catch(e){}
+  var destino=mapa[id];
+  if(!destino){
+   /* si nadie reclamó el perfil de siempre, se lo queda esta cuenta y no se pierde nada */
+   var duenio=LS("gp.duenio");
+   if(!duenio){destino=lista[0];LSs("gp.duenio",id)}
+   else{destino="c_"+id;if(lista.indexOf(destino)<0){lista.push(destino);LSs("gp.lista",JSON.stringify(lista))}}
+   mapa[id]=destino;LSs("gp.cuentas",JSON.stringify(mapa));
+  }
+  if(destino!==perfil){LSs("gp.actual",destino);return true}
+  return false;
+ }
+ function entro(nom,foto,correo,via){
+  var cambia=ataCuenta(correo||nom);
+  if(correo)set("g.cuenta",correo);
+  set("g.via",via||"");
   if(nom)set("g.user",nom);
   if(foto){
    set("g.foto",foto);
@@ -324,14 +347,25 @@ html.gating .intro{display:none}
    if(lg){lg.style.backgroundImage='url("'+String(foto).replace(/["\\]/g,"")+'")';lg.textContent=""}
   }
   if(nom){var gn=document.getElementById("gName");if(gn)gn.textContent=String(nom).split(" ")[0]}
+  /* si ya habías hecho los primeros pasos, no se repiten */
+  if(reentra||get("g.onb")){
+   if(cambia){location.reload();return}
+   cerrar();return;
+  }
+  if(cambia){
+   /* perfil nuevo: los primeros pasos se hacen sobre ese cajón */
+   try{sessionStorage.setItem("reentrar","0")}catch(e){}
+  }
   ve("gs2");
  }
- document.getElementById("gSinCuenta").addEventListener("click",function(){ve("gs2")});
+ document.getElementById("gSinCuenta").addEventListener("click",function(){
+  if(reentra||get("g.onb")){cerrar();return}
+  ve("gs2");
+ });
  document.getElementById("gCorreo").addEventListener("click",function(){ve("gs1b")});
  document.getElementById("gMailOk").addEventListener("click",function(){
   var v=(document.getElementById("gMail").value||"").trim();
-  if(v)set("g.user",v.split("@")[0]);
-  ve("gs2");
+  entro(v?v.split("@")[0]:"","",v,"correo");
  });
 
  /* ---- paso 2: género ---- */
@@ -413,7 +447,7 @@ html.gating .intro{display:none}
   try{
    google.accounts.id.initialize({client_id:CID,callback:function(r){
      var p=jwt(r&&r.credential);
-     entro(p&&p.name,p&&p.picture);
+     entro(p&&p.name,p&&p.picture,p&&(p.email||p.sub),"google");
     },auto_select:false,itp_support:true,use_fedcm_for_prompt:true});
    var c=document.getElementById("gBtn"),w=Math.max(240,Math.min(360,c.clientWidth||300));
    google.accounts.id.renderButton(c,{theme:"filled_black",size:"large",
@@ -432,7 +466,9 @@ html.gating .intro{display:none}
 <div class="wrap">
 
 <style>
-.top{padding:6px 2px 5px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.top{padding:6px 2px 5px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+ position:sticky;top:0;z-index:30;background:var(--bg);transition:transform .24s cubic-bezier(.3,1,.4,1)}
+.top.fuera{transform:translateY(-118%)}
 .top h1{font-size:17px;line-height:1.08;margin:0}
 .top .sub{font-size:11.5px;color:var(--mut);margin-top:1px}
 .streak{flex:0 0 auto;text-align:right;border:none;background:none;padding:4px 2px;font-family:inherit;cursor:pointer}
@@ -545,13 +581,7 @@ html.gating .intro{display:none}
 
  <div class="lab">Tu cuenta</div>
  <div class="cuenta" id="cuentaBox"></div>
- <div class="lab">Perfil</div>
- <div class="opts" id="pfOpts"></div>
- <div class="pfadd">
-  <input type="text" id="pfNew" maxlength="18" placeholder="Nombre del nuevo perfil">
-  <button type="button" id="pfAdd">Crear</button>
- </div>
- <p class="n">Cada perfil guarda sus propios ejercicios, pesos y preferencias. Sirve para que un amigo use la app sin mezclar sus datos con los tuyos.</p>
+
 
  <div class="lab">Tus datos</div>
  <div class="opts" id="dtSex">
@@ -678,7 +708,7 @@ html.gating .intro{display:none}
 #a3host canvas{touch-action:pan-y}
 body.panon .hero canvas,body.panon #a3host canvas{touch-action:none}
 .hname{padding:8px 4px 2px;text-align:center}
-.stage.full .hname{position:absolute;left:16px;right:16px;bottom:72px;padding:0;pointer-events:none;z-index:3}
+.stage.full .hname{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));padding:0;pointer-events:none;z-index:3}
 .hname b{display:block;font-size:16.5px;font-weight:750;letter-spacing:-.02em;color:var(--txt)}
 .stage.full .hname b{font-size:20px;color:var(--onglass);text-shadow:0 1px 10px var(--glass),0 0 20px var(--glass)}
 .hname span{display:block;font-size:12.5px;color:var(--mut);font-weight:650;margin-top:2px}
@@ -723,7 +753,7 @@ body.panon .hero canvas,body.panon #a3host canvas{touch-action:none}
 /* en pantalla completa el nombre del músculo va abajo, grande y centrado */
 body.fullon .a3wrap .a3name{
  left:50%;right:auto;transform:translateX(-50%);max-width:88%;
- bottom:calc(18px + env(safe-area-inset-bottom));
+ bottom:calc(88px + env(safe-area-inset-bottom));
  padding:12px 22px;border-radius:15px;font-size:17px;font-weight:750;
  text-align:center;letter-spacing:-.01em;line-height:1.25;
  box-shadow:0 10px 30px -12px rgba(0,0,0,.55)}
@@ -930,7 +960,7 @@ body.cufull .cutools{top:calc(10px + env(safe-area-inset-top))}
 .a3cu .cutools,.a3cu .a3views{transition:opacity .4s ease}
 .a3cu.limpio .cutools,.a3cu.limpio .a3views{opacity:0;pointer-events:none}
 body.cufull .a3cu .a3name{left:50%;right:auto;transform:translateX(-50%);max-width:88%;
- bottom:calc(18px + env(safe-area-inset-bottom));padding:12px 22px;border-radius:15px;font-size:17px;
+ bottom:calc(20px + env(safe-area-inset-bottom));padding:12px 22px;border-radius:15px;font-size:17px;
  font-weight:750;text-align:center}
 .anpz{overflow:hidden;touch-action:none}
 .anpz>svg{transition:transform .14s ease-out;will-change:transform}
@@ -7977,7 +8007,9 @@ window.A3=A3;
 A3.init=function(host){
  if(A3.host)return; A3.host=host;
  A3.ren=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
- A3.ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ A3.prFino=Math.min(devicePixelRatio||1,2);
+ A3.prRapido=Math.min(devicePixelRatio||1,1);
+ A3.ren.setPixelRatio(A3.prFino);
  A3.ren.outputColorSpace=THREE.SRGBColorSpace;
  A3.ren.toneMapping=THREE.ACESFilmicToneMapping; A3.ren.toneMappingExposure=1.06;
  host.appendChild(A3.ren.domElement);
@@ -8021,11 +8053,77 @@ A3.load=function(done){
    if(A3.host)A3.host.innerHTML='<div class="a3err">No pude cargar el atlas 3D.<br><small>'+A3.err+'</small></div>';});
 };
 A3.setEx=function(p,s){A3LIT.p=a3set(p);A3LIT.s=a3set(s);A3.apply();A3.draw()};
+/* 700 mallas sueltas eran 1281 llamadas de dibujo por cuadro: en el teléfono eso se arrastra.
+   Los músculos apagados se funden en una sola malla y quedan ~20 llamadas. */
+A3.fusiones=[];
+A3.desfusiona=function(){
+ var fs=A3.fusiones||[],i;
+ for(i=0;i<fs.length;i++){A3.sc.remove(fs[i]);if(fs[i].geometry)fs[i].geometry.dispose()}
+ A3.fusiones=[];
+ A3.sc.traverse(function(o){
+  if(o.isMesh&&o.__visPrev!==undefined){o.visible=o.__visPrev;o.__visPrev=undefined}
+ });
+};
+A3.fusiona=function(){
+ if(!A3.ready)return;
+ try{
+  A3.desfusiona();
+  A3.sc.updateMatrixWorld(true);
+  var grupos=[],idx=[],i;
+  A3.sc.traverse(function(o){
+   if(!o.isMesh||o.__fus||!o.visible)return;
+   var m=o.material;
+   if(m!==A3MAT.mus&&m!==A3MAT.hue)return;      /* los encendidos siguen sueltos */
+   var k=idx.indexOf(m);
+   if(k<0){k=idx.length;idx.push(m);grupos.push([])}
+   grupos[k].push(o);
+  });
+  for(i=0;i<grupos.length;i++){
+   var lista=grupos[i];
+   if(lista.length<8)continue;
+   var geos=[],j;
+   for(j=0;j<lista.length;j++){
+    var g=lista[j].geometry.clone();
+    try{deinterleaveGeometry(g)}catch(e2){}    /* meshopt entrelaza los atributos */
+    g.applyMatrix4(lista[j].matrixWorld);
+    /* el lado derecho del cuerpo son copias en espejo: al fusionarlas quedan
+       del revés y se ven oscuras, así que hay que dar vuelta los triángulos */
+    if(lista[j].matrixWorld.determinant()<0){
+     var ix=g.getIndex();
+     if(ix){var ar=ix.array,q;for(q=0;q+2<ar.length;q+=3){var tmp=ar[q];ar[q]=ar[q+2];ar[q+2]=tmp}ix.needsUpdate=true}
+     else{var po=g.getAttribute("position"),no=g.getAttribute("normal"),pa=po.array,na=no&&no.array,q2,c;
+      for(q2=0;q2+8<pa.length;q2+=9)for(c=0;c<3;c++){
+       var t1=pa[q2+c];pa[q2+c]=pa[q2+6+c];pa[q2+6+c]=t1;
+       if(na){var t2=na[q2+c];na[q2+c]=na[q2+6+c];na[q2+6+c]=t2}
+      }
+      po.needsUpdate=true;if(no)no.needsUpdate=true}
+    }
+    for(var at in g.attributes)if(at!=="position"&&at!=="normal")g.deleteAttribute(at);
+    g.morphAttributes={};
+    geos.push(g);
+   }
+   var un=mergeGeometries(geos,false);
+   for(j=0;j<geos.length;j++)geos[j].dispose();
+   if(!un)continue;
+   for(j=0;j<lista.length;j++){lista[j].__visPrev=lista[j].visible;lista[j].visible=false}
+   var f=new THREE.Mesh(un,idx[i]);
+   f.__fus=true;f.frustumCulled=false;
+   A3.sc.add(f);A3.fusiones.push(f);
+  }
+ }catch(err){ try{A3.desfusiona()}catch(e3){} }
+};
+/* se hace después de pintar, para que el toque se sienta instantáneo */
+var _fusT=0;
+A3.fusionaLuego=function(){
+ clearTimeout(_fusT);
+ _fusT=setTimeout(function(){A3.fusiona();A3.draw()},40);
+};
 A3.apply=function(){ if(!A3.ready)return;
  var sel=A3.sel;
  for(var i=0;i<A3.M.length;i++){var k=a3key(A3.M[i].name);
   if(sel&&k.replace(/(l|r)$/,'')===sel){A3.M[i].material=A3MAT.sel;continue}
-  A3.M[i].material=A3LIT.p.has(k)?A3MAT.pri:(A3LIT.s.has(k)?A3MAT.sec:A3MAT.mus)}};
+  A3.M[i].material=A3LIT.p.has(k)?A3MAT.pri:(A3LIT.s.has(k)?A3MAT.sec:A3MAT.mus)}
+ A3.fusionaLuego()};
 A3.resize=function(){ if(!A3.ren||!A3.host)return;
  var w=A3.host.clientWidth||300,h=A3.host.clientHeight||400;
  A3.ren.setSize(w,h,false); A3.cam.aspect=w/h; A3.cam.updateProjectionMatrix();};
@@ -8042,7 +8140,20 @@ A3.center=function(){A3.yaw=0;A3.pitch=.06;A3.dist=A3.base||3;A3.cy=0;A3.cx=0;A3
 function a3drag(el){
  var dn=false,px=0,py=0,pd=0,moved=0,gira=false,acx=0,acy=0;
  function dist2(t){var a=t[0],b=t[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
- el.addEventListener("pointerdown",function(e){dn=true;moved=0;gira=false;acx=0;acy=0;px=e.clientX;py=e.clientY;el.setPointerCapture&&el.setPointerCapture(e.pointerId)});
+ /* mientras el dedo se mueve se dibuja a menos resolución: va fluido y no se nota */
+ var finoT=0;
+ function rapido(){
+  if(!A3.ren||A3.ren.getPixelRatio()===A3.prRapido)return;
+  A3.ren.setPixelRatio(A3.prRapido);A3.resize&&A3.resize();
+ }
+ function fino(){
+  clearTimeout(finoT);
+  finoT=setTimeout(function(){
+   if(!A3.ren||A3.ren.getPixelRatio()===A3.prFino)return;
+   A3.ren.setPixelRatio(A3.prFino);A3.resize&&A3.resize();A3.draw&&A3.draw();
+  },170);
+ }
+ el.addEventListener("pointerdown",function(e){dn=true;moved=0;gira=false;acx=0;acy=0;px=e.clientX;py=e.clientY;rapido();clearTimeout(finoT);el.setPointerCapture&&el.setPointerCapture(e.pointerId)});
  el.addEventListener("pointermove",function(e){ if(!dn)return;
   var dx=e.clientX-px,dy=e.clientY-py; px=e.clientX;py=e.clientY; moved+=Math.abs(dx)+Math.abs(dy);
   if(document.body.classList.contains("panon")){
@@ -8055,13 +8166,15 @@ function a3drag(el){
    gira=true;
   }
   A3.yaw-=dx*0.009; A3.pitch=Math.max(-1.2,Math.min(1.2,A3.pitch+dy*0.006)); A3.pide()});
- el.addEventListener("pointerup",function(e){ if(dn&&moved<6)a3pick(e); dn=false});
- el.addEventListener("pointercancel",function(){dn=false});
+ el.addEventListener("pointerup",function(e){ if(dn&&moved<6)a3pick(e); dn=false; fino()});
+ el.addEventListener("pointercancel",function(){dn=false;fino()});
  el.addEventListener("wheel",function(e){e.preventDefault();
   A3.dist=Math.max((A3.base||3)*0.14,Math.min((A3.base||3)*2.2,A3.dist*(1+(e.deltaY>0?.12:-.12))));A3.pide()},{passive:false});
  el.addEventListener("touchstart",function(e){if(e.touches.length===2){dn=false;pd=dist2(e.touches)}},{passive:true});
  el.addEventListener("touchmove",function(e){ if(e.touches.length!==2)return; e.preventDefault();
+  rapido();
   var d=dist2(e.touches); if(pd>0){A3.dist=Math.max((A3.base||3)*0.14,Math.min((A3.base||3)*2.2,A3.dist*pd/d));A3.pide()} pd=d},{passive:false});
+ el.addEventListener("touchend",function(){fino()},{passive:true});
 }
 /* ---------- controles del visor de Cuerpo ---------- */
 (function(){
@@ -8109,7 +8222,11 @@ function a3pick(e){ if(!A3.ready)return;
  var r=A3.ren.domElement.getBoundingClientRect();
  a3v2.x=((e.clientX-r.left)/r.width)*2-1; a3v2.y=-((e.clientY-r.top)/r.height)*2+1;
  a3ray.setFromCamera(a3v2,A3.cam);
+ var _oc=[],_i;
+ for(_i=0;_i<A3.M.length;_i++)if(!A3.M[_i].visible){A3.M[_i].visible=true;_oc.push(A3.M[_i])}
  var hit=a3ray.intersectObjects(A3.M,false);
+ for(_i=0;_i<_oc.length;_i++)_oc[_i].visible=false;
+ /* ojo: las fusionadas vuelven a esconderse arriba, no hay que tocarlas más */
  if(!hit.length){A3.marca(null);if(A3.onName)A3.onName("");return}
  var nom=a3nom(hit[0].object.name);
  A3.marca(a3key(hit[0].object.name));
@@ -8810,6 +8927,21 @@ TABS.forEach(function(t){
  b.addEventListener("click",function(){go(t[0])});nav.appendChild(b);
 });
 var HEAD={hoy:["Hoy",""],mover:["Movimientos","Cómo se hace cada uno"],cuerpo:["Tu cuerpo","Dónde está cada músculo"],comida:["Comida",""],jaula:["Tu progreso","Lo que vas midiendo"]};
+/* el encabezado se va al bajar y vuelve apenas subes un poco */
+(function(){
+ var top=document.querySelector(".top");if(!top)return;
+ var ult=0,acum=0;
+ addEventListener("scroll",function(){
+  var y=Math.max(0,window.scrollY||document.documentElement.scrollTop||0),d=y-ult;
+  if(Math.abs(d)<2){ult=y;return}
+  if(d>0){acum=Math.max(0,acum)+d}else{acum=Math.min(0,acum)+d}
+  if(y<60){top.classList.remove("fuera");acum=0}
+  else if(acum>70){top.classList.add("fuera");acum=0}
+  else if(acum<-18){top.classList.remove("fuera");acum=0}
+  ult=y;
+ },{passive:true});
+})();
+
 function go(t){ if(t==="jaula"){try{pintaProgreso()}catch(e){}}
  if(t==="mover"||t==="cuerpo"){try{window.__muestraCtrl&&window.__muestraCtrl()}catch(e){}}
  
@@ -9587,11 +9719,17 @@ function pintaCuenta(){
  var n=usuarioNom(),f=usuarioFoto();
  var ini=(n||"Invitado").trim().split(/\s+/).map(function(w){return w.charAt(0)}).join("").slice(0,2).toUpperCase();
  box.innerHTML='<div class="av'+(f?" ph":"")+'"'+(f?' style="background-image:url(&quot;'+String(f).replace(/["\\]/g,"")+'&quot;)"':"")+'>'+ini+'</div>'
-  +'<div class="dt"><b>'+(n||"Entraste sin cuenta")+'</b><span>'+(n?"Entraste con Google":"Tus datos solo est\u00e1n en este tel\u00e9fono")+'</span></div>'
-  +(n?'<button type="button" id="salirB">Salir</button>':"");
+  +'<div class="dt"><b>'+(n||"Entraste sin cuenta")+'</b><span>'+(n?(LSget("g.via")==="google"?"Entraste con Google":(LSget("g.cuenta")||"Entraste con tu correo")):"Tus datos solo est\u00e1n en este tel\u00e9fono")+'</span></div>'
+  +(n?'<button type="button" id="salirB">Salir</button>':'<button type="button" id="entrarB">Entrar</button>');
  var sb=document.getElementById("salirB");
  if(sb)sb.addEventListener("click",function(){
-  LSset("g.user","");LSset("g.foto","");pintaCuenta();pintaUsuario();
+  LSset("g.user","");LSset("g.foto","");LSset("g.cuenta","");LSset("g.via","");
+  pintaCuenta();pintaUsuario();
+ });
+ var eb=document.getElementById("entrarB");
+ if(eb)eb.addEventListener("click",function(){
+  try{sessionStorage.setItem("reentrar","1")}catch(e){}
+  location.reload();
  });
 }
 function pintaUsuario(){
