@@ -632,10 +632,39 @@ window.NUBE=(function(){
    var esc=clave.type==="password";
    clave.type=esc?"text":"password"; ver.textContent=esc?"ocultar":"ver";
   });
+  /* Comprueba, gratis, que el dominio del correo pueda recibir correos.
+     No prueba que la direccion sea de quien la escribe: eso solo lo prueba
+     un correo enviado de verdad, o Google. Pero atrapa lo que de verdad
+     pasa seguido: el dedo que escribe gmial.com y los dominios inventados.
+     Pregunta al DNS publico de Google, que no pide cuenta, ni llave, ni cobra.
+     Si la consulta falla o demora, deja pasar: nadie se queda sin cuenta
+     porque se cayo nuestra comprobacion. */
+  function dominioRecibe(correo){
+   var dom=(correo.split("@")[1]||"").trim();
+   if(!dom)return Promise.resolve(true);
+   var corta=new Promise(function(r){setTimeout(function(){r(true)},4000)});
+   var busca=fetch("https://dns.google/resolve?name="+encodeURIComponent(dom)+"&type=MX")
+    .then(function(r){return r.json()})
+    .then(function(j){
+     if(j&&j.Status===3)return false;                 /* el dominio no existe */
+     if(j&&j.Answer&&j.Answer.length)return true;     /* tiene donde recibir */
+     return false;                                    /* existe, pero no recibe */
+    })
+    .catch(function(){return true});
+   return Promise.race([busca,corta]);
+  }
   ok.addEventListener("click",function(){
    var d=lee(); if(!d||ocupado)return;
    trabaja(true);
-   var pr = modo==="entrar"
+   /* solo al crear: al entrar, un correo malo ya falla solo */
+   var antes = modo==="crear" ? dominioRecibe(d.c).then(function(bien){
+     if(bien)return;
+     trabaja(false);
+     di("Ese correo no existe: "+(d.c.split("@")[1]||"")+" no recibe correos. Rev\u00edsalo.");
+     mail.focus();
+     throw {manejado:true};
+    }) : Promise.resolve();
+   var pr = antes.then(function(){ return modo==="entrar"
      ? NUBE.entrar(d.c,d.p).then(function(){adentro(d.c)})
      : NUBE.registrar(d.c,d.p,d.c.split("@")[0]).then(function(r){
         if(r.confirmar){
@@ -646,6 +675,7 @@ window.NUBE=(function(){
         }
         adentro(d.c);
        });
+   });
    pr.catch(function(e){
     if(e&&e.manejado)return;
     trabaja(false); di((e&&e.message)||"No se pudo. Revisa tu conexi\u00f3n.");
