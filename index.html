@@ -358,6 +358,16 @@ window.NUBE=(function(){
     return u;
    });
   },
+  /* Cambiar la contrasena estando dentro. Es la unica recuperacion que no
+     depende de un correo: mientras la sesion siga viva, la persona puede
+     ponerse otra. Por eso existe, y por eso esta a la vista en Ajustes. */
+  cambiaClave:function(nueva){
+   return con("/auth/v1/user",{metodo:"PUT",body:{password:nueva}})
+    .then(function(u){
+     if(u&&u.id&&ses){ses.user=u;guarda(ses)}
+     return true;
+    });
+  },
   recuperar:function(correo){
    return pide("/auth/v1/recover",{metodo:"POST",auth:false,
      body:{email:correo}}).then(function(){return true});
@@ -654,8 +664,8 @@ window.NUBE=(function(){
       persona se quedaria esperando algo que nunca llega. Mejor la verdad, y
       el dato que de verdad tranquiliza: lo suyo no se borra, esta en el
       telefono. Cuando haya un remitente de verdad, se vuelve a encender. */
-   di("Por ahora no podemos mandarte ese correo: todav\u00eda falta conectar el env\u00edo. "
-      +"Tus datos no se pierden, siguen guardados en este tel\u00e9fono.");
+   di("Por ahora no hay correo de recuperaci\u00f3n. Si tu cuenta es de Gmail, vuelve atr\u00e1s "
+      +"y entra con Google con ese mismo correo. Tus datos no se pierden: siguen en este tel\u00e9fono.");
   });
   clave.addEventListener("keydown",function(e){if(e.key==="Enter")ok.click()});
   mail.addEventListener("keydown",function(e){if(e.key==="Enter")clave.focus()});
@@ -931,6 +941,7 @@ html.fondo .top .brand .cog{background:rgba(22,22,30,.8);-webkit-backdrop-filter
 
  <div class="lab">Tu cuenta</div>
  <div class="cuenta" id="cuentaBox"></div>
+ <div id="claveBox"></div>
  <div id="nubeBox"></div>
 
 
@@ -10739,6 +10750,45 @@ function pintaCuenta(){
   try{sessionStorage.setItem("reentrar","1")}catch(e){}
   location.reload();
  });
+
+ /* ---- cambiar la contrasena ----
+    Regla de la casa: si algo se puede poner, se tiene que poder cambiar.
+    Una contrasena no es la excepcion. Y como no hay correo de recuperacion,
+    esta es ademas la unica forma de arreglarla sin perder la cuenta, mientras
+    la sesion siga viva. En las cuentas de Google no se muestra: ahi no hay
+    contrasena que cambiar, la guarda Google. */
+ var cb=document.getElementById("claveBox");
+ if(cb){
+  if(!(window.NUBE&&NUBE.hay&&NUBE.hay())||LSget("g.via")==="google"){cb.innerHTML=""}
+  else{
+   cb.innerHTML='<div class="cuentaAcc"><button type="button" id="clvAbrir">Cambiar contrase\u00f1a</button></div>';
+   document.getElementById("clvAbrir").addEventListener("click",function(){
+    cb.innerHTML='<div class="inv" style="margin-top:8px">'
+     +'<label>Nueva<input type="password" id="clv1" autocomplete="new-password"></label>'
+     +'<label>Repite<input type="password" id="clv2" autocomplete="new-password"></label></div>'
+     +'<p class="n" id="clvMsg" style="margin:6px 2px 0"></p>'
+     +'<div class="cuentaAcc"><button type="button" id="clvNo">Cancelar</button>'
+     +'<button type="button" id="clvOk">Guardar</button></div>';
+    var m=document.getElementById("clvMsg"),i1=document.getElementById("clv1"),
+        i2=document.getElementById("clv2"),ok=document.getElementById("clvOk");
+    document.getElementById("clvNo").addEventListener("click",function(){pintaCuenta()});
+    ok.addEventListener("click",function(){
+     var a=i1.value||"",b=i2.value||"";
+     if(a.length<6){m.textContent="M\u00ednimo 6 caracteres.";i1.focus();return}
+     if(a!==b){m.textContent="Las dos no son iguales.";i2.focus();return}
+     ok.disabled=true;m.textContent="Guardando\u2026";
+     NUBE.cambiaClave(a).then(function(){
+      m.textContent="Lista. Esa es tu contrase\u00f1a desde ahora.";
+      setTimeout(function(){pintaCuenta()},1700);
+     },function(e){
+      ok.disabled=false;
+      m.textContent=(e&&e.message)||"No se pudo. Revisa tu conexi\u00f3n.";
+     });
+    });
+    i1.focus();
+   });
+  }
+ }
  pintaNube();
 }
 /* ---------- tu cuenta en la nube: estado, guardar ahora, volver a cero ---------- */
