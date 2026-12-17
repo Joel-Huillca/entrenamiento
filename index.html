@@ -3340,9 +3340,17 @@ html.fondo.hierba .top::before{background:rgba(8,16,12,.62)}
  </div>
  <p class="n" id="objNota"></p>
 
+ <div class="lab">Burbuja de amigos</div>
+ <div class="opts" id="burOpts">
+  <button type="button" data-b="1" aria-pressed="true">Mostrarla</button>
+  <button type="button" data-b="0" aria-pressed="false">Ocultarla</button>
+ </div>
+ <p class="n">Es el bot&oacute;n redondo de abajo. Si entrenas solo y no la quieres, ap&aacute;gala: todo lo dem&aacute;s sigue igual.</p>
+
  <div class="lab">Tu cuenta</div>
  <div class="cuenta" id="cuentaBox"></div>
  <div id="claveBox"></div>
+ <div id="traeBox"></div>
  <div id="nubeBox"></div>
 
 
@@ -11724,7 +11732,25 @@ function Viewer(host){
   var rt2=(self.pose.root||"stand");
   var tgt=new THREE.Vector3(self.px,((rt2==="lie"||rt2==="prone")?26:(self.rack?114:((rt2==="hang")?120:98)))+self.py,0);
   var ech=(rt2==="lie"||rt2==="prone");
-  var d=(ech?505:(self.rack?700:430))/(self.zoom||1);
+  /* Acostado, el cuerpo mide casi dos metros y la c\u00e1mara apuntaba siempre al
+     mismo punto fijo. Como la postura mueve manos y pies, el centro real del
+     cuerpo se corre, y lo que sobraba se sal\u00eda del cuadro: por eso asomaban
+     los pies por el borde. Ahora la mira va al centro de la caja que ocupa el
+     modelo y la distancia sale de su diagonal y del ancho real del visor.
+     Solo aleja, nunca acerca, para no cambiar las poses que ya se ve\u00edan bien. */
+  var base=(ech?505:(self.rack?700:430));
+  if(ech){
+   try{
+    var bb=new THREE.Box3().setFromObject(MODEL);
+    var c=bb.getCenter(new THREE.Vector3()), sz=bb.getSize(new THREE.Vector3());
+    tgt.set(c.x+self.px, c.y+self.py, c.z);
+    var vf=cam.fov*RAD, hf=2*Math.atan(Math.tan(vf/2)*(cam.aspect||0.86));
+    var ancho=Math.sqrt(sz.x*sz.x+sz.z*sz.z);
+    var dh=(ancho/2)/Math.tan(hf/2), dv=(sz.y/2)/Math.tan(vf/2);
+    base=Math.max(base, Math.max(dh,dv)*1.16);
+   }catch(e){}
+  }
+  var d=base/(self.zoom||1);
   cam.position.set(tgt.x+Math.sin(self.yaw)*d*Math.cos(self.pitch),tgt.y+Math.sin(self.pitch)*d+18,tgt.z+Math.cos(self.yaw)*d*Math.cos(self.pitch));
   cam.lookAt(tgt); key.target.position.copy(tgt);
   var w=host.clientWidth||330,h=host.clientHeight||420;
@@ -13347,6 +13373,68 @@ function pintaCuenta(){
     esta es ademas la unica forma de arreglarla sin perder la cuenta, mientras
     la sesion siga viva. En las cuentas de Google no se muestra: ahi no hay
     contrasena que cambiar, la guarda Google. */
+ /* ---- traer tus datos de antes ----
+    Cada cuenta de Google tiene su propio caj\u00f3n de datos. La primera cuenta
+    que entra se queda con el caj\u00f3n que ya exist\u00eda; si despu\u00e9s entras con otra,
+    te toca uno vac\u00edo y parece que se perdi\u00f3 todo. No se perdi\u00f3: est\u00e1 al lado.
+    Esto lo trae, sin tocar el nombre, el correo ni la foto de esta cuenta. */
+ var tb=document.getElementById("traeBox");
+ if(tb){
+  var mios=0, otros=[];
+  try{
+   PERFILES.forEach(function(q){
+    var tiene=false, pfx="p."+q+".";
+    for(var i=0;i<localStorage.length;i++){
+     var k=localStorage.key(i);
+     /* g.onb no cuenta como dato: lo crea el registro, y si contara, el
+        ofrecimiento no aparecer\u00eda nunca justo para quien acaba de registrarse
+        con otra cuenta, que es exactamente el caso que esto resuelve. */
+     if(k&&k.indexOf(pfx)===0&&/g\.(hist|pesoh|plog\.|w\.|agua\.|sue\.|done\.)/.test(k.slice(pfx.length))){tiene=true;break}
+    }
+    if(!tiene)return;
+    if(q===PERFIL)mios=1; else otros.push(q);
+   });
+  }catch(e){}
+  if(otros.length&&!mios){
+   tb.innerHTML='<div class="cuentaAcc"><button type="button" id="traeB">Traer mis datos de antes</button></div>'
+    +'<p class="n">Hay entrenamientos guardados de antes en este tel\u00e9fono, de otra cuenta. '
+    +'Se copian a esta y la otra queda intacta.</p>';
+   document.getElementById("traeB").addEventListener("click",function(){
+    var bt=this; bt.disabled=true; bt.textContent="Trayendo\u2026";
+    var desde=otros[0], pfx="p."+desde+".", mio="p."+PERFIL+".";
+    var salta={"g.cuenta":1,"g.via":1,"g.user":1,"g.foto":1,"g.ultima":1}, cop=0, lista=[];
+    try{
+     for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(pfx)===0)lista.push(k)}
+     lista.forEach(function(k){
+      var corta=k.slice(pfx.length);
+      if(salta[corta])return;
+      localStorage.setItem(mio+corta, localStorage.getItem(k)); cop++;
+     });
+    }catch(e){}
+    bt.textContent=cop?("Listo, "+cop+" cosas"):"No hab\u00eda nada";
+    setTimeout(function(){location.reload()},900);
+   });
+  }else{tb.innerHTML=""}
+ }
+
+ /* ---- la burbuja de amigos se puede apagar ----
+    Hay gente que entrena sola y no quiere una invitaci\u00f3n permanente en
+    pantalla. Sale encendida siempre la primera vez; apagarla es decisi\u00f3n suya. */
+ var bo=document.getElementById("burOpts");
+ if(bo){
+  function pintaBur(){
+   var on=LSget("g.burbuja")!=="0";
+   bo.querySelectorAll("button").forEach(function(x){
+    x.setAttribute("aria-pressed",(x.dataset.b==="1")===on?"true":"false")});
+   var f=document.getElementById("fabAmi"); if(f)f.hidden=!on;
+  }
+  bo.addEventListener("click",function(e){
+   var x=e.target.closest&&e.target.closest("button"); if(!x||!x.dataset.b)return;
+   LSset("g.burbuja",x.dataset.b); pintaBur();
+  });
+  pintaBur();
+ }
+
  var cb=document.getElementById("claveBox");
  if(cb){
   if(!(window.NUBE&&NUBE.hay&&NUBE.hay())||LSget("g.via")==="google"){cb.innerHTML=""}
@@ -13476,6 +13564,7 @@ function cargaSemana(){
   var l=AMI.lista||[];
   var hay=l.filter(function(x){return x.estado==="aceptado"}).length;
   var piden=l.filter(function(x){return x.estado==="pendiente"&&x.dir==="suya"}).length;
+  fab.hidden=(LSget("g.burbuja")==="0");
   fab.classList.toggle("llama",hay===0);
   var pt=document.getElementById("fabPt"); if(pt)pt.hidden=!piden;
  }
@@ -13512,6 +13601,32 @@ function cargaSemana(){
   });
  });
  estado();
+
+ /* ---- volver se nota ----
+    Si volviste el mismo dia no pasa nada: saludar cada vez cansa y deja de
+    significar. Despues de una pausa la app te recibe por tu nombre, y si la
+    pausa fue larga lo celebra. El mensaje nunca reprocha la ausencia: quien
+    vuelve despues de dejarlo necesita una puerta abierta, no una factura. */
+ (function(){
+  try{
+   var ahora=Date.now(), ant=Number(LSget("g.ultima")||0);
+   LSset("g.ultima",String(ahora));
+   if(!LSget("g.onb")||!ant)return;
+   var horas=(ahora-ant)/3600000;
+   if(horas<10)return;
+   var nom=String(usuarioNom()||"").trim().split(" ")[0];
+   setTimeout(function(){
+    if(horas>=72){
+     celebra(nom?("Qu\u00e9 bueno verte, "+nom):"Qu\u00e9 bueno verte",
+       "Te est\u00e1bamos esperando. Nada se borr\u00f3: todo qued\u00f3 donde lo dejaste.","\ud83d\udc4b");
+    }else{
+     celebra(nom?("Hola de nuevo, "+nom):"Hola de nuevo",
+       "Todo qued\u00f3 donde lo dejaste.","\ud83d\udc4b");
+    }
+   },1100);
+  }catch(e){}
+ })();
+
  /* Se pregunta una vez al arrancar, para que el punto rojo de solicitudes sea
     verdad desde el principio y no solo despues de entrar a Progreso. */
  setTimeout(function(){
