@@ -55,12 +55,61 @@ html.fondo{--solido:#191922}
 html.fondo .wt input,html.fondo .sets button,html.fondo .pc .tgt input,
 html.fondo .amAdd input{background:var(--card2);border-color:var(--line)}
 html.fondo .wt input:focus,html.fondo .pc .tgt input:focus{border-color:var(--acc)}
-html.fondo.hierba{--solido:#101C16}
-html.fondo.hierba .nav{background:rgba(8,16,12,.82)}
-html.fondo.hierba .top{background:rgba(9,22,14,.68)}
-html.fondo.hierba .sheet{background:rgba(3,8,5,.68)}
-html.fondo.hierba .fiesta{background:rgba(5,13,8,.95)}
-html.fondo.hierba .top .brand .cog{background:rgba(16,28,22,.8)}
+html.fondo.hierba{--solido:#121A15}
+html.fondo.hierba .nav{background:rgba(9,15,11,.84)}
+html.fondo.hierba .top{background:rgba(10,17,12,.70)}
+html.fondo.hierba .sheet{background:rgba(4,8,5,.70)}
+html.fondo.hierba .fiesta{background:rgba(5,10,7,.95)}
+html.fondo.hierba .top .brand .cog{background:rgba(20,30,24,.8)}
+/* Cielo es claro: lo que en los demas fondos va oscuro, aca va blanco, o el
+   texto negro quedaria sobre negro. */
+html.fondo.cielo{--solido:#EAF2F8}
+html.fondo.cielo .nav{background:rgba(240,247,252,.88)}
+html.fondo.cielo .top{background:rgba(238,246,251,.74)}
+html.fondo.cielo .sheet{background:rgba(27,42,54,.42)}
+html.fondo.cielo .fiesta{background:rgba(226,239,248,.95)}
+html.fondo.cielo .top .brand .cog{background:rgba(255,255,255,.80)}
+html.fondo.cielo .wt input,html.fondo.cielo .sets button,
+html.fondo.cielo .pc .tgt input,html.fondo.cielo .amAdd input{background:#FFFFFF}
+/* En todos los temas el acento es claro y encima va texto oscuro. En Cielo el
+   acento es un azul de verdad, no un pastel, asi que encima va texto claro:
+   si no, queda azul medio con letras negras y no se lee. */
+html.fondo.cielo .a3wrap .a3views button[aria-pressed="true"],
+html.fondo.cielo .amCod button,
+html.fondo.cielo .amFila .av,
+html.fondo.cielo .amFila .si,
+html.fondo.cielo .amInvita button,
+html.fondo.cielo .amiAcc button.prim,
+html.fondo.cielo .calsw button[aria-pressed="true"],
+html.fondo.cielo .charrow button[aria-pressed="true"],
+html.fondo.cielo .chips button[aria-pressed="true"],
+html.fondo.cielo .chips button[aria-pressed="true"].ok,
+html.fondo.cielo .cutools .tb[aria-pressed="true"],
+html.fondo.cielo .eqgrid button[aria-pressed="true"] i,
+html.fondo.cielo .estrow button[aria-pressed="true"],
+html.fondo.cielo .fc .add.hecho,
+html.fondo.cielo .gchips button[aria-pressed="true"],
+html.fondo.cielo .gprim,
+html.fondo.cielo .grid button[aria-pressed="true"],
+html.fondo.cielo .guardar,
+html.fondo.cielo .hrow button[aria-pressed="true"],
+html.fondo.cielo .info[aria-expanded="true"],
+html.fondo.cielo .mchips button[aria-pressed="true"],
+html.fondo.cielo .mimus button[aria-pressed="true"],
+html.fondo.cielo .mtabs button[aria-pressed="true"],
+html.fondo.cielo .pesorow button,
+html.fondo.cielo .pfadd button,
+html.fondo.cielo .misform>button,
+html.fondo.cielo .play,
+html.fondo.cielo .qrFoto,
+html.fondo.cielo .rcal i.c3,
+html.fondo.cielo .rcal i.on,
+html.fondo.cielo .restok,
+html.fondo.cielo .seg button[aria-pressed="true"],
+html.fondo.cielo .sets button.done,
+html.fondo.cielo .sheet .opts button[aria-pressed="true"],
+html.fondo.cielo .stylerow button[aria-pressed="true"],
+html.fondo.cielo .tb[aria-pressed="true"]{color:#F2F9FD}
 html.fondo .sheet{background:rgba(0,0,0,.66)}
 html.fondo .sheet .in{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.fondo .fiesta{background:rgba(6,6,9,.95)}
@@ -3069,6 +3118,12 @@ window.NUBE=(function(){
    if(p>=30&&p<=250)o.peso=p;
   }
   set("g.onb",JSON.stringify(o));
+  /* La edad por fin sirve de algo: a los 14 o a los 70 no conviene arrancar
+     en el mismo nivel. Es solo el punto de partida, se cambia en Ajustes. */
+  try{
+   if(o.edad&&!get("g.nivel"))set("g.nivel",String((o.edad<16||o.edad>=65)?1:2));
+  }catch(e1){}
+  try{window.charPorGenero&&window.charPorGenero(o.sexo)}catch(e2){}
   cerrar();
  }
  document.getElementById("gYearOk").addEventListener("click",function(){datos.anio=selY;ve("gs4")});
@@ -3169,7 +3224,8 @@ html.fondo .top::before{background:rgba(12,12,18,.62);
  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
  -webkit-mask-image:linear-gradient(to bottom,#000 56%,transparent 100%);
  mask-image:linear-gradient(to bottom,#000 56%,transparent 100%)}
-html.fondo.hierba .top::before{background:rgba(9,22,14,.60)}
+html.fondo.hierba .top::before{background:rgba(10,17,12,.58)}
+html.fondo.cielo .top::before{background:rgba(236,245,251,.66)}
 .brand{display:flex;align-items:center;gap:9px;padding:15px 2px 2px}
 .brand .mk{width:27px;height:27px;border-radius:9px;display:flex;align-items:center;justify-content:center;
  font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:#15171D;
@@ -3389,13 +3445,16 @@ html.fondo.hierba .top::before{background:rgba(9,22,14,.60)}
  <div class="opts" id="dtSex">
   <button type="button" data-s="h" aria-pressed="false">Hombre</button>
   <button type="button" data-s="m" aria-pressed="false">Mujer</button>
+  <button type="button" data-s="x" aria-pressed="false">No binario</button>
  </div>
+ <p class="n">Cambia el personaje del visor y la gu&iacute;a de comida que te sugiero. Nada m&aacute;s. Si ya elegiste personaje a mano, se respeta.</p>
  <div class="inv">
   <label>Edad<input type="number" id="dtEdad" inputmode="numeric" min="12" max="99" step="1"></label>
   <label>Estatura cm<input type="number" id="dtAlt" inputmode="numeric" min="120" max="230" step="1"></label>
   <label>Peso kg<input type="number" id="dtPeso" inputmode="decimal" min="30" max="250" step="0.5"></label>
  </div>
  <p class="n" id="dtNota"></p>
+ <p class="n sucio" id="dtAviso" hidden>Cambiaste tus datos. Toca <b>Guardar cambios</b> para que se recalcule tu prote&iacute;na, tus pesos de partida y tu men&uacute;.</p>
  <button type="button" class="guardar" id="dtGuardar" hidden>Guardar cambios</button>
 
 
@@ -3409,6 +3468,7 @@ html.fondo.hierba .top::before{background:rgba(9,22,14,.60)}
  <div class="lab">Cr&eacute;ditos</div>
  <p class="n" style="font-size:10px;line-height:1.5">Modelo anat&oacute;mico adaptado de &ldquo;BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan&rdquo; y &ldquo;Z-Anatomy - The open source atlas of anatomy - CC-BY-SA 4.0&rdquo;, bajo la misma licencia.</p>
  <button class="cls" type="button" id="cogX">Cerrar ajustes</button>
+ <p class="n" id="cogXn" style="text-align:center;margin-top:-4px">Todo lo dem&aacute;s se guarda solo.</p>
 </div></div>
 <header class="top"><div class="brand"><span class="mk">JH</span><span class="nm">Joel Huillca</span><span class="tg" id="brTag">Entrenamiento</span>
 <button class="cog" id="cogB" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5zm7.4-2.1a7.6 7.6 0 0 0 0-2.8l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.4-1.4L14.2 2H9.8l-.4 2.6A7.6 7.6 0 0 0 7 6L4.6 5l-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2.8l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.4 1.4l.4 2.6h4.4l.4-2.6a7.6 7.6 0 0 0 2.4-1.4l2.4 1 2-3.4z"/></svg></button></div>
@@ -3945,8 +4005,16 @@ body.cufull .a3cu .a3name{left:50%;right:auto;transform:translateX(-50%);max-wid
 .fc.otro .otroIn input:first-child{flex:1}
 .fc.otro .otroIn input:last-child{flex:0 0 62px;text-align:center}
 .fc.otro .oerr{margin:6px 0 0;font-size:11.5px;color:var(--bad);min-height:14px}
+/* el aviso por edad no es una alarma: es una nota al margen */
+.edadNota{margin:0 0 10px;padding:9px 11px;border-radius:12px;
+ background:var(--card2);border:1px solid var(--line);line-height:1.5}
+.sucio{color:var(--bad)}
+.sucio.late{animation:latebs .5s ease}
+@keyframes latebs{0%,100%{opacity:1}35%{opacity:.25}}
+.cls.hay{background:var(--acc);color:var(--bg);border-color:transparent;font-weight:700}
 </style>
 
+  <p class="n edadNota" id="edadNota" hidden></p>
   <div class="card dia">
     <div class="dring" id="dRing"></div>
     <div class="dside">
@@ -10826,7 +10894,35 @@ function aroLiga(){
 /* ---------- modelo ---------- */
 var MODEL=null,BONE={},MATS=[],ready=false,onReady=[];
 var CHARS=[["maniqui","Maniquí","./maniqui.js"],["shannon","Shannon","./shannon.js"],["jackie","Jackie","./jackie.js"]];
-var CHARID=(function(){try{return LSget("g.char")||"jackie"}catch(e){return "jackie"}})();
+/* El personaje por defecto sale del genero que pusiste: mujer -> Jackie,
+   hombre -> Shannon, no binario -> Maniqui. Antes era siempre Jackie para
+   todos, que no tenia ningun sentido. Si lo elegiste a mano alguna vez queda
+   marcado y desde entonces manda tu eleccion, no el genero. */
+function charDeSexo(sx){
+ if(sx==="m")return "jackie";
+ if(sx==="h")return "shannon";
+ if(sx==="x")return "maniqui";
+ return "jackie";
+}
+var CHARID=(function(){
+ try{
+  if(LSget("g.charManual")==="1"){var g=LSget("g.char");if(g)return g}
+  var o={};try{o=JSON.parse(LSget("g.onb")||"{}")||{}}catch(e2){}
+  return charDeSexo(o.sexo);
+ }catch(e){return "jackie"}
+})();
+/* la llama el selector de genero, aqui y en el registro */
+window.charPorGenero=function(sx){
+ try{
+  if(LSget("g.charManual")==="1")return;
+  var n=charDeSexo(sx);
+  if(n===CHARID)return;
+  CHARID=n;LSset("g.char",CHARID);
+  if(window.__charPinta)window.__charPinta();
+  if(typeof loadChar==="function"&&typeof vB!=="undefined"&&vB)
+   loadChar(CHARID,function(){try{vB.draw()}catch(e3){}});
+ }catch(e){}
+};
 
 /* los modelos 3D viajan dentro de un PNG: formato permitido y sin pérdida */
 function pngBytes(url){
@@ -11204,6 +11300,27 @@ function metaProt(){
  return Math.max(80,Math.min(220,Math.round(kg*1.9/5)*5));
 }
 function esMujer(){return ONB.sexo==="m"}
+/* La edad si cambia cosas, y hasta ahora no cambiaba ninguna.
+   - Menos de 18: la meta se muestra como referencia y no como deber. Contar
+     gramos a esa edad es justo lo que la evidencia desaconseja.
+   - 65 o mas: la misma cantidad rinde menos si va toda junta (resistencia
+     anabolica). Lo que sirve es repartirla: unos 0,4 g por kilo en cada una
+     de 3 comidas (Moore 2015; revision 2023 en Nutrients).
+   La cifra diaria no cambia: 1,9 g por kilo sigue dentro del rango con
+   respaldo a cualquier edad adulta. Lo que cambia es el consejo. */
+function edadUso(){var e=Number(ONB.edad);return (e>=5&&e<=110)?e:0}
+function avisoEdad(){
+ var e=edadUso(); if(!e)return "";
+ if(e<18)return "Tienes "+e+". A tu edad rinde mucho m\u00e1s comer variado y suficiente que contar gramos: toma la meta como referencia, no como obligaci\u00f3n. Si entrenas en serio, que la revise un nutricionista.";
+ if(e>=65){
+  var kgp=Number(ONB.peso)||0, pm=kgp?Math.round(kgp*0.4/5)*5:0;
+  return "Desde los 65 el cuerpo responde menos a la prote\u00edna, as\u00ed que toda junta rinde menos. Rep\u00e1rtela en 3 comidas"+(pm?(" de unos "+pm+" g cada una"):"")+".";
+ }
+ return "";
+}
+/* Partir en el nivel mas alto a los 14 o a los 70 no es ambicion, es como se
+   lesiona la gente. Solo es una sugerencia la primera vez: tu eleccion manda. */
+function nivelSugerido(){var e=edadUso();return (e&&(e<16||e>=65))?1:2}
 function usuarioNom(){return LSget("g.user")||""}
 function usuarioFoto(){return LSget("g.foto")||""}
 function b64buf(t){var bin=atob(t),u8=new Uint8Array(bin.length);
@@ -13208,11 +13325,12 @@ function a3sync(){ var e=cur; if(e&&e.p)A3.setEx(e.p,e.s); setTimeout(function()
  var row=document.getElementById("charRow");
  function mark(){var bs=row.querySelectorAll("button");
   for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.c===CHARID?"true":"false")}
+ window.__charPinta=mark;
  CHARS.forEach(function(c){
   var b=document.createElement("button");b.type="button";b.textContent=c[1];b.dataset.c=c[0];
   b.addEventListener("click",function(){
    if(CHARID===c[0])return;
-   CHARID=c[0];try{LSset("g.char",CHARID)}catch(e){}
+   CHARID=c[0];try{LSset("g.char",CHARID);LSset("g.charManual","1")}catch(e){}
    mark();
    var bs=row.querySelectorAll("button");for(var i=0;i<bs.length;i++)bs[i].disabled=true;
    loadChar(CHARID,function(){
@@ -13325,9 +13443,13 @@ var THEMES={
   line:"rgba(255,255,255,.12)",txt:"#F2EFEA",mut:"#9C98A8",acc:"#F2A33C",acc2:"#E07B4A",
   ok:"#5BC98B",bad:"#E8795A",glass:"rgba(16,16,22,.62)",onglass:"#F2EFEA"}],
  /* Hierba: luz verde entre hojas, viva y en calma. El fondo respira. */
- lino:["Hierba",{bg:"#061309",bg2:"#0C2016",card:"rgba(19,45,32,.72)",card2:"rgba(31,66,47,.58)",
-  line:"rgba(154,243,196,.19)",txt:"#EAF8EE",mut:"#95C0A6",acc:"#57EC93",acc2:"#BBF7D0",
-  ok:"#57EC93",bad:"#F08A6E",glass:"rgba(6,19,11,.62)",onglass:"#EAF8EE"}],
+ lino:["Hierba",{bg:"#070D09",bg2:"#0E1711",card:"rgba(23,35,27,.72)",card2:"rgba(35,50,40,.58)",
+  line:"rgba(190,214,196,.15)",txt:"#E4EDE6",mut:"#93A89A",acc:"#9FC9AC",acc2:"#CBE0D2",
+  ok:"#9FC9AC",bad:"#D4A28C",glass:"rgba(7,13,9,.62)",onglass:"#E4EDE6"}],
+ /* Cielo: el mismo encargo que Hierba, resuelto en claro. */
+ cielo:["Cielo",{bg:"#E8F1F7",bg2:"#FFFFFF",card:"rgba(255,255,255,.82)",card2:"rgba(238,246,251,.74)",
+  line:"rgba(70,110,140,.17)",txt:"#1B2A36",mut:"#5F7585",acc:"#2F7CA6",acc2:"#5FA3C6",
+  ok:"#3C8F6B",bad:"#C2654A",glass:"rgba(255,255,255,.72)",onglass:"#1B2A36"}],
  rosa:["Rosa",{bg:"#FBF3F5",bg2:"#FFFFFF",card:"#FFFFFF",card2:"#F8EBEF",line:"#EEDCE3",
   txt:"#3A2630",mut:"#8C6B78",acc:"#C2497A",acc2:"#E0789F",ok:"#4F9E6E",bad:"#C4604A",
   glass:"rgba(255,255,255,.74)",onglass:"#3A2630"}]};
@@ -13361,13 +13483,51 @@ function applyName(n){
   op.appendChild(b)});
  function mark(){var bs=op.querySelectorAll("button");
   for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.t===THID?"true":"false")}
- document.getElementById("cogB").addEventListener("click",function(){nm.value=APPNAME;mark();sh.classList.add("on")});
- document.getElementById("cogX").addEventListener("click",function(){sh.classList.remove("on")});
+ document.getElementById("cogB").addEventListener("click",function(){
+  nm.value=APPNAME;mark();sh.classList.add("on");
+  try{window.__pintaCogX&&window.__pintaCogX()}catch(e){}
+ });
+ /* El boton de abajo no hacia nada: solo cerraba. Si habias tocado tus datos
+    y te ibas por aqui, el recalculo quedaba pendiente sin que lo supieras.
+    Ahora el mismo boton cambia de nombre y de trabajo segun como estes: si
+    hay algo sin aplicar, aplica y cierra; si no, cierra y ya. Y si te vas
+    tocando fuera, avisa en vez de dejarlo a medias. */
+ function sucio(){var g=document.getElementById("dtGuardar");return !!(g&&!g.hidden)}
+ window.__pintaCogX=function(){
+  var b=document.getElementById("cogX"),n=document.getElementById("cogXn");
+  if(!b)return;
+  if(sucio()){b.textContent="Guardar cambios y cerrar";b.classList.add("hay");
+   if(n)n.textContent="Tienes cambios sin aplicar.";}
+  else{b.textContent="Cerrar ajustes";b.classList.remove("hay");
+   if(n)n.textContent="Todo lo dem\u00e1s se guarda solo.";}
+ };
+ function salirAj(){
+  if(sucio()){
+   var g=document.getElementById("dtGuardar");
+   sh.dataset.cerrar="1";
+   g.click();                       /* aplica, y al terminar cierra solo */
+   return;
+  }
+  sh.classList.remove("on");
+ }
+ window.__cierraAjustes=function(){
+  if(sh.dataset.cerrar){delete sh.dataset.cerrar;sh.classList.remove("on")}
+ };
+ document.getElementById("cogX").addEventListener("click",salirAj);
  var shR=document.getElementById("shRacha");
  document.getElementById("streakB").addEventListener("click",function(){renderRacha();shR.classList.add("on")});
  document.getElementById("rachaX").addEventListener("click",function(){shR.classList.remove("on")});
  shR.addEventListener("click",function(ev){if(ev.target===shR)shR.classList.remove("on")});
- sh.addEventListener("click",function(e){if(e.target===sh)sh.classList.remove("on")});
+ sh.addEventListener("click",function(e){
+  if(e.target!==sh)return;
+  if(sucio()){
+   var av=document.getElementById("dtAviso");
+   if(av){av.hidden=false;av.classList.remove("late");void av.offsetWidth;av.classList.add("late");
+    try{av.scrollIntoView({block:"center",behavior:"smooth"})}catch(e2){}}
+   return;                          /* no se cierra a medias */
+  }
+  sh.classList.remove("on");
+ });
  nm.addEventListener("input",function(){applyName(nm.value);try{LSset("g.name",nm.value)}catch(e){}});
  applyTheme(THID);applyName(APPNAME);mark();auroCheck();
 })();
@@ -13392,21 +13552,32 @@ function fondoDe(id){
     cada tanto, y el fondo respira en conjunto en vez de ir cada luz por
     su lado. Es lento a proposito: tiene que calmar, no llamar. */
  if(id==="lino"){
-  /* Hierba, segunda vuelta. Antes eran cuatro luces y quedaba casi negro: el
-     verde se intuia mas que verse. Ahora son seis y recorren la familia
-     entera, de lima a turquesa pasando por pasto, esmeralda y menta, sobre
-     una base algo mas clara para que el color tenga donde apoyarse. Las
-     velocidades siguen siendo multiplos simples de una sola (1, 1.5, 2, 3, 4
-     y 6), asi que los recorridos se cierran y el fondo vuelve a juntarse cada
-     tanto en vez de ir cada luz por su lado. Lento a proposito. */
-  var B=.0000082;
-  return {base:"#061309",respira:true,luces:[
-   {x:.18,y:.16,r:.92,c:"74,222,128", a:.34,sx: B,     sy: B*1.5},
-   {x:.84,y:.30,r:.80,c:"16,185,129", a:.30,sx:-B*1.5, sy: B},
-   {x:.48,y:.86,r:1.06,c:"163,230,53",a:.22,sx: B*2,   sy:-B*1.5},
-   {x:.76,y:.66,r:.74,c:"45,212,191", a:.20,sx:-B*3,   sy: B*2},
-   {x:.30,y:.56,r:.66,c:"132,204,22", a:.15,sx: B*4,   sy:-B*3},
-   {x:.66,y:.06,r:.56,c:"167,243,208",a:.13,sx:-B*6,   sy: B*4}]};
+  /* Hierba, tercera vuelta, y esta vez con el encargo bien entendido: no
+     tiene que impresionar, tiene que calmar. Antes eran verdes de neon a
+     toda velocidad; eso llama la atencion, que es justo lo contrario. Ahora
+     son cuatro verdes lavados (salvia, musgo, pino y una niebla casi blanca)
+     muy tenues, y se mueven como diez veces mas lento: si miras un segundo
+     parece quieto. Encima bajan hojas con el viento. */
+  var B=.0000011;
+  return {base:"#070D09",respira:true,
+   luces:[
+    {x:.22,y:.20,r:1.00,c:"138,173,146",a:.20,sx: B,    sy: B*1.5},
+    {x:.80,y:.34,r:.86,c:"96,134,106", a:.18,sx:-B*1.5, sy: B},
+    {x:.50,y:.84,r:1.10,c:"74,110,84",  a:.16,sx: B*2,  sy:-B*1.5},
+    {x:.70,y:.10,r:.60,c:"200,219,205",a:.07,sx:-B*3,   sy: B*2}],
+   motas:{tipo:"hoja",n:15,c:"176,206,184"}};
+ }
+ if(id==="cielo"){
+  /* Cielo: el otro camino para lo mismo. Claro, con nubes que cruzan de
+     verdad, lentas. Aca las luces no se suman (eso blanquea un fondo claro):
+     se pintan encima, que es como se ve una nube sobre el azul. */
+  var C=.0000016;
+  return {base:"#BBD8EE",respira:true,mezcla:"source-over",
+   luces:[
+    {x:.24,y:.26,r:1.05,c:"214,233,246",a:.55,sx: C,    sy: C*.35},
+    {x:.80,y:.16,r:.80,c:"226,240,250",a:.45,sx:-C*1.4, sy: C*.3},
+    {x:.52,y:.82,r:1.20,c:"236,245,252",a:.60,sx: C*2,  sy:-C*.5}],
+   motas:{tipo:"nube",n:8,c:"255,255,255"}};
  }
  return null;
 }
@@ -13415,6 +13586,7 @@ function fondoCheck(){
  var cfg=fondoDe(THID), raiz=document.documentElement;
  raiz.classList.toggle("fondo",!!cfg);
  raiz.classList.toggle("hierba",THID==="lino");
+ raiz.classList.toggle("cielo",THID==="cielo");
  var cv=document.getElementById("auro");if(!cv)return;
  /* al cambiar de tema se apaga el anterior y se suelta su oyente de resize */
  if(_fonLimpia){_fonLimpia();_fonLimpia=null}
@@ -13432,6 +13604,30 @@ function fondoCheck(){
  /* 30 por segundo basta: el movimiento es lento y a 60 no se nota la
     diferencia, pero si se nota en la bateria y al desplazar la pagina */
  var ultimo=-999, MINMS=33;
+ /* una hoja: un ovalo suave e inclinado. A esta escala no hace falta mas
+    detalle, y asi no cuesta nada de bateria. */
+ function hoja(c,x,y,r,rot,col,a){
+  c.save();c.translate(x,y);c.rotate(rot);c.scale(1,.42);
+  var g=c.createRadialGradient(0,0,0,0,0,r);
+  g.addColorStop(0,"rgba("+col+","+a.toFixed(3)+")");
+  g.addColorStop(.6,"rgba("+col+","+(a*.45).toFixed(3)+")");
+  g.addColorStop(1,"rgba("+col+",0)");
+  c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,6.2832);c.fill();c.restore();
+ }
+ /* una nube: tres bultos pegados y achatados. Con uno solo parece una
+    mancha; con tres ya lee como nube. */
+ function nube(c,x,y,r,col,a){
+  c.save();c.translate(x,y);c.scale(1,.46);
+  var i,off=[[-r*.55,0,r*.62],[0,-r*.16,r*.84],[r*.6,r*.04,r*.56]];
+  for(i=0;i<3;i++){
+   var g=c.createRadialGradient(off[i][0],off[i][1],0,off[i][0],off[i][1],off[i][2]);
+   g.addColorStop(0,"rgba("+col+","+a.toFixed(3)+")");
+   g.addColorStop(.55,"rgba("+col+","+(a*.5).toFixed(3)+")");
+   g.addColorStop(1,"rgba("+col+",0)");
+   c.fillStyle=g;c.beginPath();c.arc(off[i][0],off[i][1],off[i][2],0,6.2832);c.fill();
+  }
+  c.restore();
+ }
  function dib(now){
   if(!quieto)_fonRaf=requestAnimationFrame(dib);
   if(document.hidden)return;                        /* en segundo plano no gasta */
@@ -13443,7 +13639,7 @@ function fondoCheck(){
   var resp=cfg.respira?(1+Math.sin(t*0.00014)*0.13):1;
   cx.globalCompositeOperation="source-over";
   cx.fillStyle=cfg.base;cx.fillRect(0,0,w,h);
-  cx.globalCompositeOperation="lighter";
+  cx.globalCompositeOperation=cfg.mezcla||"lighter";
   for(k=0;k<luces.length;k++){
    var L=luces[k];
    var x=(L.x+Math.sin(t*L.sx)*.13)*w, y=(L.y+Math.cos(t*L.sy)*.11)*h, r=L.r*R*.62;
@@ -13454,6 +13650,26 @@ function fondoCheck(){
    g.addColorStop(1,"rgba("+L.c+",0)");
    cx.fillStyle=g;cx.fillRect(0,0,w,h);
   }
+  /* hojas o nubes. La posicion sale del reloj, no de una lista guardada:
+     asi al girar el telefono no saltan ni hay que volver a repartirlas. */
+  var mm=cfg.motas;
+  if(mm){
+   cx.globalCompositeOperation=(mm.tipo==="nube")?"source-over":"lighter";
+   for(k=0;k<mm.n;k++){
+    var f=k/mm.n, ph=f*6.2832+k*1.7;
+    if(mm.tipo==="nube"){
+     var nx=(((f+t*0.0000055*(1+(k%3)*0.4))%1.3)-0.15)*w;
+     var ny=(0.06+((k*0.37)%1)*0.80)*h;
+     nube(cx,nx,ny,(0.13+((k*0.23)%1)*0.13)*R,mm.c,0.42+((k*0.17)%1)*0.26);
+    }else{
+     var hx=(((f+Math.sin(t*0.000021+ph)*0.07+t*0.0000026*(1+(k%4)*0.3))%1.1)-0.05)*w;
+     var hy=(((f*0.9+t*0.0000041*(1+(k%3)*0.3))%1.15)-0.075)*h;
+     hoja(cx,hx,hy,(0.013+((k*0.31)%1)*0.017)*R,
+          Math.sin(t*0.000065+ph)*0.9,mm.c,0.07+((k*0.19)%1)*0.07);
+    }
+   }
+  }
+  cx.globalCompositeOperation="source-over";
  }
  mide();
  function vuelve(){if(!document.hidden){ultimo=-999}}
@@ -14216,9 +14432,11 @@ function pintaUsuario(){
      iA=document.getElementById("dtAlt"),iP=document.getElementById("dtPeso"),nt=document.getElementById("dtNota");
  if(!sx)return;
  function nota(){
-  nt.textContent = ONB.peso
+  var base = ONB.peso
    ? ("Con "+ONB.peso+" kg tu meta es "+metaProt()+" g de proteína al día: 1,9 g por kilo, dentro del rango de 1,6 a 2,2 que usan los estudios para ganar músculo.")
    : "Escribe tu peso y calculo cuánta proteína necesitas al día.";
+  var ae=""; try{ae=avisoEdad()}catch(e9){}
+  nt.textContent = base + (ae?(" "+ae):"");
  }
  window.pintaDatos=function(){
   var bs=sx.querySelectorAll("button"),i;
@@ -14229,6 +14447,7 @@ function pintaUsuario(){
  sx.addEventListener("click",function(ev){
   var b=ev.target.closest("button[data-s]");if(!b)return;
   ONB.sexo=b.dataset.s;guardaOnb();window.pintaDatos();
+  try{window.charPorGenero&&window.charPorGenero(b.dataset.s)}catch(e3){}
   /* Elegir mujer deja puesta la gu\u00eda de hierro y calcio, que es la que suele
      hacer falta. Solo si no hab\u00edas elegido una a mano: tu eleccion manda. */
   try{
@@ -14248,12 +14467,18 @@ function pintaUsuario(){
 
  /* al cambiar tus medidas, el sistema entero se recalcula y se ve que pasa */
  var gb=document.getElementById("dtGuardar");
- window.__marcaSucio=function(){ if(gb)gb.hidden=false };
+ window.__marcaSucio=function(){
+  if(gb)gb.hidden=false;
+  var av=document.getElementById("dtAviso"); if(av)av.hidden=false;
+  try{window.__pintaCogX&&window.__pintaCogX()}catch(e){}
+ };
  [sx,iE,iA,iP].forEach(function(el){
   if(el)el.addEventListener(el.tagName==="INPUT"?"input":"click",function(){window.__marcaSucio()});
  });
  if(gb)gb.addEventListener("click",function(){
   gb.hidden=true;
+  var av0=document.getElementById("dtAviso"); if(av0)av0.hidden=true;
+  try{window.__pintaCogX&&window.__pintaCogX()}catch(e){}
   var pasos=[
    ["Recalculando tu prote\u00edna del d\u00eda", function(){return metaProt()+" g, por tus "+kg(ONB.peso||0)+" kg"}],
    ["Ajustando tus pesos de partida", function(){return "nivel "+["","f\u00e1cil","medio","hardcore"][NIVEL]}],
@@ -14273,6 +14498,7 @@ function pintaUsuario(){
      try{renderProt();renderAgua();pintaGuia();pintaComidas();renderSess();renderChips();
          if(typeof filtraNivel==="function")filtraNivel();
          window.pintaDatos&&window.pintaDatos()}catch(e2){}
+     try{window.__cierraAjustes&&window.__cierraAjustes()}catch(e4){}
     },700);
     return;
    }
@@ -14543,6 +14769,10 @@ function renderProt(){
   +'<circle cx="42" cy="42" r="34" stroke="var(--acc)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pct))+'"/></svg>'
   +'<i><b>'+v+'</b><span>de '+meta+' g</span></i>';
  if(r)r.setAttribute("role","button");
+ try{
+  var ae=document.getElementById("edadNota"), tx=avisoEdad();
+  if(ae){ae.textContent=tx;ae.hidden=!tx}
+ }catch(e){}
  var sub=document.getElementById("tSub");
  if(sub&&curTab==="comida")sub.textContent=meta+" g de proteína al día";
  pintaTarjetas();
