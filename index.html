@@ -137,6 +137,8 @@ html.gating .intro{display:none}
 .wheel b.sel{color:var(--acc);font-size:21px;font-weight:800}
 .wpad{height:74px}
 .gnums{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.gnums.uno{max-width:220px;margin-left:auto;margin-right:auto}
+.gexp{font-size:13px;line-height:1.5;color:var(--mut);margin:8px 0 2px;text-align:center}
 .gnums label{display:flex;align-items:center;gap:10px;padding:0 15px;height:56px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);font-size:14.5px;font-weight:650;color:var(--mut)}
 .gnums label:focus-within{border-color:var(--acc)}
 .gnums input{flex:1;min-width:0;height:100%;border:none;background:none;color:var(--txt);text-align:right;font-size:20px;font-weight:750;font-variant-numeric:tabular-nums;outline:none;-moz-appearance:textfield}
@@ -213,11 +215,12 @@ html.gating .intro{display:none}
   </div>
 
   <div class="gstep" id="gs5">
-   <h2 class="gq">Tu estatura y tu peso</h2>
-   <div class="gnums">
-    <label>Estatura<input id="gAlt" type="number" inputmode="numeric" min="120" max="230" step="1" placeholder="170"><i>cm</i></label>
+   <h2 class="gq">¿Cuánto pesas?</h2>
+   <p class="gexp">Con tu peso se calcula la proteína que te toca al día.</p>
+   <div class="gnums uno">
     <label>Peso<input id="gPeso" type="number" inputmode="decimal" min="30" max="250" step="0.5" placeholder="75"><i>kg</i></label>
    </div>
+   <input id="gAlt" type="hidden" value="">
    <p class="gerr" id="gErr"></p>
    <button type="button" class="gprim" id="gListo">Empezar</button>
    <button type="button" class="glink" id="gSaltar">Saltar por ahora</button>
@@ -3091,7 +3094,14 @@ window.NUBE=(function(){
 
 <style>
 .top{padding:6px 2px 5px;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
- position:sticky;top:0;z-index:30;background:var(--bg);transition:transform .24s cubic-bezier(.3,1,.4,1)}
+ position:sticky;top:0;z-index:30;background:none;transition:transform .24s cubic-bezier(.3,1,.4,1)}
+/* La cabecera no es un rectangulo pegado encima del fondo: se funde hacia
+   abajo hasta desaparecer. El tinte vive en una capa de atras, asi que el
+   texto no pierde nitidez, y se corta donde ya no hay letras. Vale para
+   todos los temas: en Rosa y en Dia el fondo tambien es degradado, y un
+   bloque plano encima se notaba igual que en los animados. */
+.top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(to bottom,var(--bg) 0%,var(--bg) 56%,transparent 100%)}
 .top.fuera{transform:translateY(-118%)}
 .top h1{font-size:17px;line-height:1.08;margin:0}
 .top .sub{font-size:11.5px;color:var(--mut);margin-top:1px}
@@ -3113,9 +3123,13 @@ window.NUBE=(function(){
 .top .brand{top:50%;margin-top:-19px}
 /* Redonda y sin cuadro de color. Con foto, la foto se basta sola; sin
    foto, un circulo apenas tenido con las iniciales. Arriba, limpio manda. */
+/* background-color y no el atajo background: el atajo reinicia
+   background-size, y la foto volvia a su tamano natural, de la que solo
+   se alcanzaba a ver un trocito dentro del circulo. */
 .top .brand .mk{border-radius:50%;box-shadow:none;letter-spacing:.01em;
- background:color-mix(in srgb,var(--acc) 15%,var(--card));color:var(--acc)}
-.top .brand .mk.ph{color:transparent;background-color:var(--card2)}
+ background-color:color-mix(in srgb,var(--acc) 15%,var(--card));color:var(--acc)}
+.top .brand .mk.ph{color:transparent;background-color:var(--card2);
+ background-size:cover;background-position:center;background-repeat:no-repeat}
  /* el engranaje va fijo arriba a la derecha: la racha le deja su lugar */
  .top .streak{padding-right:52px}
 html.fondo .top .brand .cog{background:rgba(22,22,30,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -3130,12 +3144,11 @@ html.fondo .top .brand .cog{background:rgba(22,22,30,.8);-webkit-backdrop-filter
    llevar backdrop-filter, que era lo que corria el engranaje 14 px. */
 html.fondo .top,html.fondo.hierba .top{background:none;
  -webkit-backdrop-filter:none;backdrop-filter:none}
-html.fondo .top::before{content:"";position:absolute;inset:0;z-index:-1;
- background:rgba(12,12,18,.7);
+html.fondo .top::before{background:rgba(12,12,18,.62);
  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
  -webkit-mask-image:linear-gradient(to bottom,#000 56%,transparent 100%);
  mask-image:linear-gradient(to bottom,#000 56%,transparent 100%)}
-html.fondo.hierba .top::before{background:rgba(8,16,12,.7)}
+html.fondo.hierba .top::before{background:rgba(8,16,12,.62)}
 .brand{display:flex;align-items:center;gap:9px;padding:15px 2px 2px}
 .brand .mk{width:27px;height:27px;border-radius:9px;display:flex;align-items:center;justify-content:center;
  font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:#15171D;
@@ -3261,6 +3274,32 @@ html.fondo.hierba .top::before{background:rgba(8,16,12,.7)}
  <div class="cmlist" id="comidoBox"></div>
  <button class="cls" type="button" id="comidoX">Listo</button>
 </div></div>
+<button type="button" class="fabAmi" id="fabAmi" aria-label="Amigos y ranking">
+ <svg viewBox="0 0 24 24" aria-hidden="true">
+  <circle cx="9" cy="8" r="3.3" fill="none" stroke="currentColor" stroke-width="1.9"/>
+  <path d="M3.2 19c0-3.1 2.6-5.2 5.8-5.2s5.8 2.1 5.8 5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+  <path d="M16.4 6.1a3 3 0 0 1 0 5.6M18 18.6c0-2.3-.9-3.9-2.3-4.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+ </svg><i class="pt" id="fabPt" hidden></i></button>
+
+<div class="sheet" id="shAmi"><div class="in">
+ <h3>Amigos</h3>
+ <div id="amiShBox" style="padding:4px 0 0"></div>
+ <div class="amiAcc">
+  <button type="button" class="prim" id="amiAdd">A&ntilde;adir amigo</button>
+  <button type="button" id="amiX">Listo</button>
+ </div>
+</div></div>
+
+<div class="sheet" id="shQR"><div class="in">
+ <h3>A&ntilde;adir amigo</h3>
+ <div id="qrShBox" class="qrSh"></div>
+ <div class="amiAcc">
+  <button type="button" class="prim" id="qrLink">Enviar enlace</button>
+  <button type="button" id="qrScan">Escanear</button>
+ </div>
+ <button class="cls" type="button" id="qrX">Listo</button>
+</div></div>
+
 <div class="sheet" id="shRacha"><div class="in">
  <h3>Tu racha</h3>
  <div class="racha" id="rachaBox" style="padding:14px 2px 2px"></div>
@@ -3372,6 +3411,15 @@ html.fondo.hierba .top::before{background:rgba(8,16,12,.7)}
 .rcal i.c3{background:var(--acc);border-color:var(--acc);color:#120D04;font-weight:750}
 .calleg{display:flex;align-items:center;gap:6px;margin:10px 2px 0;font-size:10.5px;color:var(--mut);flex-wrap:wrap}
 .calleg i{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid var(--line);background:var(--card2)}
+.hoy3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:12px 0 2px}
+.h3{text-align:center;padding:10px 4px;border-radius:13px;background:var(--card2);
+ border:1px solid var(--line);opacity:.52}
+.h3.ok{opacity:1;background:color-mix(in srgb,var(--acc) 15%,var(--card2));
+ border-color:color-mix(in srgb,var(--acc) 34%,var(--line))}
+.h3 span{display:block;font-size:20px;line-height:1.1;filter:grayscale(1)}
+.h3.ok span{filter:none}
+.h3 b{display:block;font-size:11.5px;font-weight:700;margin-top:4px;color:var(--txt)}
+.h3 i{display:block;font-style:normal;font-size:10.5px;color:var(--mut);margin-top:1px}
 .streak b{display:flex;align-items:center;gap:4px;justify-content:flex-end}
 .exmin{display:flex;align-items:center;gap:11px;padding:13px 14px;margin-bottom:8px}
 .exmin i{flex:0 0 24px;height:24px;border-radius:8px;background:var(--card2);border:1px solid var(--line);
@@ -3930,7 +3978,20 @@ body.cufull .a3cu .a3name{left:50%;right:auto;transform:translateX(-50%);max-wid
 .frase q:before{content:"\201C"}
 .frase q:after{content:"\201D"}
 .frase cite{display:block;font-style:normal;margin-top:5px;font-size:11px;color:var(--mut);font-weight:650;letter-spacing:.02em}
-.hrow{display:flex;gap:6px;margin-top:4px}
+.hrow{display:flex;gap:5px;margin-top:4px}
+.hrow button{padding:12px 0;font-size:14px}
+/* La "i" chiquita: la evidencia esta ahi para quien la quiera, y no le roba
+   pantalla a quien solo viene a anotar sus horas. */
+.info{width:19px;height:19px;border-radius:50%;border:1px solid var(--line);
+ background:var(--card2);color:var(--mut);font-size:11px;font-weight:800;font-family:inherit;
+ line-height:1;display:inline-grid;place-items:center;vertical-align:-3px;margin-left:5px;padding:0}
+.info[aria-expanded="true"]{background:var(--acc);border-color:var(--acc);color:#15171D}
+.infoP{margin-top:10px;padding:12px 13px;border-radius:13px;background:var(--card2);
+ border:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--mut)}
+.infoP b{color:var(--txt)}
+.infoP cite{display:block;font-style:normal;font-size:10.5px;opacity:.72;margin-top:7px}
+.infoP .ojo{display:block;margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:11.5px}
+.sueCorto{color:var(--txt)}
 .hrow button{flex:1;padding:13px 0;border-radius:13px;border:1.5px solid var(--line);background:var(--card);color:var(--txt);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .hrow button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#15171D}
 .graf{display:flex;align-items:flex-end;gap:6px;height:104px;margin-top:14px}
@@ -4003,12 +4064,54 @@ body.cufull .a3cu .a3name{left:50%;right:auto;transform:translateX(-50%);max-wid
  background:none;color:var(--mut);font-size:12.5px;font-weight:650;font-family:inherit}
 .semPie{font-size:12.5px;color:var(--mut);line-height:1.5;margin:10px 2px 0}
 .semPie b{color:var(--acc);font-weight:750}
+/* El boton de amigos vive flotando sobre la barra de abajo: se alcanza de
+   un pulgar desde cualquier pestana. Cuando no tienes a nadie late despacio,
+   porque ahi es cuando hay algo que hacer; con amigos se queda quieto. */
+.fabAmi{position:fixed;right:14px;z-index:35;width:52px;height:52px;border-radius:50%;
+ bottom:calc(var(--nav,66px) + 14px + env(safe-area-inset-bottom));
+ display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--acc) 34%,var(--line));
+ background:color-mix(in srgb,var(--acc) 17%,var(--glass));color:var(--acc);
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+ box-shadow:0 6px 22px rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent}
+.fabAmi svg{width:25px;height:25px;display:block}
+.fabAmi .pt{position:absolute;top:6px;right:6px;width:11px;height:11px;border-radius:50%;
+ background:var(--bad);border:2px solid var(--bg);display:block}
+.fabAmi .pt[hidden]{display:none}
+.fabAmi.llama{animation:fabLate 2.6s ease-in-out infinite}
+@keyframes fabLate{0%,100%{box-shadow:0 6px 22px rgba(0,0,0,.28),0 0 0 0 color-mix(in srgb,var(--acc) 48%,transparent)}
+ 55%{box-shadow:0 6px 22px rgba(0,0,0,.28),0 0 0 13px transparent}}
+@media (prefers-reduced-motion:reduce){.fabAmi.llama{animation:none}}
+body.fullon .fabAmi,body.cufull .fabAmi{display:none}
+.amiAcc{display:flex;gap:8px;margin-top:14px}
+.amiAcc button{flex:1;padding:13px 10px;border-radius:13px;font-family:inherit;font-size:14px;
+ font-weight:700;border:1px solid var(--line);background:var(--card2);color:var(--txt)}
+.amiAcc button.prim{background:var(--acc);border-color:var(--acc);color:#15171D}
+/* El QR, grande y centrado: se muestra para que otro lo apunte, no para leerlo */
+.qrSh{text-align:center;padding:6px 0 2px}
+.qrSh svg{width:216px;height:216px;background:#fff;border-radius:16px;padding:11px;box-sizing:content-box}
+.qrSh .cod{display:block;margin-top:12px;font-size:25px;font-weight:800;letter-spacing:.2em;color:var(--acc)}
+.qrSh p{font-size:12.5px;line-height:1.5;color:var(--mut);margin:9px 6px 0}
+.qrSh video{width:100%;max-height:260px;object-fit:cover;border-radius:14px;background:#000;display:block}
+.amiMi{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:14px;
+ background:var(--card2);border:1px solid var(--line);margin-bottom:12px}
+.amiMi .fu{font-size:26px;line-height:1}
+.amiMi b{font-size:21px;font-weight:800;color:var(--acc);line-height:1}
+.amiMi span{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
+.semF.vacia{opacity:.4}
+.semF.vacia .qn{font-style:italic}
+/* Compartir y QR como iconos: dos simbolos que ya se reconocen en cualquier
+   telefono ocupan menos y se encuentran antes que dos palabras. */
+.amCod button.ic{flex:0 0 auto;width:38px;height:38px;padding:0;border-radius:50%;
+ display:grid;place-items:center;color:var(--acc);
+ background:color-mix(in srgb,var(--acc) 14%,var(--card2));
+ border:1px solid color-mix(in srgb,var(--acc) 26%,var(--line))}
+.amCod button.ic svg{width:19px;height:19px;display:block}
 </style>
 
   <div class="frase" id="fraseBox"></div>
 
   <div class="eyebrow" style="margin-top:22px">Amigos</div>
-  <p class="lead">Entrenar sabiendo que alguien mira dura m&aacute;s. De todo lo que se ha medido, es lo que m&aacute;s hace volver.</p>
+  <p class="lead">Invita a alguien y vean qui&eacute;n aparece m&aacute;s esta semana.</p>
   <div class="card" style="padding:14px" id="amigosBox"></div>
 
   <div class="eyebrow" style="margin-top:24px">Cu&aacute;nto dormiste</div>
@@ -12266,6 +12369,17 @@ function renderRacha(){
  }
  h+='</div>';
  if(calVista==="cuidado"){
+  /* Tres marcas de hoy, grandes y claras: la pregunta "\u00bfcom\u00ed bien hoy?" se
+     responde de un vistazo, sin contar cuadritos del calendario. */
+  var hk=today();
+  var tres=[["\ud83d\udca7","Agua",Number(S.g("g.agua."+hk)||0)>=8,Number(S.g("g.agua."+hk)||0)+" de 8"],
+            ["\ud83c\udf57","Prote\u00edna",Number(S.g("g.p."+hk)||0)>=metaProt(),Number(S.g("g.p."+hk)||0)+" de "+metaProt()+" g"],
+            ["\ud83d\ude34","Sue\u00f1o",Number(S.g("g.sue."+hk)||0)>=7,(Number(S.g("g.sue."+hk)||0)||0)+" h"]];
+  h+='<div class="hoy3">';
+  tres.forEach(function(t){
+   h+='<div class="h3'+(t[2]?" ok":"")+'"><span>'+t[0]+'</span><b>'+t[1]+'</b><i>'+t[3]+'</i></div>';
+  });
+  h+='</div>';
   h+='<p class="rpie">'+(cuenta?(cuenta+(cuenta===1?" d\u00eda completo":" d\u00edas completos")+" en "+MESL[m]):("Ning\u00fan d\u00eda completo en "+MESL[m]))+'</p>'
    +'<div class="calleg"><i></i>nada <i class="c1"></i>1 <i class="c2"></i>2 <i class="c3"></i>los 3'
    +' \u00b7 agua, prote\u00edna y 7 h de sue\u00f1o</div>';
@@ -12274,7 +12388,9 @@ function renderRacha(){
  }
  box.innerHTML=h;
  var tk=document.getElementById("tStreak");
- if(tk){tk.textContent=(r>0?"\uD83D\uDD25 ":"")+r;
+ /* Con racha viva va el fuego; si se cort\u00f3 y antes hab\u00edas entrenado, va el
+    hielo. El hielo no reta: avisa que lo de antes sigue ah\u00ed, esperando. */
+ if(tk){tk.textContent=(r>0?"\uD83D\uDD25 ":(hist().length?"\u2744\uFE0F ":""))+r;
   var sp=document.querySelector(".streak span");if(sp)sp.textContent=(r===1?"día seguido":"días seguidos")}
 }
 (function(){
@@ -12374,9 +12490,15 @@ sessBox.addEventListener("click",function(ev){
    try{renderRacha()}catch(e4){}
   }
   if(all&&!S.g("g.done."+selDay)){
+   /* Se mira la racha ANTES de marcar: si venia en cero y ya habias
+      entrenado antes, este dia rompe el hielo, y eso se celebra distinto. */
+   var congelado=(racha()===0 && hist().length>0);
    S.s("g.done."+selDay,String(Date.now()));marcaDia(today());
    var rr=racha();
-   celebra("\u00a1D\u00eda completo!", rr>1?("Llevas "+rr+" d\u00edas seguidos"):"Primer d\u00eda de tu racha","&#128293;");
+   if(congelado)
+    celebra("\u00a1Rompiste el hielo!","Volviste. La racha arranca de nuevo hoy.","&#128293;");
+   else
+    celebra("\u00a1D\u00eda completo!", rr>1?("Llevas "+rr+" d\u00edas seguidos"):"Primer d\u00eda de tu racha","&#128293;");
   }else if(all){S.s("g.done."+selDay,String(Date.now()));marcaDia(today())}
   renderChips();renderSess();return}
 });
@@ -13333,11 +13455,188 @@ function cargaSemana(){
    return {ahora:cuenta(yo), antes:cuenta(ayer)};
   }).catch(function(){return null});
 }
+/* Las ventanas y el premio viven dentro del contenedor que hace scroll, y en
+   los temas con fondo vivo ese contenedor crea su propio contexto de apilado:
+   ahi quedaban por debajo de la barra de abajo y sus botones no se podian
+   tocar. Se mudan al body al arrancar y deja de pasar en todos los temas. */
+(function(){
+ try{
+  var fuera=document.querySelectorAll(".sheet,.fiesta");
+  for(var i=0;i<fuera.length;i++)
+   if(fuera[i].parentNode!==document.body)document.body.appendChild(fuera[i]);
+ }catch(e){}
+})();
+
+(function(){
+ var fab=document.getElementById("fabAmi"),
+     shA=document.getElementById("shAmi"),
+     shQ=document.getElementById("shQR");
+ if(!fab||!shA||!shQ)return;
+ function estado(){
+  var l=AMI.lista||[];
+  var hay=l.filter(function(x){return x.estado==="aceptado"}).length;
+  var piden=l.filter(function(x){return x.estado==="pendiente"&&x.dir==="suya"}).length;
+  fab.classList.toggle("llama",hay===0);
+  var pt=document.getElementById("fabPt"); if(pt)pt.hidden=!piden;
+ }
+ window.pintaFab=estado;
+ fab.addEventListener("click",function(){
+  if(window.NUBE&&NUBE.hay&&NUBE.hay()&&!AMI.lista){try{cargaAmigos(true)}catch(e){}}
+  pintaAmiSh(); shA.classList.add("on");
+ });
+ document.getElementById("amiX").addEventListener("click",function(){shA.classList.remove("on")});
+ shA.addEventListener("click",function(e){if(e.target===shA)shA.classList.remove("on")});
+ document.getElementById("amiAdd").addEventListener("click",function(){
+  if(!(window.NUBE&&NUBE.hay&&NUBE.hay())){
+   try{sessionStorage.setItem("reentrar","1")}catch(e){}
+   location.reload(); return;
+  }
+  pintaQRSh(); shQ.classList.add("on");
+ });
+ document.getElementById("qrX").addEventListener("click",function(){amPara();shQ.classList.remove("on")});
+ shQ.addEventListener("click",function(e){if(e.target===shQ){amPara();shQ.classList.remove("on")}});
+ document.getElementById("qrLink").addEventListener("click",function(){
+  var bt=this, antes=bt.textContent;
+  var txt="Entrena conmigo. Mi c\u00f3digo es "+(AMI.codigo||"")+" \u00b7 "+amLink();
+  if(navigator.share){navigator.share({text:txt}).catch(function(){})}
+  else if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(txt).then(function(){
+    bt.textContent="Copiado"; setTimeout(function(){bt.textContent=antes},1700);
+   },function(){});
+  }
+ });
+ document.getElementById("qrScan").addEventListener("click",function(){
+  var bt=this;
+  escanea(document.getElementById("qrCam"),bt,"Escanear",function(cod){
+   shQ.classList.remove("on"); pideAmigo(cod);
+  });
+ });
+ estado();
+ /* Se pregunta una vez al arrancar, para que el punto rojo de solicitudes sea
+    verdad desde el principio y no solo despues de entrar a Progreso. */
+ setTimeout(function(){
+  try{if(window.NUBE&&NUBE.hay&&NUBE.hay()&&!AMI.lista)cargaAmigos(true)}catch(e){}
+ },2600);
+})();
+
+/* ---------- la ventana emergente de amigos ----------
+   La idea viene de donde el usuario ya la conoce: abres, ves la tabla, y
+   los dos botones que importan estan abajo. Nada de bajar por la pantalla
+   buscando donde estaba el codigo. */
+function pintaAmiSh(){
+ var b=document.getElementById("amiShBox"); if(!b)return;
+ if(!(window.NUBE&&NUBE.hay&&NUBE.hay())){
+  b.innerHTML='<p class="amNota" style="margin:2px 0 0">Para comparar rachas con alguien hace falta una cuenta. '
+   +'Con Google es un toque y no hay contrase\u00f1a que recordar.</p>';
+  return;
+ }
+ var r=racha();
+ var h='<div class="amiMi"><span class="fu">'+(r>0?"\ud83d\udd25":"\u2744\ufe0f")+'</span>'
+  +'<div><b>'+r+'</b><span>'+(r===1?"d\u00eda seguido":"d\u00edas seguidos")+'</span></div></div>';
+ if(!AMI.lista&&AMI.cargando){h+='<p class="amNota">Cargando\u2026</p>'}
+ else{
+  h+=pintaSemana();
+  var son=(AMI.lista||[]).filter(function(x){return x.estado==="aceptado"});
+  var piden=(AMI.lista||[]).filter(function(x){return x.estado==="pendiente"&&x.dir==="suya"});
+  if(piden.length)h+='<p class="amNota" style="margin-top:12px">Tienes '+piden.length
+   +(piden.length===1?' solicitud':' solicitudes')+' esperando en Progreso.</p>';
+  if(!son.length)h+='<p class="amNota" style="margin-top:12px">Todav\u00eda no tienes a nadie. '
+   +'Con el bot\u00f3n de abajo le muestras tu QR o le mandas el enlace.</p>';
+ }
+ b.innerHTML=h;
+}
+function pintaQRSh(){
+ var b=document.getElementById("qrShBox"); if(!b)return;
+ var cod=AMI.codigo||"";
+ if(!cod){b.innerHTML='<p>Necesitas una cuenta para tener c\u00f3digo.</p>';return}
+ var svg="";
+ try{var q=qrcode(0,"M");q.addData(amLink());q.make();svg=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
+ b.innerHTML=(svg||'<p>No se pudo dibujar el QR.</p>')
+  +'<b class="cod">'+cod+'</b>'
+  +'<p>Quien escanee este c\u00f3digo entra a tu lista de amigos. Tambi\u00e9n puedes mandarle el enlace.</p>'
+  +'<div id="qrCam" hidden style="margin-top:12px"></div>';
+}
+/* Pedir amistad, separado del formulario: lo llaman el campo de texto, el
+   escaner de la pantalla de progreso y el de la ventana emergente. */
+function pideAmigo(cod,alTerminar){
+ var v=String(cod||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+ if(v.length<4){AMI.error="Escribe el c\u00f3digo completo.";AMI.aviso="";pintaAmigos();return}
+ AMI.error="";AMI.aviso="Buscando\u2026";pintaAmigos();
+ NUBE.rpc("pedir_amigo",{cod:v}).then(function(r){
+  if(!r||!r.ok){
+   AMI.error=(r&&r.motivo==="eres tu")?"Ese es tu propio c\u00f3digo."
+            :"No existe nadie con ese c\u00f3digo. Rev\u00edsalo.";
+   AMI.aviso="";pintaAmigos();return;
+  }
+  AMI.error="";
+  if(r.estado==="aceptado"){
+   AMI.aviso="";
+   try{celebra("Ya son amigos",r.nombre+" tambi\u00e9n te hab\u00eda pedido. Ahora ven sus rachas.","\ud83e\udd1d")}catch(e){}
+  }else{
+   AMI.aviso="Le lleg\u00f3 tu solicitud a "+r.nombre+". Falta que la acepte.";
+  }
+  cargaAmigos(true);
+  if(alTerminar)alTerminar();
+ }).catch(function(e){
+  AMI.error=(e&&e.message)||"No se pudo. Revisa tu conexi\u00f3n.";AMI.aviso="";pintaAmigos();
+ });
+}
+/* Un solo escaner para los dos lugares donde se puede escanear. */
+function escanea(cont,btn,etiqueta,alHallar){
+ if(!cont)return;
+ if(!cont.hidden){amPara();if(btn)btn.textContent=etiqueta;return}
+ if(!("BarcodeDetector" in window)||!navigator.mediaDevices){
+  cont.innerHTML='<p class="amNota" style="margin:9px 0 0">Este navegador no sabe leer QR. '
+   +'P\u00eddele el c\u00f3digo y escr\u00edbelo: son seis letras.</p>';
+  cont.hidden=false;return;
+ }
+ cont.innerHTML='<video playsinline muted></video>';
+ cont.hidden=false; if(btn)btn.textContent="Cancelar";
+ var vd=cont.querySelector("video");
+ navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(st){
+  amStream=st; vd.srcObject=st; vd.play().catch(function(){});
+  var det=new BarcodeDetector({formats:["qr_code"]});
+  (function mira(){
+   if(!amStream)return;
+   det.detect(vd).then(function(cs){
+    if(!amStream)return;
+    if(cs&&cs.length){
+     var t=String(cs[0].rawValue||"");
+     var m=t.match(/[?&]amigo=([A-Za-z0-9]{4,8})/)||t.match(/^\s*([A-Za-z0-9]{4,8})\s*$/);
+     if(m){amPara();if(btn)btn.textContent=etiqueta;alHallar(m[1].toUpperCase());return}
+    }
+    setTimeout(mira,320);
+   },function(){setTimeout(mira,520)});
+  })();
+ },function(){
+  cont.innerHTML='<p class="amNota" style="margin:9px 0 0">No se pudo abrir la c\u00e1mara. '
+   +'Escribe el c\u00f3digo y funciona igual.</p>';
+  if(btn)btn.textContent=etiqueta;
+ });
+}
 function pintaSemana(){
  if(!AMI.semana||!AMI.lista)return "";
  var yo=NUBE.uid(); if(!yo)return "";
  var amigos=AMI.lista.filter(function(x){return x.estado==="aceptado"});
- if(!amigos.length)return "";
+ if(!amigos.length){
+  /* Sin amigos la tabla igual se muestra, con tus dias de verdad y dos
+     lugares libres. Ver el lugar vacio es lo que da ganas de invitar: una
+     seccion que no existe todavia no invita a nada. */
+  var mios=(AMI.semana&&AMI.semana.ahora[yo])||0, pts0="",vac="",q;
+  for(q=0;q<7;q++){pts0+='<i class="'+(q<mios?"on":"")+'"></i>';vac+='<i></i>'}
+  return '<div class="eyebrow" style="margin-top:18px">La semana</div>'
+   +'<div class="sem"><div class="semF yo"><span class="pos">1</span>'
+   +'<span class="qn">T&uacute;</span><span class="pts">'+pts0+'</span>'
+   +'<span class="nd">'+mios+'</span></div>'
+   +'<div class="semF vacia"><span class="pos">2</span>'
+   +'<span class="qn">Aqu&iacute; va tu amigo</span><span class="pts">'+vac+'</span>'
+   +'<span class="nd">&mdash;</span></div>'
+   +'<div class="semF vacia"><span class="pos">3</span>'
+   +'<span class="qn">Y aqu&iacute; otro</span><span class="pts">'+vac+'</span>'
+   +'<span class="nd">&mdash;</span></div></div>'
+   +'<p class="semPie">P&aacute;sale tu c&oacute;digo a alguien y la tabla se llena. '
+   +'Se borra cada lunes, as&iacute; que estar abajo nunca dura.</p>';
+ }
 
  var gente=[{id:yo,n:"Tú",yo:true}].concat(amigos.map(function(a){
   return {id:a.id,n:a.nombre,yo:false};
@@ -13423,8 +13722,14 @@ function pintaAmigos(){
  }
  var l=AMI.lista,i,h="";
  h+='<div class="amCod"><b>'+(AMI.codigo||"\u2026")+'</b>'
-   +'<button type="button" id="amQrB">QR</button>'
-   +'<button type="button" id="amShare">Compartir</button></div>'
+   +'<button type="button" class="ic" id="amQrB" aria-label="Ver mi c\u00f3digo QR" title="Mi QR">'
+   +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+   +'<path d="M14 14h2.4v2.4H14zM17.6 17.6H20V20h-2.4zM14 18.8h2.4V20H14zM18.8 14H20v2.4h-1.2z" fill="currentColor"/></svg></button>'
+   +'<button type="button" class="ic" id="amShare" aria-label="Compartir mi invitaci\u00f3n" title="Compartir">'
+   +'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/>'
+   +'<circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/>'
+   +'<circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/>'
+   +'<path d="M8.4 10.8l7.2-4.2M8.4 13.2l7.2 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>'
    +'<p class="amNota">Este es tu c\u00f3digo. P\u00e1saselo, mu\u00e9strale el QR o m\u00e1ndale el link.</p>'
    +'<div class="amQr" id="amQr" hidden></div>'
    +'<div class="amAdd"><input id="amIn" maxlength="7" inputmode="text" autocapitalize="characters" '
@@ -13479,11 +13784,11 @@ function pintaAmigos(){
     +'<button type="button" class="no" data-no="'+m.id+'">\u2715</button></div>';
   }
  }
- if(!son.length&&!piden.length&&!mande.length){
-  h+='<p class="amNota">Todav\u00eda no sigues a nadie. Pide el c\u00f3digo de alguien que entrene '
-    +'y escr\u00edbelo arriba.</p>';
- }
+ /* Antes aqui iba un "todavia no sigues a nadie". Con la tabla de la semana
+    siempre a la vista, su pie ya dice lo mismo y mejor: dos avisos seguidos
+    diciendo que estas solo era insistir. */
  b.innerHTML=h;
+ try{pintaAmiSh(); if(window.pintaFab)window.pintaFab()}catch(e){}
 
  var vm=document.getElementById("semMas");
  if(vm)vm.addEventListener("click",function(){AMI.todos=true;pintaAmigos()});
@@ -13511,51 +13816,20 @@ function pintaAmigos(){
   }
  });
 
- /* escanear el QR del otro */
+ /* escanear el QR del otro, con el escaner compartido */
  var sc=document.getElementById("amScan"), cam=document.getElementById("amCam");
  if(sc&&cam)sc.addEventListener("click",function(){
-  if(!cam.hidden){amPara();sc.textContent="Escanear su QR";return}
-  if(!("BarcodeDetector" in window)||!navigator.mediaDevices){
-   cam.innerHTML='<p class="amNota" style="margin:9px 0 0">Este navegador no sabe leer QR. '
-    +'P\u00eddele el c\u00f3digo y escr\u00edbelo arriba: son seis letras.</p>';
-   cam.hidden=false; return;
-  }
-  cam.innerHTML='<video id="amVid" playsinline muted></video>'
-   +'<p class="amNota" style="margin:9px 0 0">Apunta al QR de tu amigo.</p>';
-  cam.hidden=false; sc.textContent="Cancelar";
-  var vd=document.getElementById("amVid");
-  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(st){
-   amStream=st; vd.srcObject=st; vd.play().catch(function(){});
-   var det=new BarcodeDetector({formats:["qr_code"]});
-   (function mira(){
-    if(!amStream)return;
-    det.detect(vd).then(function(cs){
-     if(!amStream)return;
-     if(cs&&cs.length){
-      var t=String(cs[0].rawValue||"");
-      var m=t.match(/[?&]amigo=([A-Za-z0-9]{4,8})/)||t.match(/^\s*([A-Za-z0-9]{4,8})\s*$/);
-      if(m){
-       amPara(); sc.textContent="Escanear su QR";
-       var ii=document.getElementById("amIn");
-       if(ii)ii.value=m[1].toUpperCase();
-       agrega(); return;
-      }
-     }
-     setTimeout(mira,320);
-    },function(){setTimeout(mira,520)});
-   })();
-  },function(){
-   cam.innerHTML='<p class="amNota" style="margin:9px 0 0">No se pudo abrir la c\u00e1mara. '
-    +'Escribe el c\u00f3digo arriba y funciona igual.</p>';
-   sc.textContent="Escanear su QR";
+  escanea(cam,sc,"Escanear su QR",function(cod){
+   var ii=document.getElementById("amIn"); if(ii)ii.value=cod;
+   pideAmigo(cod);
   });
  });
-
  /* compartir el codigo */
  var sh=document.getElementById("amShare");
  if(sh)sh.addEventListener("click",function(){
   var txt="Entrena conmigo. Mi c\u00f3digo es "+AMI.codigo+" \u00b7 "+amLink();
-  function copiado(){sh.textContent="Copiado";setTimeout(function(){if(sh)sh.textContent="Compartir"},1800)}
+  var dentro=sh.innerHTML;
+  function copiado(){sh.innerHTML="\u2713";setTimeout(function(){if(sh)sh.innerHTML=dentro},1600)}
   if(navigator.share){navigator.share({text:txt}).catch(function(){})}
   else if(navigator.clipboard&&navigator.clipboard.writeText){
    navigator.clipboard.writeText(txt).then(copiado,function(){})
@@ -13564,28 +13838,7 @@ function pintaAmigos(){
 
  /* agregar por codigo */
  var inp=document.getElementById("amIn"), ok=document.getElementById("amOk");
- function agrega(){
-  var v=(inp.value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-  if(v.length<4){AMI.error="Escribe el c\u00f3digo completo.";AMI.aviso="";pintaAmigos();return}
-  ok.disabled=true;ok.textContent="\u2026";
-  NUBE.rpc("pedir_amigo",{cod:v}).then(function(r){
-   if(!r||!r.ok){
-    AMI.error = (r&&r.motivo==="eres tu") ? "Ese es tu propio c\u00f3digo."
-              : "No existe nadie con ese c\u00f3digo. Rev\u00edsalo.";
-    AMI.aviso="";pintaAmigos();return;
-   }
-   AMI.error="";
-   if(r.estado==="aceptado"){
-    AMI.aviso="";
-    try{celebra("Ya son amigos",r.nombre+" tambi\u00e9n te hab\u00eda pedido. Ahora ven sus rachas.","\ud83e\udd1d")}catch(e){}
-   }else{
-    AMI.aviso="Le lleg\u00f3 tu solicitud a "+r.nombre+". Falta que la acepte.";
-   }
-   cargaAmigos(true);
-  }).catch(function(e){
-   AMI.error=(e&&e.message)||"No se pudo. Revisa tu conexi\u00f3n.";AMI.aviso="";pintaAmigos();
-  });
- }
+ function agrega(){ pideAmigo((inp&&inp.value)||""); }
  if(ok)ok.addEventListener("click",agrega);
  if(inp)inp.addEventListener("keydown",function(e){if(e.key==="Enter")agrega()});
 
@@ -14067,6 +14320,18 @@ function animaProt(desde,hasta){
  }
  requestAnimationFrame(paso);
 }
+/* Premio al LLEGAR a la proteina del dia, que es un piso: celebra haber
+   comido suficiente, no haber comido poco. Esa direccion importa. Felicitar
+   por quedarse bajo un numero es de lo que la evidencia advierte en apps de
+   comida; empujar a cubrir lo que el musculo necesita es lo contrario. */
+function premioProt(antes,ahora){
+ var mp=metaProt();
+ if(antes<mp&&ahora>=mp){
+  setTimeout(function(){
+   celebra("\u00a1Cubriste tu prote\u00edna!",mp+" g hoy. Eso es lo que repara el m\u00fasculo.","\ud83d\udcaa");
+  },760);
+ }
+}
 (function(){
  /* el anillo abre la lista, y desde ahí se saca lo que agregaste por error */
  var ring=document.getElementById("dRing"),sh=document.getElementById("shComido");
@@ -14108,7 +14373,8 @@ function animaProt(desde,hasta){
   var antes=Number(S.g(pKey())||0);
   var l=comLog();l.push([f[1],f[2],Date.now()]);comGuarda(l);
   b.classList.add("hecho");b.textContent="Sumado";
-  animaProt(antes,Number(S.g(pKey())||0));
+  var ahora=Number(S.g(pKey())||0);
+  animaProt(antes,ahora); premioProt(antes,ahora);
   try{navigator.vibrate&&navigator.vibrate(12)}catch(e2){}
   setTimeout(function(){renderProt()},900);
  });
@@ -14124,7 +14390,8 @@ function animaProt(desde,hasta){
   var antes=Number(S.g(pKey())||0);
   var l=comLog();l.push([t,g,Date.now()]);comGuarda(l);
   b.classList.add("hecho");b.textContent="Sumado";
-  animaProt(antes,Number(S.g(pKey())||0));
+  var ahora2=Number(S.g(pKey())||0);
+  animaProt(antes,ahora2); premioProt(antes,ahora2);
   try{navigator.vibrate&&navigator.vibrate(12)}catch(e2){}
   setTimeout(function(){renderProt()},900);
  });
@@ -14306,8 +14573,11 @@ function pintaSueno(){
  var hoyH=Number(S.g(sueKey(sueDia))||0),hr=document.getElementById("hrow"),i;
  if(!hr)return;
  var h="";
- [5,6,7,8,9].forEach(function(v){
-  h+='<button type="button" data-h="'+v+'" aria-pressed="'+(hoyH===v)+'">'+v+(v===9?"+":"")+'</button>';
+ /* Aparecen 3 y 4 horas. Antes no estaban, y quien duerme asi no tenia
+    donde anotarlo: la app le daba a entender que su noche no existia. */
+ [3,4,5,6,7,8,9].forEach(function(v){
+  h+='<button type="button" data-h="'+v+'" aria-pressed="'+(hoyH===v)+'">'
+   +(v===3?"3-":v===9?"9+":v)+'</button>';
  });
  hr.innerHTML=h;
  var g=document.getElementById("grafSue"),dias=["D","L","M","M","J","V","S"],gh="",tot=0,cn=0;
@@ -14324,17 +14594,66 @@ function pintaSueno(){
    var dd=new Date(sueDia+"T00:00:00");
    nt.innerHTML='Editando <b>'+DIAC[dd.getDay()]+" "+dd.getDate()+" "+MESC[dd.getMonth()]+'</b>. <button type="button" id="sueHoy" class="minilink">volver a hoy</button>';
   }else{
-   nt.textContent=cn?("Promedio de la semana: "+kg((tot/cn).toFixed(1))+" horas. Bajo 7 se nota en la fuerza y en el hambre.")
-    :"Toca las horas que dormiste anoche. Deja apretado un d\u00eda para corregirlo.";
+   var hh=Number(S.g(sueKey(sueDia))||0);
+   var pie;
+   if(hh&&hh<=4){
+    /* Sin alarma y sin reto. La evidencia dice que angustiarse por dormir
+       empeora el dormir, asi que el mensaje nombra el hecho y ofrece lo
+       unico accionable: la hora de acostarse de manana. */
+    pie='<span class="sueCorto">'+(hh<=3?"Tres horas o menos":"Cuatro horas")
+     +' no alcanzan para reparar lo que entrenaste.</span> Pasa, y no se arregla hoy: '
+     +'se arregla eligiendo a qu\u00e9 hora te acuestas ma\u00f1ana.'
+     +'<button type="button" class="info" data-i="corto" aria-expanded="false" aria-label="Qu\u00e9 pasa cuando duermes poco">i</button>';
+   }else if(cn){
+    pie="Promedio de la semana: "+kg((tot/cn).toFixed(1))+" horas."
+     +'<button type="button" class="info" data-i="reg" aria-expanded="false" aria-label="Qu\u00e9 dice la evidencia">i</button>';
+   }else{
+    pie="Toca las horas que dormiste anoche. Deja apretado un d\u00eda para corregirlo.";
+   }
+   pie+=' <button type="button" class="info" data-i="siesta" aria-expanded="false" aria-label="Sobre la siesta">i</button>';
+   nt.innerHTML=pie+'<div id="sueInfo"></div>';
   }
  }
 }
 (function(){
+ /* Textos cortos y con de donde salen. Son datos, no un diagnostico, y el
+    ultimo parrafo lo dice: perseguir el numero perfecto empeora el sueno. */
+ var INFOS={
+  reg:'<b>La hora pesa m\u00e1s que las horas.</b> En 60.977 adultos seguidos seis a\u00f1os, '
+     +'los de horario m\u00e1s regular tuvieron entre 20% y 48% menos riesgo de morir que los m\u00e1s '
+     +'irregulares, y la regularidad predijo mejor que la cantidad de horas. Y acostarse a la misma '
+     +'hora es m\u00e1s f\u00e1cil de cambiar que dormir m\u00e1s.'
+     +'<cite>Windred y cols., revista SLEEP, 2024 \u00b7 cohorte UK Biobank</cite>',
+  corto:'<b>Dormir poco se paga en m\u00fasculo.</b> Una sola noche sin dormir baj\u00f3 la s\u00edntesis de '
+     +'prote\u00edna muscular un 18%, subi\u00f3 el cortisol un 21% y baj\u00f3 la testosterona un 24%. Una semana '
+     +'de noches de cinco horas baj\u00f3 la testosterona entre 10% y 15% en hombres j\u00f3venes.'
+     +'<cite>Lamon y cols., 2021 \u00b7 Leproult y Van Cauter, 2011</cite>',
+  siesta:'<b>La siesta corta s\u00ed sirve.</b> De 20 a 30 minutos, temprano en la tarde: mejora el estado '
+     +'de alerta y la reacci\u00f3n sin dejarte atontado. M\u00e1s larga entra en sue\u00f1o profundo y despiertas '
+     +'peor. Y si no te duermes, el rato acostado igual descansa.'
+     +'<cite>Revisiones de siesta y rendimiento \u00b7 siesta de 20\u201330 min</cite>'
+ };
+ var OJO='<span class="ojo">Esto es informaci\u00f3n, no un diagn\u00f3stico. Y ojo: perseguir el n\u00famero '
+       +'perfecto de sue\u00f1o tiene nombre y empeora el dormir. Si una noche sale mal, sale mal.</span>';
+ var nt0=document.getElementById("sueNota");
+ if(nt0)nt0.addEventListener("click",function(e){
+  var b=e.target.closest(".info"); if(!b)return;
+  var caja=document.getElementById("sueInfo"); if(!caja)return;
+  var abierto=b.getAttribute("aria-expanded")==="true";
+  nt0.querySelectorAll(".info").forEach(function(o){o.setAttribute("aria-expanded","false")});
+  if(abierto){caja.innerHTML="";return}
+  b.setAttribute("aria-expanded","true");
+  caja.innerHTML='<div class="infoP">'+(INFOS[b.dataset.i]||"")+OJO+'</div>';
+ });
  var hr=document.getElementById("hrow");
  if(hr)hr.addEventListener("click",function(e){
   var b=e.target.closest("button[data-h]");if(!b)return;
   var v=Number(b.dataset.h),cur=Number(S.g(sueKey(sueDia))||0);
-  S.s(sueKey(sueDia),v===cur?0:v);pintaSueno();
+  var nuevo=(v===cur?0:v);
+  S.s(sueKey(sueDia),nuevo);pintaSueno();
+  /* solo al anotar hoy: corregir un dia viejo no merece confeti */
+  if(!sueDia&&nuevo>=7&&cur<7)
+   celebra("\u00a1Dormiste bien!",nuevo+" horas. El m\u00fasculo crece ah\u00ed, no en la pesa.","\ud83d\ude34");
  });
 })();
 
