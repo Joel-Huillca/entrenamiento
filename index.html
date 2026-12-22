@@ -11094,7 +11094,9 @@ var ESPEJO=(function(){
   var o=jsonDe("g.onb","{}");
   return {id:uid,
    nombre:LSget("g.user")||null,
-   foto:LSget("g.foto")||null,
+   /* Subia solo la foto que te sacaste tu. Si entrabas con Google y no te
+      habias subido ninguna, viajaba null y tus amigos te veian sin foto. */
+   foto:(function(){var f=usuarioFoto();return f?String(f).slice(0,24000):null})(),
    sexo:uno(o.sexo,["h","m","x"],null),
    anio:dentro(o.anio,1920,2020),
    estatura:dentro(o.alt,120,230),
@@ -14349,10 +14351,22 @@ function amIni(n){
  return String(n||"?").trim().split(/\s+/).map(function(w){return w.charAt(0)})
    .join("").slice(0,2).toUpperCase();
 }
+/* Antes la foto del amigo se pintaba de una, y cuando Google bloqueaba o
+   caducaba su URL quedaba un circulo vacio: ni foto ni iniciales, porque el
+   CSS ya habia escondido las letras. Ahora se marca con data-f y la pinta
+   ponFoto despues, que solo cambia el circulo si la imagen cargo de verdad.
+   Si no carga, se ven las iniciales, que es informacion; un hueco no lo es. */
 function amAvatar(n,f){
- return '<div class="av'+(f?" ph":"")+'"'
-  +(f?' style="background-image:url(&quot;'+String(f).replace(/["\\]/g,"")+'&quot;)"':"")
-  +'>'+amIni(n)+'</div>';
+ return '<div class="av" data-f="'+(f?String(f).replace(/["\\<>]/g,""):"")+'">'+amIni(n)+'</div>';
+}
+function pintaAvatares(raiz){
+ if(!raiz)return;
+ var ls=raiz.querySelectorAll(".av[data-f]"),i;
+ for(i=0;i<ls.length;i++){
+  var el=ls[i], f=el.getAttribute("data-f");
+  el.removeAttribute("data-f");
+  ponFoto(el,f,el.textContent);
+ }
 }
 function cargaAmigos(forzar){
  var b=document.getElementById("amigosBox"); if(!b)return;
@@ -14562,6 +14576,7 @@ function pintaAmigos(){
     siempre a la vista, su pie ya dice lo mismo y mejor: dos avisos seguidos
     diciendo que estas solo era insistir. */
  b.innerHTML=h;
+ try{pintaAvatares(b)}catch(e){}   /* las fotos, solo si cargan */
  try{if(window.pintaFab)window.pintaFab()}catch(e){}
 
  var vm=document.getElementById("semMas");
