@@ -16,7 +16,7 @@ los tres estaban en el mismo archivo.
 
 ```
 entrenamiento/
-├─ index.html          3.463 líneas · solo estructura y enlaces
+├─ index.html          605 líneas / 31 KB · solo estructura y enlaces
 ├─ README.md
 ├─ ARQUITECTURA.md     este archivo
 ├─ robots.txt, sitemap.xml
@@ -28,11 +28,15 @@ entrenamiento/
 │   ├─ modulos.css     comida, proteína, agua
 │   └─ componentes.css frases, celebraciones, amigos, podio, barra inferior
 ├─ js/
-│   ├─ app.js          la aplicación
+│   ├─ app.js          la aplicación (296 KB)
+│   ├─ entrada.js      portal de sesión y primeros pasos (20 KB)
 │   └─ nucleo/
-│       └─ almacen.js  la capa de datos locales
+│       ├─ almacen.js  la capa de datos locales
+│       ├─ nube.js     cuentas y datos que te siguen de equipo en equipo
+│       └─ espejo.js   qué sube y qué baja, día por día
 ├─ vendor/
-│   └─ libs.module.js  three.js r160 + GLTFLoader + MeshoptDecoder
+│   ├─ libs.module.js  three.js r160 + GLTFLoader + MeshoptDecoder
+│   └─ qrcode.js       generador de QR de Kazuhiko Arase (MIT)
 └─ modelos/            atlas, huesos y los tres personajes
 ```
 
@@ -89,23 +93,33 @@ avisa (`alGuardar`) y quien sincroniza se anota. El perfil activo dejó de ser
 una variable suelta: se lee con `perfilActual()` y se cambia con
 `cambiaPerfil()`.
 
-Falta: `nucleo/nube.js`, `nucleo/espejo.js`, `nucleo/sesion.js`, luego
-`ui/` y `modulos/`.
+Hecho: `nucleo/espejo.js`. Salió entero y limpio porque no sabe nada de
+pantallas: solo de llaves guardadas, fechas y de la nube, a la que llama por
+`window.NUBE` para no amarrarse a ella.
+
+Hecho: `index.html` dejó de tener código. Tenía 2.288 líneas del generador de
+QR (código de terceros), la capa `NUBE` y el portal de entrada, todo metido
+en etiquetas `<script>`. El navegador tenía que leer eso entero antes de
+poder pintar nada, y no se podía guardar en caché por separado aunque no
+cambiara nunca. Quedó en 605 líneas, de 115 KB a 31 KB.
+
+Falta: `nucleo/sesion.js`, luego `ui/` y `modulos/`.
 
 **Fase 4 — red de seguridad.** Pruebas con Playwright, el SQL versionado en
 `sql/`, y auditoría de las 18 políticas RLS contra el servidor.
 
-**Fase 5 — pendientes funcionales.** Piso y sombras en los modelos 3D, el
-filtro de músculos que no llega a Mover, el doble clic que agranda de más, el
-calendario que no refleja agua y comida.
+**Fase 5 — pendientes funcionales.** Quedan detalles del 3D. Ya están hechos
+el piso y las sombras, el filtro de músculos en Mover, el doble clic que
+agrandaba de más, y el calendario, que ahora deja corregir agua, comida y
+sueño de cualquier día.
 
 ## Deuda conocida
 
-- `js/app.js` sigue siendo un archivo grande. Los siguientes cortes son nube,
-  espejo y sesión.
-- El portal de entrada, dentro de `index.html`, tiene su propia copia de los
-  ayudantes de almacenamiento. Es un script clásico y no puede importar, así
-  que la duplicación sigue ahí hasta que se convierta en módulo.
+- `js/app.js` sigue siendo un archivo grande (296 KB). El siguiente corte es
+  la sesión, y después las pantallas.
+- `js/entrada.js` tiene su propia copia de los ayudantes de almacenamiento.
+  Es un script clásico y no puede importar, así que la duplicación sigue ahí
+  hasta que se convierta en módulo.
 - Los datos de ejercicios y alimentos están dentro del código; deberían ser
   `datos/*.json`.
 - `perfiles.foto` puede guardar una imagen codificada en texto en vez de una
