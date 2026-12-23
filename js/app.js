@@ -188,8 +188,36 @@ var kc=key.shadow.camera; kc.left=-180;kc.right=180;kc.top=320;kc.bottom=-40;kc.
 key.shadow.bias=-0.0016; scene.add(key); scene.add(key.target);
 var rim=new THREE.DirectionalLight(new THREE.Color("#7fb4ff"),1.4); rim.position.set(215,140,-245); scene.add(rim);
 var fil=new THREE.DirectionalLight(new THREE.Color("#ffffff"),0.45); fil.position.set(130,70,230); scene.add(fil);
-var floor=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:0.44}));
+/* ---- el piso ----
+   Habia un plano, pero con ShadowMaterial: ese material es invisible salvo
+   justo donde cae la sombra. Con el fondo transparente el resultado era una
+   mancha oscura flotando y ninguna referencia de suelo. Y sin suelo no se
+   puede saber si el cuerpo esta apoyado, si salta o si quedo en el aire, que
+   es exactamente lo que hay que ver para juzgar un ejercicio.
+   Ahora son dos capas: un disco visible que se degrada hacia afuera (da el
+   suelo y la escala) y encima el plano que recibe la sombra (da el contacto).
+   El disco no escribe profundidad para que nunca tape al modelo. */
+var floor=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:0.46}));
 floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+
+var pisoTex=(function(){
+ var c=document.createElement("canvas"); c.width=c.height=256;
+ var g=c.getContext("2d");
+ var r=g.createRadialGradient(128,128,4,128,128,126);
+ r.addColorStop(0,    "rgba(148,160,184,0.42)");
+ r.addColorStop(0.42, "rgba(138,150,176,0.22)");
+ r.addColorStop(0.76, "rgba(128,142,168,0.07)");
+ r.addColorStop(1,    "rgba(128,142,168,0)");
+ g.fillStyle=r; g.fillRect(0,0,256,256);
+ /* dos anillos apenas visibles: dan sensacion de escala sin robar atencion */
+ g.strokeStyle="rgba(176,190,214,0.17)"; g.lineWidth=1.6;
+ [62,100].forEach(function(rad){g.beginPath();g.arc(128,128,rad,0,6.2832);g.stroke()});
+ var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+})();
+var disco=new THREE.Mesh(new THREE.PlaneGeometry(560,560),
+ new THREE.MeshBasicMaterial({map:pisoTex,transparent:true,depthWrite:false}));
+disco.rotation.x=-Math.PI/2; disco.position.y=-0.8; disco.renderOrder=-1;
+scene.add(disco);
 
 var glowTex=(function(){var c=document.createElement("canvas");c.width=c.height=128;var g=c.getContext("2d");
  var r=g.createRadialGradient(64,64,1,64,64,62);
@@ -1284,12 +1312,10 @@ function a3drag(el){
   fu.innerHTML=document.body.classList.contains("cufull")?"&#10005;":"&#9974;";
   redibuja();
  });
- /* doble toque sobre el cuerpo: entra y sale de pantalla completa */
- var host=document.getElementById("a3cuerpo"),ult=0;
- if(host)host.addEventListener("pointerup",function(){
-  var t=Date.now();
-  if(t-ult<320){fu.click();ult=0}else ult=t;
- });
+ /* Antes un doble toque sobre el cuerpo entraba y salia de pantalla completa.
+    Suena comodo, pero girar el modelo con el dedo produce toques seguidos sin
+    querer, asi que la pantalla saltaba sola mientras uno miraba un musculo.
+    Agrandar se hace solo con el boton, que para eso esta. */
  addEventListener("keydown",function(e){
   if(e.key==="Escape"&&document.body.classList.contains("cufull"))fu.click();
  });
@@ -2107,7 +2133,37 @@ var chips=document.getElementById("dayChips"),sessBox=document.getElementById("s
    quien trabaja el sabado. GIRO corre el plan entero para que el descanso
    caiga donde la persona pueda. El orden no cambia, solo se desplaza. */
 var DKEY7=["lun","mar","mie","jue","vie","sab","dom"];
-var GIRO=(function(){try{var n=Number(LSget("g.giro")||0);return (n>=0&&n<=6)?n:0}catch(e){return 0}})();
+/* ---- el dia de descanso ----
+   Se puede cambiar cuando quieras, pero el cambio entra el lunes siguiente.
+   Si entrara al instante, a mitad de semana el plan se correria debajo de lo
+   que ya anotaste y los dias dejarian de cuadrar. */
+function proximoLunes(){
+ var d=new Date(); d.setHours(0,0,0,0);
+ d.setDate(d.getDate()+((8-(d.getDay()||7))%7||7));
+ return d.toISOString().slice(0,10);
+}
+function diaMes(iso){
+ try{
+  var d=new Date(iso+"T00:00:00");
+  var M=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  return d.getDate()+" "+M[d.getMonth()];
+ }catch(e){return "que viene"}
+}
+var GIRO=(function(){
+ try{
+  /* si ya llego el lunes que tocaba, el cambio pendiente pasa a ser el vigente */
+  var pend=LSget("g.giroProx"), desde=LSget("g.giroDesde");
+  if(pend!==null&&pend!==""&&desde){
+   var hoy=new Date(); hoy.setHours(0,0,0,0);
+   if(hoy>=new Date(desde+"T00:00:00")){
+    LSset("g.giro",String(Number(pend)));
+    LSset("g.giroProx","");LSset("g.giroDesde","");
+   }
+  }
+  var n=Number(LSget("g.giro")||0);
+  return (n>=0&&n<=6)?n:0;
+ }catch(e){return 0}
+})();
 function plan(d){
  var i=DKEY7.indexOf(d);
  if(i<0)return SESS[d];
@@ -2168,12 +2224,22 @@ var calVista=(LSget("g.calvista")==="cuidado")?"cuidado":"gym";
    telefono y en la nube del dueno: no se comparte, no entra al ranking y no
    se compara con nadie. Comparar comida entre personas es justo lo que la
    evidencia desaconseja, asi que aqui se mira hacia adentro y nada mas. */
+/* Antes esto devolvia solo cuantas metas cumpliste. El problema: si anotaste
+   4 horas de sueno, no cumpliste ninguna meta, el dia quedaba en blanco y
+   desde afuera parecia que lo anotado se habia perdido. Dormir mal no es lo
+   mismo que no registrar nada, y el calendario tiene que mostrar la
+   diferencia, sin ponerse a retar a nadie por el numero. */
 function cuidadoDe(k){
  var n=0;
  if(Number(S.g("g.agua."+k)||0)>=8)n++;
  if(Number(S.g("g.p."+k)||0)>=metaProt())n++;
  if(Number(S.g("g.sue."+k)||0)>=7)n++;
  return n;
+}
+function hayCuidado(k){
+ return Number(S.g("g.agua."+k)||0)>0
+     || Number(S.g("g.p."+k)||0)>0
+     || Number(S.g("g.sue."+k)||0)>0;
 }
 var mesVer=null;
 function renderRacha(){
@@ -2198,11 +2264,13 @@ function renderRacha(){
  for(i=0;i<hueco;i++)h+='<i class="vac"></i>';
  for(i=1;i<=dias;i++){
   var d=new Date(y,m,i),k=dkey(d),cls="";
+  var tocable="";
   if(calVista==="cuidado"){
    var cu=cuidadoDe(k); if(cu===3)cuenta++;
-   cls=cu?("c"+cu):"";
+   cls=cu?("c"+cu):(hayCuidado(k)?"calgo":"");
+   if(d<=hoy)tocable=' data-dia="'+k+'" role="button" tabindex="0"';
   }else if(set[k]){cuenta++;cls="on"}
-  h+='<i class="'+cls+(k===today()?" hoy":"")+(d>hoy?" off":"")+'">'+i+'</i>';
+  h+='<i class="'+cls+(k===today()?" hoy":"")+(d>hoy?" off":"")+'"'+tocable+'>'+i+'</i>';
  }
  h+='</div>';
  if(calVista==="cuidado"){
@@ -2242,6 +2310,23 @@ function renderRacha(){
  box.addEventListener("click",function(e){
   var cv=e.target.closest("button[data-cv]");
   if(cv){calVista=cv.dataset.cv;LSset("g.calvista",calVista);renderRacha();return}
+  /* Tocar un dia abre ese dia para corregirlo. Antes el calendario solo se
+     miraba, y la regla de esta app es que todo lo que se puede anotar se
+     tiene que poder cambiar. */
+  var dd=e.target.closest("i[data-dia]");
+  if(dd){
+   var k=dd.dataset.dia;
+   try{
+    sueDia=k; pintaSueno();
+    var sh=document.getElementById("shRacha"); if(sh)sh.classList.remove("on");
+    go("prog");
+    setTimeout(function(){
+     var g=document.getElementById("grafSue");
+     if(g&&g.scrollIntoView)g.scrollIntoView({block:"center",behavior:"smooth"});
+    },260);
+   }catch(e2){}
+   return;
+  }
   var b=e.target.closest("button[data-mes]");if(!b||b.disabled)return;
   salta(Number(b.dataset.mes));
  });
@@ -2415,9 +2500,46 @@ function frame(t){
  if(!anMovEl)anMovEl=document.getElementById("anMov");
  if(anMovEl)AN.setPose(anMovEl,AN.mix(APAIR[0],APAIR[1],t));
 }
-EX.forEach(function(e){var b=document.createElement("button");b.type="button";b.textContent=e.n;
- b.dataset.i=e.id;b.setAttribute("aria-pressed","false");
- b.addEventListener("click",function(){setEx(e)});picker.appendChild(b)});
+/* El boton "ver los ejercicios de este musculo" saltaba a Mover y abria UN
+   ejercicio. Desde fuera eso no se distingue de no haber hecho nada: la lista
+   seguia mostrandolos todos, asi que parecia que el filtro no existia.
+   Ahora la lista se achica de verdad y arriba sale de que musculo es, con
+   su manera de salir. */
+var FILTM=null;
+function pintaPicker(){
+ picker.innerHTML="";
+ var vistos=0;
+ EX.forEach(function(e){
+  if(FILTM&&e.m.indexOf(FILTM)<0)return;
+  vistos++;
+  var b=document.createElement("button");b.type="button";b.textContent=e.n;
+  b.dataset.i=e.id;b.setAttribute("aria-pressed",(cur&&cur.id===e.id)?"true":"false");
+  b.addEventListener("click",function(){setEx(e)});
+  picker.appendChild(b);
+ });
+ var av=document.getElementById("filtroMus");
+ if(av){
+  if(FILTM&&MB[FILTM]){
+   av.hidden=false;
+   av.innerHTML='<span>Solo <b>'+MB[FILTM].n.split(" (")[0]+'</b> \u00b7 '
+    +vistos+(vistos===1?" ejercicio":" ejercicios")+'</span>'
+    +'<button type="button" id="filtroX">ver todos</button>';
+   var fx=document.getElementById("filtroX");
+   if(fx)fx.addEventListener("click",function(){FILTM=null;pintaPicker()});
+  }else av.hidden=true;
+ }
+ return vistos;
+}
+function filtraPorMusculo(k){
+ FILTM=k;
+ var n=pintaPicker();
+ if(!n){FILTM=null;pintaPicker();return 0}
+ /* abre el primero del filtro, que es lo que la persona vino a ver */
+ for(var i=0;i<EX.length;i++)if(EX[i].m.indexOf(k)>=0){setEx(EX[i]);break}
+ try{picker.scrollTop=0;picker.scrollLeft=0}catch(e){}
+ return n;
+}
+pintaPicker();
 scrub.addEventListener("input",function(){playing=false;playB.innerHTML="&#9654;";frame(scrub.value/1000)});
 playB.addEventListener("click",function(){if(cur.hold)return;playing=!playing;playB.innerHTML=playing?"&#10074;&#10074;":"&#9654;"});
 
@@ -2457,17 +2579,25 @@ function anView(sv,b){
  if(w/h>ar){n=w/ar;y-=(n-h)/2;h=n}else{n=h*ar;x-=(n-w)/2;w=n}
  sv.setAttribute("viewBox",x.toFixed(1)+" "+y.toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1));
 }
-function anLight(box,keys){
+function anLight(box,keys,latir){
  var c=document.getElementById(box),i,on=c.querySelectorAll(".mu.on");
  for(i=0;i<on.length;i++)on[i].classList.remove("on");
+ var rec=c.querySelectorAll(".recien");
+ for(i=0;i<rec.length;i++)rec[i].classList.remove("recien");
  (keys||[]).forEach(function(k){var e=c.querySelectorAll('[data-m="'+k+'"]');
-  for(var j=0;j<e.length;j++)e[j].classList.add("on")});
+  for(var j=0;j<e.length;j++){
+   e[j].classList.add("on");
+   /* Un cuerpo entero encendido en naranja y uno con un musculo mas encendido
+      se parecen demasiado en una pantalla de telefono. El latido de dos
+      segundos es lo que hace que el usuario vea CUAL toco. */
+   if(latir){void e[j].offsetWidth;e[j].classList.add("recien")}
+  }});
 }
 function showMus(k){
  var m=MB[k]||XMUS[k]; if(!m)return;
  var all=mchips.querySelectorAll("button");
  for(var i=0;i<all.length;i++)all[i].setAttribute("aria-pressed",all[i].dataset.k===k?"true":"false");
- CURM=k; anLight("anStage",[k]);
+ CURM=k; anLight("anStage",[k],true);
  document.getElementById("anTag").textContent=m.n.split(" (")[0];
  document.getElementById("anSub").textContent=m.w;
  minfo.innerHTML='<p>'+m.d+'</p>'
@@ -2475,9 +2605,9 @@ function showMus(k){
   +(MB[k]?'<button class="jump" type="button" data-jump="'+k+'">Ver los ejercicios de este músculo &rarr;</button>':'');
  var jb=minfo.querySelector("[data-jump]");
  if(jb)jb.addEventListener("click",function(){
-  var e=null;for(var i=0;i<EX.length;i++)if(EX[i].m[0]===k){e=EX[i];break}
-  if(!e)for(i=0;i<EX.length;i++)if(EX[i].m.indexOf(k)>=0){e=EX[i];break}
-  if(e){go("mover");setEx(e)}});
+  go("mover");
+  if(typeof filtraPorMusculo==="function")filtraPorMusculo(k);
+ });
 }
 MUS.forEach(function(m){var b=document.createElement("button");b.type="button";b.textContent=m.n.split(" (")[0];
  b.dataset.k=m.k;b.setAttribute("aria-pressed","false");
@@ -2950,6 +3080,7 @@ function a3sync(){ var e=cur; if(e&&e.p)A3.setEx(e.p,e.s); setTimeout(function()
   b.addEventListener("click",function(){
    if(CHARID===c[0])return;
    CHARID=c[0];try{LSset("g.char",CHARID);LSset("g.charManual","1")}catch(e){}
+   try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
    mark();
    var bs=row.querySelectorAll("button");for(var i=0;i<bs.length;i++)bs[i].disabled=true;
    loadChar(CHARID,function(){
@@ -3099,6 +3230,7 @@ function applyName(n){
  Object.keys(THEMES).forEach(function(k){
   var b=document.createElement("button");b.type="button";b.textContent=THEMES[k][0];b.dataset.t=k;
   b.addEventListener("click",function(){applyTheme(k);try{LSset("g.theme",k)}catch(e){}mark();auroCheck()});
+  try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
   op.appendChild(b)});
  function mark(){var bs=op.querySelectorAll("button");
   for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.t===THID?"true":"false")}
@@ -3112,6 +3244,26 @@ function applyName(n){
     hay algo sin aplicar, aplica y cierra; si no, cierra y ya. Y si te vas
     tocando fuera, avisa en vez de dejarlo a medias. */
  function sucio(){var g=document.getElementById("dtGuardar");return !!(g&&!g.hidden)}
+ /* Hay dos clases de cambio en Ajustes y antes el boton de abajo no reaccionaba
+    a ninguna de las dos. El tema, el genero o el personaje se guardan al
+    instante, asi que decir "guardar cambios" seria mentira: lo que corresponde
+    es confirmar que ya quedo. Los datos (peso, altura, edad) si necesitan un
+    recalculo, y esos mantienen el boton de guardar.
+    En los dos casos el boton se mueve, que era lo que faltaba: tocar algo y no
+    ver ninguna reaccion se siente como que la app no te escucho. */
+ var relojDest=null;
+ window.__destelloGuardado=function(){
+  var b=document.getElementById("cogX"), n=document.getElementById("cogXn");
+  if(!b||sucio())return;
+  b.textContent="Guardado \u2713";
+  b.classList.remove("hay","listo"); void b.offsetWidth; b.classList.add("listo");
+  if(n)n.textContent="Se guard\u00f3 solo, no hace falta confirmar.";
+  clearTimeout(relojDest);
+  relojDest=setTimeout(function(){
+   b.classList.remove("listo");
+   if(window.__pintaCogX)window.__pintaCogX();
+  },1800);
+ };
  window.__pintaCogX=function(){
   var b=document.getElementById("cogX"),n=document.getElementById("cogXn");
   if(!b)return;
@@ -3341,17 +3493,33 @@ function pintaCuenta(){
  var dOps=document.getElementById("descOpts"), dNota=document.getElementById("descNota");
  var DLARGO=["lunes","martes","mi\u00e9rcoles","jueves","viernes","s\u00e1bado","domingo"];
  function pintaDesc(){
-  var cae=DKEY7[(3+GIRO)%7];
+  var pend=LSget("g.giroProx"), desde=LSget("g.giroDesde");
+  var efectivo=(pend!==null&&pend!=="")?Number(pend):GIRO;
+  var cae=DKEY7[(3+efectivo)%7];
   if(dOps)dOps.querySelectorAll("button").forEach(function(x){
    x.setAttribute("aria-pressed",x.dataset.d===cae?"true":"false")});
-  if(dNota)dNota.textContent="Tu descanso largo cae el "+DLARGO[DKEY7.indexOf(cae)]
-   +". El plan se corre contigo: pesas, tir\u00f3n, piernas, descanso, y as\u00ed. "
+  if(!dNota)return;
+  var base="El plan se corre contigo: pesas, tir\u00f3n, piernas, descanso, y as\u00ed. "
    +"Cumplir el descanso tambi\u00e9n suma a tu racha.";
+  if(pend!==null&&pend!==""&&Number(pend)!==GIRO){
+   dNota.innerHTML='<b>Queda tomado para el '+DLARGO[DKEY7.indexOf(cae)]+'.</b> '
+    +'Entra el lunes '+diaMes(desde)+', no hoy: as\u00ed no se te mueve lo que ya '
+    +'anotaste esta semana. Tu descanso sigue siendo el '
+    +DLARGO[(3+GIRO)%7]+' hasta entonces. '+base;
+  }else{
+   dNota.textContent="Tu descanso largo cae el "+DLARGO[DKEY7.indexOf(cae)]+". "+base;
+  }
  }
  if(dOps)dOps.addEventListener("click",function(e){
   var x=e.target.closest&&e.target.closest("button"); if(!x||!x.dataset.d)return;
-  GIRO=((DKEY7.indexOf(x.dataset.d)-3)%7+7)%7;
-  LSset("g.giro",String(GIRO));
+  /* Antes el plan se corria al instante. Si estabas a mitad de semana y ya
+     habias entrenado el martes, de pronto el martes mostraba otra sesion y lo
+     anotado dejaba de cuadrar. Ahora el cambio queda tomado y entra el lunes:
+     la semana en curso se respeta. */
+  var nuevo=((DKEY7.indexOf(x.dataset.d)-3)%7+7)%7;
+  LSset("g.giroProx",String(nuevo));
+  try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
+  LSset("g.giroDesde",proximoLunes());
   pintaDesc();
   try{renderChips();renderSess();pintaHoy()}catch(e2){try{renderChips();renderSess()}catch(e3){}}
  });
@@ -3460,6 +3628,7 @@ function pintaCuenta(){
   bo.addEventListener("click",function(e){
    var x=e.target.closest&&e.target.closest("button"); if(!x||!x.dataset.b)return;
    LSset("g.burbuja",x.dataset.b); pintaBur();
+   try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
   });
   pintaBur();
  }
@@ -4196,6 +4365,7 @@ function pintaUsuario(){
  sx.addEventListener("click",function(ev){
   var b=ev.target.closest("button[data-s]");if(!b)return;
   ONB.sexo=b.dataset.s;guardaOnb();window.pintaDatos();
+  try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
   try{window.charPorGenero&&window.charPorGenero(b.dataset.s)}catch(e3){}
   /* Elegir mujer deja puesta la gu\u00eda de hierro y calcio, que es la que suele
      hacer falta. Solo si no hab\u00edas elegido una a mano: tu eleccion manda. */

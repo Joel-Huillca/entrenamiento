@@ -270,3 +270,12 @@ html.fondo.cielo .top::before{background:rgba(236,245,251,.66)}
 .remrow button{flex:1;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));background:color-mix(in srgb,var(--acc) 13%,var(--bg));
  color:var(--acc);font-size:13.5px;font-weight:700}
 .remnote{margin:11px 0 0;font-size:12.5px;color:var(--mut);line-height:1.5}
+
+/* Dia con algo anotado pero sin meta cumplida. Antes quedaba igual que un dia
+   vacio y parecia que el registro se habia perdido. Marca sobria a proposito:
+   informa que hay dato, no reta por el numero. */
+.rcal i.calgo{position:relative;color:var(--txt);opacity:.92}
+.rcal i.calgo::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;
+ margin-left:-2px;border-radius:50%;background:var(--mut);opacity:.75}
+.rcal i[data-dia]{cursor:pointer}
+.rcal i[data-dia]:active{transform:scale(.9)}
