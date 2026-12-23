@@ -28,7 +28,9 @@ entrenamiento/
 │   ├─ modulos.css     comida, proteína, agua
 │   └─ componentes.css frases, celebraciones, amigos, podio, barra inferior
 ├─ js/
-│   └─ app.js          toda la aplicación, como módulo ES
+│   ├─ app.js          la aplicación
+│   └─ nucleo/
+│       └─ almacen.js  la capa de datos locales
 ├─ vendor/
 │   └─ libs.module.js  three.js r160 + GLTFLoader + MeshoptDecoder
 └─ modelos/            atlas, huesos y los tres personajes
@@ -77,9 +79,18 @@ fase siguiente.
 
 ## Lo que falta
 
-**Fase 3 — partir `js/app.js` en módulos.** Las 202 funciones globales pasan a
-`js/nucleo/`, `js/ui/`, `js/modulos/` y `js/3d/`. Primero el núcleo, que es lo
-que todos usan.
+**Fase 3 — partir `js/app.js` en módulos.** En curso.
+
+Hecho: `js/nucleo/almacen.js`. Es lo más usado de la app, así que salió
+primero. De paso se invirtió una dependencia que estaba al revés: antes
+`LSset` llamaba directo a `ESPEJO` con un `typeof` para que no reventara, o
+sea la capa de datos conociendo a la de sincronización. Ahora el almacén solo
+avisa (`alGuardar`) y quien sincroniza se anota. El perfil activo dejó de ser
+una variable suelta: se lee con `perfilActual()` y se cambia con
+`cambiaPerfil()`.
+
+Falta: `nucleo/nube.js`, `nucleo/espejo.js`, `nucleo/sesion.js`, luego
+`ui/` y `modulos/`.
 
 **Fase 4 — red de seguridad.** Pruebas con Playwright, el SQL versionado en
 `sql/`, y auditoría de las 18 políticas RLS contra el servidor.
@@ -90,7 +101,11 @@ calendario que no refleja agua y comida.
 
 ## Deuda conocida
 
-- `js/app.js` sigue siendo un archivo de 281 KB. Es el siguiente corte.
+- `js/app.js` sigue siendo un archivo grande. Los siguientes cortes son nube,
+  espejo y sesión.
+- El portal de entrada, dentro de `index.html`, tiene su propia copia de los
+  ayudantes de almacenamiento. Es un script clásico y no puede importar, así
+  que la duplicación sigue ahí hasta que se convierta en módulo.
 - Los datos de ejercicios y alimentos están dentro del código; deberían ser
   `datos/*.json`.
 - `perfiles.foto` puede guardar una imagen codificada en texto en vez de una

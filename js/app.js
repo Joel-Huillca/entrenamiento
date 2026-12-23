@@ -4,6 +4,8 @@
    3d), segun ARQUITECTURA.md. */
 
 import { THREE, GLTFLoader, MeshoptDecoder, mergeGeometries, deinterleaveGeometry } from '../vendor/libs.module.js';
+import { PERFILES, GLOBALES, pkey, LSget, LSset, S, guardaPerfiles,
+         perfilActual, listaPerfiles, cambiaPerfil, alGuardar } from './nucleo/almacen.js';
 
 
 (function(){
@@ -506,35 +508,9 @@ function pngBytes(url){
  });
 }
 
-/* ---------- perfiles: cada uno guarda sus propios datos ---------- */
-var PERFILES=(function(){try{return JSON.parse(localStorage.getItem("gp.lista")||"null")||["Joel"]}catch(e){return ["Joel"]}})();
-var PERFIL=(function(){try{return localStorage.getItem("gp.actual")||PERFILES[0]}catch(e){return PERFILES[0]}})();
-if(PERFILES.indexOf(PERFIL)<0)PERFIL=PERFILES[0];
-/* El tema, el nombre de la app y la burbuja son de ESTE telefono, no de la
-   cuenta: si entras con otro correo no tiene sentido que la pantalla cambie
-   de color sola. Antes vivian dentro del cajon de cada cuenta y por eso al
-   cerrar y abrir sesion todo volvia al tema de fabrica. */
-var GLOBALES={"g.theme":1,"g.name":1,"g.burbuja":1};
-function pkey(k){return GLOBALES[k]?("gp."+k):("p."+PERFIL+"."+k)}
-(function(){                      /* lo ya guardado adentro se sube una vez */
- try{
-  for(var k in GLOBALES){
-   if(localStorage.getItem("gp."+k)!==null)continue;
-   var i,n=localStorage.length,hall=null;
-   for(i=0;i<n;i++){
-    var kk=localStorage.key(i);
-    if(kk&&kk.indexOf("p.")===0&&kk.slice(-(k.length+1))==="."+k){hall=localStorage.getItem(kk);break}
-   }
-   if(hall===null)hall=localStorage.getItem(k);
-   if(hall!==null)localStorage.setItem("gp."+k,hall);
-  }
- }catch(e){}
-})();
-function LSget(k){try{var v=localStorage.getItem(pkey(k)); if(v===null&&PERFIL===PERFILES[0])v=localStorage.getItem(k); return v}catch(e){return null}}
-function LSset(k,v){try{localStorage.setItem(pkey(k),v)}catch(e){}
- /* si hay cuenta, este cambio viaja a la nube en unos segundos */
- try{if(typeof ESPEJO!=="undefined"&&ESPEJO)ESPEJO.marca(k)}catch(e){}}
-function guardaPerfiles(){try{localStorage.setItem("gp.lista",JSON.stringify(PERFILES));localStorage.setItem("gp.actual",PERFIL)}catch(e){}}
+/* La capa de datos locales vive ahora en nucleo/almacen.js. El perfil activo
+   ya no es una variable suelta: se lee con perfilActual() y se cambia con
+   cambiaPerfil(), que ademas recarga la pagina. */
 /* ============================================================
    ESPEJO — lo que anotas aquí sube a tu cuenta, y al entrar en
    otro teléfono baja solo. Sin sesión no hace absolutamente
@@ -556,14 +532,14 @@ var ESPEJO=(function(){
 
  /* todas las llaves del cajón del perfil activo que empiezan con algo */
  function bases(pref){
-  var out={},i,k,pfx="p."+PERFIL+".",n=0;
+  var out={},i,k,pfx="p."+perfilActual()+".",n=0;
   try{n=localStorage.length}catch(e){}
   for(i=0;i<n;i++){
    try{k=localStorage.key(i)}catch(e){continue}
    if(!k)continue;
    var b=null;
    if(k.indexOf(pfx)===0)b=k.slice(pfx.length);
-   else if(PERFIL===PERFILES[0]&&k.indexOf("g.")===0)b=k;
+   else if(perfilActual()===PERFILES[0]&&k.indexOf("g.")===0)b=k;
    if(b&&b.indexOf(pref)===0&&b.length>pref.length)out[b.slice(pref.length)]=1;
   }
   return Object.keys(out);
@@ -909,6 +885,11 @@ var ESPEJO=(function(){
   }
  };
 })();
+
+/* El almacen avisa de cada cambio y ESPEJO decide que hacer con el. Antes era
+   al reves: la capa de datos llamaba a la nube directamente, que es la capa
+   de arriba llamando hacia abajo al reves de como debe ser. */
+alGuardar(function(k){ try{ESPEJO.marca(k)}catch(e){} });
 try{window.ESPEJO=ESPEJO}catch(e){}
 
 
@@ -1813,7 +1794,7 @@ var MB={};MUS.forEach(function(m){MB[m.k]=m});
 
 /* ---------- almacenamiento ---------- */
 /* todo lo que se guarda pasa por el perfil activo */
-var S={g:function(k){return LSget(k)},s:function(k,v){LSset(k,v)}};
+/* S viene de nucleo/almacen.js */
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function dayAgo(n){var d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function weekStart(){var d=new Date(),g=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-g);return d.getTime()}
@@ -2904,10 +2885,10 @@ function saltaSiOculto(){
   box.innerHTML="";
   PERFILES.forEach(function(n){
    var b=document.createElement("button");b.type="button";b.textContent=n;
-   b.setAttribute("aria-pressed",n===PERFIL?"true":"false");
+   b.setAttribute("aria-pressed",n===perfilActual()?"true":"false");
    b.addEventListener("click",function(){
-    if(n===PERFIL)return;
-    PERFIL=n; guardaPerfiles(); location.reload();
+    if(n===perfilActual())return;
+    cambiaPerfil(n);
    });
    box.appendChild(b)});
  }
@@ -2956,8 +2937,7 @@ function saltaSiOculto(){
  if(nuevo)nuevo.addEventListener("click",function(){
   var n=(document.getElementById("pfNew").value||"").trim();
   if(!n)return;
-  if(PERFILES.indexOf(n)<0)PERFILES.push(n);
-  PERFIL=n; guardaPerfiles(); location.reload();
+  cambiaPerfil(n);
  });
  pintaPerfiles(); pintaMis();
  try{filtraNivel();saltaSiOculto()}catch(e){}
@@ -3589,7 +3569,7 @@ function pintaCuenta(){
      if(k&&k.indexOf(pfx)===0&&/g\.(hist|pesoh|plog\.|w\.|agua\.|sue\.|done\.)/.test(k.slice(pfx.length))){tiene=true;break}
     }
     if(!tiene)return;
-    if(q===PERFIL)mios=1; else otros.push(q);
+    if(q===perfilActual())mios=1; else otros.push(q);
    });
   }catch(e){}
   if(otros.length&&!mios){
@@ -3598,7 +3578,7 @@ function pintaCuenta(){
     +'Se copian a esta y la otra queda intacta.</p>';
    document.getElementById("traeB").addEventListener("click",function(){
     var bt=this; bt.disabled=true; bt.textContent="Trayendo\u2026";
-    var desde=otros[0], pfx="p."+desde+".", mio="p."+PERFIL+".";
+    var desde=otros[0], pfx="p."+desde+".", mio="p."+perfilActual()+".";
     var salta={"g.cuenta":1,"g.via":1,"g.user":1,"g.foto":1,"g.ultima":1}, cop=0, lista=[];
     try{
      for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(pfx)===0)lista.push(k)}
