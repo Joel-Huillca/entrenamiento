@@ -105,8 +105,19 @@ cambiara nunca. Quedó en 605 líneas, de 115 KB a 31 KB.
 
 Falta: `nucleo/sesion.js`, luego `ui/` y `modulos/`.
 
-**Fase 4 — red de seguridad.** Pruebas con Playwright, el SQL versionado en
-`sql/`, y auditoría de las 18 políticas RLS contra el servidor.
+**Fase 4 — red de seguridad.** En curso.
+
+Hecho: las pruebas, en `pruebas/`. `humo.mjs` recorre la app entera (18
+revisiones) y `poses.mjs` abre los 64 ejercicios 3D uno por uno. Al escribirlas
+aparecieron tres cosas que llevaban tiempo ahí sin que nadie las notara: la
+plancha en rodillas no estaba marcada como ejercicio de aguantar, el
+encogimiento se movía 2 unidades en un cuerpo de 175 (invisible), y el motivo
+de fondo de lo primero, que el armado de los ejercicios de casa construye un
+objeto con una lista fija de campos y descartaba en silencio cualquiera que no
+estuviera nombrado.
+
+Falta: el SQL versionado en `sql/` y la auditoría de las 18 políticas RLS
+contra el servidor.
 
 **Fase 5 — pendientes funcionales.** Quedan detalles del 3D. Ya están hechos
 el piso y las sombras, el filtro de músculos en Mover, el doble clic que

@@ -1,0 +1,105 @@
+/* Prueba de humo: recorre la app entera una vez y revisa que lo basico este
+   en pie. Es la que hay que correr antes de subir cualquier cambio.
+   Uso:  node pruebas/humo.mjs        (desde la raiz del repositorio) */
+import { BASE, levantaServidor, abre, entraSinCuenta, vaA, informe, espera, esperaA } from './comun.mjs';
+
+const srv = levantaServidor();
+await espera(1600);
+const { nav, pg, errores, fallidas } = await abre();
+const r = informe('Humo');
+try {
+  await pg.goto(BASE);
+  await espera(3000);
+
+  r.revisa('el portal de entrada aparece', await pg.evaluate(() => {
+    const g = document.querySelector('.gate');
+    return !!g && getComputedStyle(g).display !== 'none';
+  }));
+
+  const piezas = await pg.evaluate(() => ({ qr: typeof qrcode, nube: typeof window.NUBE }));
+  r.revisa('el generador de QR carga', piezas.qr === 'function');
+  r.revisa('la capa de la nube carga', piezas.nube === 'object');
+
+  await entraSinCuenta(pg, false);
+  r.revisa('los primeros pasos cierran el portal',
+    await esperaA(pg, () => getComputedStyle(document.querySelector('.gate')).display === 'none'));
+
+  for (const [tab, pane] of [['Hoy','p-hoy'],['Mover','p-mover'],['Cuerpo','p-cuerpo'],
+                             ['Comida','p-comida'],['Progreso','p-jaula']]) {
+    await vaA(pg, tab, 2200);
+    const vis = await pg.evaluate(() => { const s = document.querySelector('.pane.on'); return s && s.id; });
+    r.revisa(`la pestana ${tab} se abre`, vis === pane, vis === pane ? '' : `(salio ${vis})`);
+  }
+
+  await vaA(pg, 'Mover', 3800);
+  r.revisa('el visor 3D se dibuja', await pg.evaluate(
+    () => [...document.querySelectorAll('canvas')].some(c => c.getBoundingClientRect().width > 0)));
+  const n = await pg.evaluate(() => document.querySelectorAll('#picker button').length);
+  r.revisa('estan los 64 ejercicios', n === 64, `(${n})`);
+
+  /* Los musculos del atlas estuvieron apagados mucho tiempo sin que nadie lo
+     notara, asi que esto se revisa siempre. */
+  await vaA(pg, 'Cuerpo', 6500);
+  const enc = await pg.evaluate(async () => {
+    const b = [...document.querySelectorAll('#mchips button')]
+      .find(x => /cu[a\u00e1]driceps/i.test(x.textContent.trim()));
+    if (!b) return -1;
+    b.click();
+    await new Promise(res => setTimeout(res, 1300));
+    const cuenta = {};
+    A3.M.forEach(m => { const h = m.material.color.getHexString(); cuenta[h] = (cuenta[h] || 0) + 1; });
+    const colores = Object.values(cuenta).sort((x, y) => y - x);
+    return colores.length > 1 ? colores.slice(1).reduce((a, b2) => a + b2, 0) : 0;
+  });
+  r.revisa('tocar un musculo lo enciende en el atlas', enc > 0, `(${enc} mallas)`);
+
+  /* El dia del calendario: que abra, que traiga lo de ese dia y que quede por
+     delante del calendario, que vive dentro de otra hoja. */
+  const ayer = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+  await pg.evaluate(k => {
+    const kk = Object.keys(localStorage).find(x => /^p\..*\.g\./.test(x));
+    localStorage.setItem(kk.slice(0, kk.indexOf('.g.') + 1) + 'g.agua.' + k, '4');
+  }, ayer);
+  await vaA(pg, 'Progreso', 1700);
+  await pg.evaluate(() => {
+    const x = document.getElementById('tStreak') || document.querySelector('.streak');
+    if (x) (x.closest('button') || x).click();
+  });
+  await espera(1100);
+  await pg.evaluate(() => { const b = document.querySelector("button[data-cv='cuidado']"); if (b) b.click(); });
+  await espera(900);
+  await pg.evaluate(d => {
+    const i = [...document.querySelectorAll('.rcal i[data-dia]')].find(x => x.textContent.trim() === String(d));
+    if (i) i.click();
+  }, Number(ayer.slice(-2)));
+  await espera(1100);
+  const dia = await pg.evaluate(() => ({
+    on: document.getElementById('shDia').classList.contains('on'),
+    agua: document.getElementById('dAgua').textContent,
+    z: Number(getComputedStyle(document.getElementById('shDia')).zIndex),
+    zr: Number(getComputedStyle(document.getElementById('shRacha')).zIndex)
+  }));
+  r.revisa('tocar un dia abre su hoja', dia.on);
+  r.revisa('la hoja trae lo anotado ese dia', dia.agua === '4 de 8', `(${dia.agua})`);
+  r.revisa('la hoja queda por delante del calendario', dia.z > dia.zr, `(${dia.z} sobre ${dia.zr})`);
+
+  /* El almacen tiene que seguir avisando a ESPEJO: si se corta ese hilo, lo
+     que anotes deja de subir a la cuenta y no se nota hasta mucho despues. */
+  await pg.evaluate(() => {
+    window.__m = [];
+    const o = ESPEJO.marca;
+    ESPEJO.marca = function (k) { window.__m.push(k); return o.apply(this, arguments); };
+  });
+  await vaA(pg, 'Comida', 1600);
+  await pg.evaluate(() => { const b = document.querySelector('#vasos button'); if (b) b.click(); });
+  await espera(700);
+  const avisos = await pg.evaluate(() => window.__m || []);
+  r.revisa('el almacen le avisa a ESPEJO', avisos.length > 0, `(${avisos.join(', ')})`);
+
+  r.revisa('sin errores de javascript', errores.length === 0, errores.slice(0, 2).join(' | '));
+  r.revisa('sin peticiones fallidas', fallidas.length === 0, fallidas.slice(0, 3).join(' | '));
+} finally {
+  await nav.close();
+  if (srv) srv.kill();
+}
+process.exit(r.cierra() ? 0 : 1);

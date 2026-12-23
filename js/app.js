@@ -1362,6 +1362,7 @@ function pose(p){
    o[n]=[Math.round(v.x),Math.round(v.y),Math.round(v.z)]}else o[n]="FALTA"});
   o.suela=(function(){var x=suelaReal();return x===null?null:+x.toFixed(2)})();
   o.posY=+MODEL.position.y.toFixed(2);
+  o.root=p.root||"stand";   /* lo usa pruebas/poses.mjs para saber que esperar */
   var _fr=new THREE.Vector3(0,0,1).applyQuaternion(MODEL.quaternion);
   o.pecho=[+_fr.x.toFixed(2),+_fr.y.toFixed(2),+_fr.z.toFixed(2)];
   o.scale=+(MODEL.scale.y.toFixed(3));o.target=[Math.round(p.hx),Math.round(p.hy),Math.round(p.hz)];
@@ -1686,7 +1687,10 @@ var IK3={
  er:[{hx:24,hy:213.5,hz:54.5,root:"hang",fx:13,fy:6,fz:2,ep:[.5,-1,.1]},{hx:24,hy:213.5,hz:54.5,root:"hang",fx:15,fy:58,fz:44,ep:[.5,-1,.1]}],
  ph:[{hx:32,hy:142,hz:16,ep:[.5,-1,.2]},{hx:30,hy:200,hz:6,ep:[.4,-1,.2]}],
  pa:[{hx:18,hy:62,hz:36,ln:62,ep:[.2,-1,.3]},{hx:74,hy:104,hz:14,ln:62,ep:[.2,-1,.1]}],
- en:[{hx:28,hy:74,hz:20,sy:0,ep:[.1,-1,-.2]},{hx:28,hy:82,hz:20,sy:7,ep:[.1,-1,-.2]}]
+ /* Subia 2 unidades en un cuerpo de 175: invisible. Un encogimiento de
+    verdad sube el hombro unos 4 o 5 centimetros, que aqui son 8, y en una
+    demostracion conviene que se note un poco mas que en la vida real. */
+ en:[{hx:28,hy:74,hz:20,sy:0,ep:[.1,-1,-.2]},{hx:28,hy:88,hz:20,sy:12,ep:[.1,-1,-.2]}]
 };
 EX.forEach(function(e){if(IK3[e.id]){e.a=IK3[e.id][0];e.b=IK3[e.id][1]}});
 
@@ -1833,7 +1837,7 @@ var CASA=[
   p:GEM.concat(SOL),s:[],t:"Sube a la punta de los pies y baja lento. Apóyate en una pared.",
   a:{hx:18,hy:74,hz:6,fx:11,fy:2,fz:0,pf:0,ep:[.2,-1,-.2]},b:{hx:18,hy:83,hz:6,fx:11,fy:2,fz:0,pf:32,ep:[.2,-1,-.2]}},
  {id:"h_plancharod",n:"Plancha en rodillas",niv:1,e:"piso",m:["abdomen"],
-  p:TRANS.concat(ABS),s:OBL.concat(SERR),t:"Apoya las rodillas. Costillas abajo, glúteo apretado.",root:"prone",
+  p:TRANS.concat(ABS),s:OBL.concat(SERR),t:"Apoya las rodillas. Costillas abajo, glúteo apretado.",root:"prone",hold:1,
   a:{hx:18,hy:8,hz:-80,tilt:9,ln:10,ep:[.4,0,.8]},b:{hx:18,hy:8,hz:-80,tilt:8,ln:-2,ep:[.4,0,.8]}},
  {id:"h_superman",n:"Superman",niv:1,e:"piso",m:["abdomen","gluteo"],
   p:ERE.concat(GMAX),s:ISQ.concat(TRAPM),t:"Boca abajo, levanta pecho y piernas a la vez, sin tirón.",root:"prone",
@@ -1909,8 +1913,11 @@ var CASA=[
 ];
  var tengo={}; EX.forEach(function(e){tengo[e.id]=1});
  CASA.forEach(function(c){
+  /* Esto arma un objeto nuevo con una lista fija de campos, asi que
+     cualquier campo que no este nombrado aqui se pierde en silencio. Asi se
+     perdia hold, y una plancha quedaba como si fuera de repeticiones. */
   EX.push({id:c.id,d:[],n:c.n,pl:"s",m:c.m,p:c.p,s:c.s||[],est:c.e,niv:c.niv,tip:c.t,
-   casa:true, root:c.root||null, im:null, rk:null,
+   casa:true, root:c.root||null, im:null, rk:null, hold:c.hold||0,
    a:c.a,b:c.b, cue:c.t, err:"Movimiento de casa: sin fierros, solo tu cuerpo."});
  });
  EJ.forEach(function(j){ if(tengo[j.id])return;
@@ -2403,6 +2410,9 @@ function setEx(e){
  document.getElementById("anWork").innerHTML=
   e.m.map(function(k){return "<span>"+MB[k].n.split(" (")[0]+"</span>"}).join("");
  APAIR=APOSE[e.id]||[{},{}];
+ /* Para pruebas/poses.mjs: que ejercicio esta abierto y si es de aguantar.
+    Solo se llena si alguien encendio la sonda; en uso normal no existe. */
+ try{if(window.__probe)window.__ej={id:e.id,hold:!!e.hold,root:e.root||"stand"}}catch(_e){}
  vB.setView((e.root==="lie"||e.root==="prone")?-62:-26);
  var b=picker.querySelector('[data-i="'+e.id+'"]');if(b&&b.scrollIntoView)b.scrollIntoView({block:"nearest"});
  frame(e.hold?1:0);

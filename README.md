@@ -11,6 +11,34 @@ con Supabase y aparecen los amigos.
 
 ---
 
+## Pruebas
+
+Dos pruebas que abren un navegador de verdad y recorren la app. La app no las
+necesita para funcionar; son para no romper nada sin darse cuenta.
+
+```bash
+npm install playwright        # solo la primera vez
+npx playwright install chromium
+node pruebas/humo.mjs         # recorre la app entera: 18 revisiones
+node pruebas/poses.mjs        # revisa las 64 poses 3D, una por una
+```
+
+`humo.mjs` revisa que el portal abra y cierre, que carguen el generador de QR
+y la capa de la nube, que las cinco pestañas se abran, que el visor 3D dibuje
+y tenga sus 64 ejercicios, que tocar un músculo lo encienda en el atlas, que
+la hoja del día traiga lo anotado y quede por delante del calendario, y que
+el almacén le siga avisando a ESPEJO. Y que no haya errores de JavaScript ni
+peticiones fallidas.
+
+`poses.mjs` abre los 64 ejercicios y mira dos cosas en cada uno: que algo se
+mueva entre el principio y el final, y que el cuerpo quede apoyado en el
+suelo. Las dos se le escaparon antes a ojo.
+
+Las dos devuelven 0 si todo va bien y 1 si algo falla, así que sirven para un
+`git push` con revisión automática.
+
+---
+
 ## Cómo correrlo
 
 No hay compilación, ni `npm install`, ni servidor. Es una página estática.

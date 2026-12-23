@@ -1,0 +1,13 @@
+{
+  "name": "entrenamiento-pruebas",
+  "private": true,
+  "type": "module",
+  "description": "Pruebas de la app. La app no necesita nada de esto para funcionar: es una pagina estatica sin compilacion. Playwright es solo la herramienta que abre un navegador de verdad para revisarla.",
+  "scripts": {
+    "humo": "node humo.mjs",
+    "poses": "node poses.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
