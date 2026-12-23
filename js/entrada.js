@@ -118,6 +118,11 @@
 
  var nombreApp=get("g.name")||"Joel Huillca";
  document.getElementById("gName").textContent=nombreApp;
+ /* Las mismas iniciales que ui/foto.js, pero escritas aqui a proposito:
+    este archivo es un script clasico y no un modulo, porque el portal
+    tiene que pintarse de inmediato y los modulos se cargan diferidos.
+    Un script clasico no puede importar, asi que son tres lineas repetidas
+    a cambio de que la primera pantalla no espere. */
  var ini=nombreApp.trim().split(/\s+/).map(function(w){return w.charAt(0)}).join("").slice(0,2).toUpperCase();
  document.getElementById("gLogo").textContent=ini||"JH";
 

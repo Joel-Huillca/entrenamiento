@@ -47,6 +47,7 @@ import { DKEY, DNAME, NM, SESS, APOSE, RESTS, INC, SEMANAS } from './datos/plan.
 /* Las hojas que suben desde abajo. Centraliza abrir, cerrar, Escape y el
    boton atras del telefono, que antes estaban repetidos hoja por hoja. */
 import * as HOJAS from './ui/hojas.js';
+import { iniciales, ponFoto } from './ui/foto.js';
 import { DIAS as DIAC, MESES as MESC, isoDe, today, dayAgo, lunesDe,
          weekStart, thisWeek, proximoLunes, diaMes, diaNom, fechaHoy
        } from './nucleo/fechas.js';
@@ -721,25 +722,11 @@ function fotoGoogle(){return LSget("g.fotoG")||""}
 /* Una sola definicion, en nucleo/espejo.js, para que lo que se ve en
    pantalla y lo que viaja a la cuenta no puedan decir cosas distintas. */
 function usuarioFoto(){return fotoParaSubir()}
-function iniDe(n){
- return String(n||"Invitado").trim().split(/\s+/)
-  .map(function(w){return w.charAt(0)}).join("").slice(0,2).toUpperCase();
-}
+function iniDe(n){return iniciales(n,"IN")}
 /* Pone la foto solo si de verdad carga. Las de Google caducan y el navegador
    a veces las bloquea; cuando pasaba quedaba el circulo vacio con la letra
    encima. Si la imagen falla se ven las iniciales, y nunca las dos cosas. */
-function ponFoto(el,f,ini){
- if(!el)return;
- el.textContent=ini||"";
- el.classList.remove("ph"); el.style.backgroundImage="";
- if(!f)return;
- var im=new Image();
- /* El CDN de Google devuelve 403 cuando la peticion llega con referente, asi
-    que sin esto una foto de Google nunca carga y se queda la inicial. */
- try{im.referrerPolicy="no-referrer"}catch(e){}
- im.onload=function(){el.classList.add("ph");el.style.backgroundImage='url("'+String(f).replace(/["\\]/g,"")+'")';el.textContent=""};
- im.src=f;
-}
+/* ponFoto e iniciales se mudaron a ui/foto.js */
 function b64buf(t){var bin=atob(t),u8=new Uint8Array(bin.length);
  for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return u8.buffer}
 /* ====== catalogo de ejercicios ====== */
@@ -2987,7 +2974,7 @@ function applyName(n){
  APPNAME=n||"Joel Huillca";
  var a=document.querySelector(".brand .nm"); if(a)a.textContent=APPNAME;
  var b=document.querySelector(".intro b"); if(b)b.textContent=APPNAME;
- var ini=APPNAME.trim().split(/\s+/).map(function(w){return w.charAt(0)}).join("").slice(0,2).toUpperCase();
+ var ini=iniciales(APPNAME,"JH");
  var m=document.querySelector(".brand .mk"); if(m)m.textContent=ini||"JH";
 }
 (function(){
@@ -3712,7 +3699,7 @@ function pintaQRSh(){
     parte del dibujo, y con "H" el codigo sigue leyendose igual. */
  try{var q=window.qrcode(0,"H");q.addData(amLink());q.make();svg=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
  var foto=usuarioFoto(), nom=String(usuarioNom()||"").trim();
- var ini=nom?nom.split(/\s+/).slice(0,2).map(function(x){return x.charAt(0)}).join("").toUpperCase():"";
+ var ini=iniciales(nom,"");
  var medio='<span class="qrFoto"'+(foto?(' style="background-image:url(\''+String(foto).replace(/['\\]/g,"")+'\')"'):'')
    +'>'+(foto?'':ini)+'</span>';
  /* El QR clasico es un cuadrado negro sobre blanco y punto. Las cuatro
@@ -3858,10 +3845,7 @@ function pintaSemana(){
  return h;
 }
 
-function amIni(n){
- return String(n||"?").trim().split(/\s+/).map(function(w){return w.charAt(0)})
-   .join("").slice(0,2).toUpperCase();
-}
+function amIni(n){return iniciales(n,"?")}
 /* Antes la foto del amigo se pintaba de una, y cuando Google bloqueaba o
    caducaba su URL quedaba un circulo vacio: ni foto ni iniciales, porque el
    CSS ya habia escondido las letras. Ahora se marca con data-f y la pinta
