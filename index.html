@@ -66,6 +66,10 @@
 <!-- El CSS vivia en 16 bloques <style> sueltos dentro de esta pagina.
      Ahora va por archivos, en el mismo orden de siempre: cambiar ese orden
      altera la cascada y rompe cosas en sitios que nadie mira. -->
+<!-- El peso normal es el del texto corrido: se avisa antes para que baje
+     en paralelo en vez de esperar a que se analice el CSS. Los otros dos
+     pesos no, porque pedir todo a la vez es no priorizar nada. -->
+<link rel="preload" href="css/fuentes/manrope-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/fuentes.css">
 <link rel="stylesheet" href="css/entrada.css">
@@ -160,9 +164,12 @@
  </div>
 </div>
 <!-- QR Code Generator for JavaScript - Kazuhiko Arase - licencia MIT.
-     Se usa para mostrar tu codigo de amigo como QR, sin pedir nada a
-     ningun servidor: se dibuja aqui mismo. -->
-<script src="vendor/qrcode.js"></script>
+     Se usa para mostrar tu codigo de amigo como QR, sin pedir nada a ningun
+     servidor: se dibuja aqui mismo.
+     Ya no se baja aqui: son 56 KB que solo hacen falta si abres tu codigo de
+     amigo, y antes los bajaba todo el mundo al abrir la app, ademas frenando
+     el analisis de la pagina por ser un script clasico sin defer.
+     Lo pide cargaQR() en app.js la primera vez que se necesita. -->
 <script src="js/nucleo/nube.js"></script>
 <script src="js/entrada.js"></script>
 

@@ -16,9 +16,14 @@ try {
     return !!g && getComputedStyle(g).display !== 'none';
   }));
 
-  const piezas = await pg.evaluate(() => ({ qr: typeof qrcode, nube: typeof window.NUBE }));
-  r.revisa('el generador de QR carga', piezas.qr === 'function');
+  const piezas = await pg.evaluate(() => ({ qr: typeof window.qrcode, nube: typeof window.NUBE }));
   r.revisa('la capa de la nube carga', piezas.nube === 'object');
+  /* Lo contrario de antes a proposito: el dibujante de QR son 56 KB que solo
+     hacen falta si abres tu codigo de amigo, asi que al arrancar NO tiene que
+     estar. Si vuelve a estar, alguien lo volvio a poner en el index. */
+  r.revisa('el generador de QR no se baja al abrir', piezas.qr !== 'function', piezas.qr);
+  const qrLlega = await pg.evaluate(() => window.cargaQR ? window.cargaQR() : null);
+  r.revisa('el generador de QR llega cuando se pide', qrLlega === true, String(qrLlega));
 
   await entraSinCuenta(pg, false);
   r.revisa('los primeros pasos cierran el portal',

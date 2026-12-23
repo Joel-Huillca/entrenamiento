@@ -305,7 +305,15 @@ function path(pts,r,grp){for(var i=0;i<pts.length-1;i++)cord(pts[i],pts[i+1],r,g
 function V(x,y,z){return new THREE.Vector3(x,y,z)}
 
 var RKP={};
-(function(){
+/* Las 98 lineas de geometria de la jaula se construian al cargar la pagina,
+   aunque entraras solo a ver que comiste: cuatro postes con sus agujeros,
+   la barra de dominadas, los ganchos, la polea. Ahora se construyen la
+   primera vez que un ejercicio la pide, y una sola vez.
+   El grupo RK sigue creandose al arrancar porque es un objeto vacio y
+   nace invisible: lo que costaba era llenarlo. */
+var JAULA_HECHA=false;
+function construyeJaula(){
+ if(JAULA_HECHA)return; JAULA_HECHA=true;
  /* --- 4 postes de 50x50 con sus agujeros --- */
  [[-R_HX,R_ZF],[R_HX,R_ZF],[-R_HX,R_ZB],[R_HX,R_ZB]].forEach(function(c){
    box(c[0],R_H/2,c[1],5,R_H,5,mPost)});
@@ -402,7 +410,7 @@ var RKP={};
  RKP.outLow=new THREE.Vector3(PX,YBOT,RZ+8);
  var lv=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,1,7),mCord);
  lv.castShadow=true;lv.userData.m0=mCord;lv.visible=false;RK.add(lv);RKP.live=lv;
-})();
+}
 var _cu=new THREE.Vector3(),_cd=new THREE.Vector3(),_cy=new THREE.Vector3(0,1,0);
 function cableTo(pt,low,pull){
  if(!RKP.live)return;
@@ -422,6 +430,7 @@ try{JAULA=LSget("g.jaula")!=="0"}catch(e){}
 function rackUse(u){
  RK.visible=JAULA&&!!u;
  if(!u)return;
+ construyeJaula();          /* recien aqui hace falta de verdad */
  setHot(RKP.hooks,u==="hooks");
  setHot(RKP.pullup,u==="pullup");
  setHot(RKP.ph,u==="ph");
@@ -473,7 +482,10 @@ var mSilla=new THREE.MeshStandardMaterial({color:0x9A7A58,roughness:.86,metalnes
 var mSillaO=new THREE.MeshStandardMaterial({color:0x7E6145,roughness:.9,metalness:0});
 var SILLA=new THREE.Group(); SILLA.visible=false; scene.add(SILLA);
 var SILLA_H=45;
-(function(){
+/* La silla se arma la primera vez que un ejercicio la pide. */
+var SILLA_HECHA=false;
+function construyeSilla(){
+ if(SILLA_HECHA)return; SILLA_HECHA=true;
  function pz(x,y,z,w,h,d,m){var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
   b.position.set(x,y,z);b.castShadow=true;b.receiveShadow=true;SILLA.add(b);return b}
  pz(0,SILLA_H,0,42,4.5,42,mSilla);                       /* asiento */
@@ -481,12 +493,13 @@ var SILLA_H=45;
   pz(q[0],SILLA_H/2,q[1],4,SILLA_H,4,mSillaO);           /* patas */
  });
  SILLA.userData.resp=pz(0,SILLA_H+23,-19,42,42,3.5,mSilla);  /* respaldo */
-})();
+}
 /* El respaldo va siempre al lado contrario del cuerpo, para que nunca quede
    atravesado entre la persona y el asiento. */
 function ponSilla(p){
  var z=(p&&p.silla!=null)?p.silla:null;
  if(z===null){SILLA.visible=false;return}
+ construyeSilla();
  SILLA.visible=true;
  SILLA.position.set(MODEL?MODEL.position.x:0,0,z);
  var r=SILLA.userData.resp;
@@ -3934,14 +3947,38 @@ function cargaSemana(){
 /* La burbuja y la pesta\u00f1a muestran lo mismo porque ahora son lo mismo:
    un solo sitio donde vive todo lo de amigos. */
 function pintaAmiSh(){ pintaAmigos(); }
+/* El dibujante de QR son 56 KB que solo hacen falta aqui. Se pide la primera
+   vez y queda cargado; si no llega, se avisa en vez de quedar en blanco. */
+var qrPedido=null;
+function cargaQR(){
+ if(typeof window.qrcode==="function")return Promise.resolve(true);
+ if(qrPedido)return qrPedido;
+ qrPedido=new Promise(function(res){
+  var s=document.createElement("script");
+  s.src="vendor/qrcode.js";
+  s.onload=function(){res(typeof window.qrcode==="function")};
+  s.onerror=function(){qrPedido=null;res(false)};
+  document.head.appendChild(s);
+ });
+ return qrPedido;
+}
+window.cargaQR=cargaQR;   /* la prueba de humo comprueba que llegue cuando se pide */
 function pintaQRSh(){
  var b=document.getElementById("qrShBox"); if(!b)return;
  var cod=AMI.codigo||"";
  if(!cod){b.innerHTML='<p>Necesitas una cuenta para tener c\u00f3digo.</p>';return}
+ if(typeof window.qrcode!=="function"){
+  b.innerHTML='<p>Preparando tu c\u00f3digo\u2026</p>';
+  cargaQR().then(function(ok){
+   if(ok)pintaQRSh();
+   else b.innerHTML='<p>No se pudo preparar el c\u00f3digo. Revisa tu conexi\u00f3n y vuelve a abrir.</p>';
+  });
+  return;
+ }
  var svg="";
  /* Correccion de errores alta: al tapar el centro con la foto se pierde
     parte del dibujo, y con "H" el codigo sigue leyendose igual. */
- try{var q=qrcode(0,"H");q.addData(amLink());q.make();svg=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
+ try{var q=window.qrcode(0,"H");q.addData(amLink());q.make();svg=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
  var foto=usuarioFoto(), nom=String(usuarioNom()||"").trim();
  var ini=nom?nom.split(/\s+/).slice(0,2).map(function(x){return x.charAt(0)}).join("").toUpperCase():"";
  var medio='<span class="qrFoto"'+(foto?(' style="background-image:url(\''+String(foto).replace(/['\\]/g,"")+'\')"'):'')

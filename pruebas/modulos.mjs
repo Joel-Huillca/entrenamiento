@@ -36,8 +36,7 @@ const DE_SIEMPRE = new Set(['if','for','while','switch','catch','return','typeof
   'ResizeObserver','IntersectionObserver','MutationObserver','Uint8Array','Uint8ClampedArray','Float32Array',
   'Int32Array','ArrayBuffer','DataView','addEventListener','removeEventListener','dispatchEvent',
   'import','WebAssembly','OffscreenCanvas','createImageBitmap','reportError',
-  /* viene de vendor/qrcode.js, que es un script clasico y deja esto global */
-  'qrcode']);
+  ]);
 
 const r = informe('Modulos');
 
