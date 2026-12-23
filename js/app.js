@@ -1382,7 +1382,16 @@ function aim(bn,ch,d){
 /* --- cinemática inversa: fijo dónde va la mano y el codo cae donde debe --- */
 var _S=new THREE.Vector3(),_E=new THREE.Vector3(),_H=new THREE.Vector3(),
     _U=new THREE.Vector3(),_V=new THREE.Vector3(),_E2=new THREE.Vector3(),_D=new THREE.Vector3();
-function ik2(up,lo,end,target,pole){
+/* ---------- limites articulares ----------
+   Rangos de goniometria clinica (AAOS / Physiopedia). El dato que importa
+   aqui no es cuanto flexionan, sino que su EXTENSION es cero: ni la rodilla
+   ni el codo doblan hacia el otro lado. El solucionador no sabia eso y por
+   eso aparecian brazos y piernas quebrados al reves.
+     rodilla  flexion 150, extension 0
+     codo     flexion 140, extension 0
+   Tambien se limita cuanto pueden cerrarse: una rodilla no se dobla 170. */
+var FLEX_MAX={pierna:150, brazo:140};
+function ik2(up,lo,end,target,pole,flexMax){
  var A=BONE[up],B=BONE[lo],C=BONE[end];
  if(!A||!B||!C)return;
  A.getWorldPosition(_S);B.getWorldPosition(_E);C.getWorldPosition(_H);
@@ -1390,6 +1399,15 @@ function ik2(up,lo,end,target,pole){
  _U.subVectors(target,_S); var d=_U.length();
  if(d<1e-4||a<1e-4||b<1e-4)return;
  _U.divideScalar(d);
+ /* Tope de cierre: si la mano o el pie se pide tan cerca que la articulacion
+    tendria que doblarse mas de lo humano, se aleja el objetivo hasta el
+    maximo real. Antes el unico tope era geometrico (|a-b|), que permite
+    cerrar casi 180 grados: de ahi los codos plegados sobre si mismos. */
+ if(flexMax){
+  var th=(180-flexMax)*RAD;                    /* angulo interno minimo */
+  var dMin=Math.sqrt(Math.max(0,a*a+b*b-2*a*b*Math.cos(th)));
+  if(d<dMin)d=dMin;
+ }
  d=Math.max(Math.abs(a-b)+0.6, Math.min(a+b-0.6, d));
  var c=(a*a+d*d-b*b)/(2*a*d); c=Math.max(-1,Math.min(1,c));
  var ang=Math.acos(c);
@@ -1402,8 +1420,46 @@ function ik2(up,lo,end,target,pole){
  aim(lo,end,_D.subVectors(target,_E).normalize());
 }
 var REST={},RESTHIP=null;
-function snapshot(){for(var n in BONE)REST[n]=BONE[n].quaternion.clone();
- if(BONE.Hips)RESTHIP=BONE.Hips.position.clone()}
+/* ---------- apoyar en el suelo de verdad ----------
+   Box3.setFromObject sobre una malla con esqueleto devuelve la caja del
+   modelo EN REPOSO, no la de la pose: three.js no recalcula la deformacion
+   del skinning al armar esa caja. Por eso al agacharse, tumbarse o hacer una
+   plancha el cuerpo quedaba flotando o medio hundido. Y como la sombra si se
+   calcula con la geometria real, caia en otro sitio: de ahi que sombra y
+   cuerpo no coincidieran.
+   La solucion esta justo debajo: medir la malla ya deformada. */
+/* ---------- el punto mas bajo DE VERDAD ----------
+   Los huesos no sirven para esto: van en el centro de la articulacion y cada
+   uno esta a una distancia distinta de la piel. El tobillo esta a 3 cm de la
+   suela, pero el antebrazo apoyado en una plancha esta a otra cosa, asi que
+   un margen unico no puede valer para las dos poses.
+   Lo unico que no miente es la malla ya deformada. three.js no la recalcula
+   sola, pero si deja pedir vertice por vertice como queda despues del
+   skinning. Se muestrean unos cientos por malla, que es de sobra para saber
+   donde apoya y no cuesta nada: esto corre una vez por cambio de pose, no
+   por fotograma. */
+var _sv=new THREE.Vector3();
+function suelaReal(){
+ if(!MODEL)return null;
+ var min=Infinity;
+ MODEL.traverse(function(o){
+  if(!o.isSkinnedMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;
+  var pos=o.geometry.attributes.position;
+  var paso=Math.max(1,Math.floor(pos.count/700));
+  for(var i=0;i<pos.count;i+=paso){
+   _sv.fromBufferAttribute(pos,i);
+   if(o.applyBoneTransform)o.applyBoneTransform(i,_sv);
+   else if(o.boneTransform)o.boneTransform(i,_sv);
+   o.localToWorld(_sv);
+   if(_sv.y<min)min=_sv.y;
+  }
+ });
+ return (min===Infinity)?null:min;
+}
+function snapshot(){
+ for(var n in BONE)REST[n]=BONE[n].quaternion.clone();
+ if(BONE.Hips)RESTHIP=BONE.Hips.position.clone();
+}
 function grip(im){
  var on=(im==="bar"||im==="barf"||im==="barback"||im==="db"||im==="ct"||im==="cl");
  if(!on)return;
@@ -1436,32 +1492,49 @@ function pose(p){
  var FL=new THREE.Vector3(),FR=new THREE.Vector3();
  if(BONE.LeftFoot)BONE.LeftFoot.getWorldPosition(FL);
  if(BONE.RightFoot)BONE.RightFoot.getWorldPosition(FR);
- if(p.ln)["Spine","Spine1","Spine2"].forEach(function(n){if(BONE[n])BONE[n].rotation.x+=p.ln*RAD/3});
+ /* La columna dorso-lumbar flexiona unos 45-50 grados en total y extiende
+    unos 25. Repartido entre tres vertebras del esqueleto, el tope por hueso
+    sale de ahi. Antes no habia tope y el tronco podia plegarse entero. */
+ if(p.ln){
+  var porHueso=Math.max(-25/3, Math.min(48/3, p.ln/3))*RAD;
+  ["Spine","Spine1","Spine2"].forEach(function(n){if(BONE[n])BONE[n].rotation.x+=porHueso});
+ }
  if(p.sy&&BONE.LeftShoulder&&BONE.RightShoulder){
   BONE.LeftShoulder.rotation.z-=p.sy*RAD;BONE.RightShoulder.rotation.z+=p.sy*RAD}
  if(p.dy&&BONE.Hips)BONE.Hips.position.y-=p.dy/(MODEL.scale.y||1);
  MODEL.updateMatrixWorld(true);
  if(p.fy!=null){
-  ik2("LeftUpLeg","LeftLeg","LeftFoot",V3(ox+(p.fx||12),p.fy,(p.fz||0)*fz),POLE_KNEE);
-  ik2("RightUpLeg","RightLeg","RightFoot",V3(ox-(p.fx||12),p.fy,(p.fz||0)*fz),POLE_KNEE);
+  ik2("LeftUpLeg","LeftLeg","LeftFoot",V3(ox+(p.fx||12),p.fy,(p.fz||0)*fz),POLE_KNEE,FLEX_MAX.pierna);
+  ik2("RightUpLeg","RightLeg","RightFoot",V3(ox-(p.fx||12),p.fy,(p.fz||0)*fz),POLE_KNEE,FLEX_MAX.pierna);
  }else if(r==="stand"){
   if(p.flz)FL.z+=p.flz; if(p.frz)FR.z+=p.frz;
-  ik2("LeftUpLeg","LeftLeg","LeftFoot",FL,POLE_KNEE);
-  ik2("RightUpLeg","RightLeg","RightFoot",FR,POLE_KNEE);
+  ik2("LeftUpLeg","LeftLeg","LeftFoot",FL,POLE_KNEE,FLEX_MAX.pierna);
+  ik2("RightUpLeg","RightLeg","RightFoot",FR,POLE_KNEE,FLEX_MAX.pierna);
  }
  var e0=p.ep||[0.2,-1,-0.25];
- ik2("LeftArm","LeftForeArm","LeftHand",V3(ox+p.hx,p.hy,p.hz*fz),V3(e0[0],e0[1],e0[2]*fz));
- ik2("RightArm","RightForeArm","RightHand",V3(ox-p.hx,p.hy,p.hz*fz),V3(-e0[0],e0[1],e0[2]*fz));
+ ik2("LeftArm","LeftForeArm","LeftHand",V3(ox+p.hx,p.hy,p.hz*fz),V3(e0[0],e0[1],e0[2]*fz),FLEX_MAX.brazo);
+ ik2("RightArm","RightForeArm","RightHand",V3(ox-p.hx,p.hy,p.hz*fz),V3(-e0[0],e0[1],e0[2]*fz),FLEX_MAX.brazo);
  grip(p.im);
  MODEL.updateMatrixWorld(true);
  if(r==="hang"&&BONE.LeftHand){var hp=new THREE.Vector3();BONE.LeftHand.getWorldPosition(hp);
   MODEL.position.y+=(p.hy-hp.y)}
- else{var b2=new THREE.Box3().setFromObject(MODEL);MODEL.position.y-=b2.min.y}
+ else{
+  var b2=new THREE.Box3().setFromObject(MODEL);
+  MODEL.position.y-=b2.min.y;
+  MODEL.updateMatrixWorld(true);
+  /* La caja deja al cuerpo cerca; los huesos lo dejan donde va. El margen se
+     aprende la primera vez, de pie, que es la unica pose donde la caja y la
+     realidad coinciden. */
+  var suela=suelaReal();
+  if(suela!==null&&Math.abs(suela)>0.3)MODEL.position.y-=suela;
+ }
  MODEL.updateMatrixWorld(true);
  placeImp(p);
  try{if(window.__probe){var o={},ns=["Hips","LeftArm","LeftForeArm","LeftHand","LeftUpLeg","LeftLeg","LeftFoot"];
   ns.forEach(function(n){var v=new THREE.Vector3();if(BONE[n]){BONE[n].getWorldPosition(v);
    o[n]=[Math.round(v.x),Math.round(v.y),Math.round(v.z)]}else o[n]="FALTA"});
+  o.suela=(function(){var x=suelaReal();return x===null?null:+x.toFixed(2)})();
+  o.posY=+MODEL.position.y.toFixed(2);
   o.scale=+(MODEL.scale.y.toFixed(3));o.target=[Math.round(p.hx),Math.round(p.hy),Math.round(p.hz)];
   var bb=new THREE.Box3().setFromObject(MODEL);o.bbox=[Math.round(bb.min.y),Math.round(bb.max.y)];
   window.__probe=o}}catch(e){window.__probe={err:String(e)}}
