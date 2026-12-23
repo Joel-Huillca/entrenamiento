@@ -16,6 +16,9 @@
    llevar tal cual a otro lenguaje. La prueba de modulos lo verifica. */
 
 export const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+/* Los meses en largo, para el encabezado del calendario. */
+export const MESES_LARGOS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+
 export const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul",
                       "ago", "sep", "oct", "nov", "dic"];
 
