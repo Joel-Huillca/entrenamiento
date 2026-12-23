@@ -5,7 +5,15 @@
  function LSs(k,v){try{localStorage.setItem(k,v)}catch(e){}}
  var lista=(function(){try{return JSON.parse(LS("gp.lista")||"null")||["Joel"]}catch(e){return ["Joel"]}})();
  var perfil=LS("gp.actual")||lista[0];
- function pk(k){return "p."+perfil+"."+k}
+ /* El tema, el nombre de la app y la burbuja son del APARATO, no de la
+    cuenta, y por eso van sin prefijo de perfil. Esta lista tiene que decir lo
+    mismo que GLOBALES en js/nucleo/almacen.js: este archivo es un script
+    clasico y no puede importarla, asi que esta repetida a mano.
+    Mientras no coincidian, el portal leia el tema de una llave que nadie
+    escribia, no lo encontraba y pintaba de blanco; despues la app lo
+    corregia, y se veia un destello. */
+ var GLOB={"g.theme":1,"g.name":1,"g.burbuja":1};
+ function pk(k){return GLOB[k]?("gp."+k):("p."+perfil+"."+k)}
  function get(k){var v=LS(pk(k));if(v===null&&perfil===lista[0])v=LS(k);return v}
  function set(k,v){LSs(pk(k),v)}
 
@@ -171,8 +179,20 @@
   if(ant!==id){D[ant].classList.remove("on");D[id].classList.add("on");pila.push(id)}
   pinta();try{gate.scrollTop=0}catch(e){}
  }
+ /* Atras no siempre tiene sentido y salia igual.
+    Desde "buscando tus datos" no hay a donde volver, porque no es un paso que
+    la persona haya elegido. Y una vez que entraste con tu cuenta, volver a la
+    pantalla de entrar solo confunde: ya estas dentro y el boton parecia
+    ofrecer deshacerlo. */
+ function puedeAtras(){
+  if(pila.length<2)return false;
+  if(pila[pila.length-1]==="gs0")return false;
+  var ant=pila[pila.length-2];
+  if(hayCuentaGuardada()&&(ant==="gs1"||ant==="gs1b"))return false;
+  return true;
+ }
  function atras(){
-  if(pila.length<2)return;
+  if(!puedeAtras())return;
   D[pila.pop()].classList.remove("on");
   D[pila[pila.length-1]].classList.add("on");
   pinta();
@@ -181,7 +201,7 @@
   var id=pila[pila.length-1],n={gs1:0,gs1b:0,gs2:1,gs3:2,gs4:3,gs5:4}[id];
   barW.classList.toggle("on",n>0);
   bar.style.width=(n/4*100)+"%";
-  back.classList.toggle("on",pila.length>1);
+  back.classList.toggle("on",puedeAtras());
  }
  back.addEventListener("click",atras);
 

@@ -21,6 +21,7 @@ npm install playwright        # solo la primera vez
 npx playwright install chromium
 node pruebas/modulos.mjs      # sin navegador: 9 revisiones, es la mas rapida
 node pruebas/humo.mjs         # recorre la app entera: 18 revisiones
+node pruebas/entrar.mjs       # entrar con cuenta no vuelve a preguntar nada
 node pruebas/ajustes.mjs      # lo elegido vuelve al entrar en otro navegador
 node pruebas/poses.mjs        # revisa las 64 poses 3D, una por una
 ```
@@ -30,6 +31,10 @@ segun lo que es, modulo o script clasico, y que ningun modulo llame a algo que
 no tiene. Esto ultimo sale de un error propio: al sacar ESPEJO de `app.js` a su
 archivo, una funcion que usaba se quedo en `app.js`. El archivo se analizaba
 sin problema y la subida del perfil reventaba en silencio.
+
+`entrar.mjs` simula el servidor y comprueba que entrar con una cuenta que ya
+respondio los primeros pasos no vuelva a preguntarlos, que baje el perfil y el
+tema, y que no aparezca el boton de atras cuando no hay a donde volver.
 
 `ajustes.mjs` reproduce el caso de elegir un tema, borrar el navegador entero y
 volver a entrar con la misma cuenta. Pone un doble de la nube que se queda con

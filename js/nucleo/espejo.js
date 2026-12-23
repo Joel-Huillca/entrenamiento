@@ -218,10 +218,34 @@ export var ESPEJO=(function(){
  function entreComillas(v){return '"'+String(v).replace(/["\\]/g,"")+'"'}
 
  /* ---------- subir ---------- */
+ /* El token de la sesion dice que hay cuenta, pero no siempre dice QUIEN es:
+    el id del usuario lo da el servidor aparte, y hasta que se pide, uid()
+    viene vacio. Eso pasaba al volver de Google y cada vez que la sesion se
+    restauraba del disco sin haberlo pedido antes.
+    Antes, con el uid vacio, subir y bajar devolvian false en silencio y no se
+    sincronizaba nada mas en toda la sesion: ni los ajustes, ni el tema, ni
+    nada. Y como no reventaba, no habia forma de notarlo salvo mirando que los
+    datos no viajaban. Ahora, si falta, se pregunta. */
+ var pidiendoUid=null;
+ function conUid(){
+  if(!window.NUBE||!NUBE.hay())return Promise.resolve("");
+  var u=NUBE.uid();
+  if(u)return Promise.resolve(u);
+  if(!NUBE.traeUsuario)return Promise.resolve("");
+  if(!pidiendoUid){           /* una sola pregunta aunque llamen varios a la vez */
+   pidiendoUid=NUBE.traeUsuario()
+    .then(function(){return NUBE.uid()||""})
+    .catch(function(){return ""})
+    .then(function(x){pidiendoUid=null;return x});
+  }
+  return pidiendoUid;
+ }
+
  function sube(completo){
   if(!window.NUBE||!NUBE.hay())return Promise.resolve(false);
   if(yendo){cola=true;return Promise.resolve(false)}
-  var uid=NUBE.uid();if(!uid)return Promise.resolve(false);
+  var uid=NUBE.uid();
+  if(!uid)return conUid().then(function(u){return u?sube(completo):false});
   var D=completo?todosLosDias():pend;
   var ds=Object.keys(D).filter(esFecha);
   pend={};yendo=true;estado.subiendo=true;
@@ -314,7 +338,8 @@ export var ESPEJO=(function(){
     si los dos tienen algo. Así nunca se pierde lo que acabas de anotar. */
  function baja(){
   if(!window.NUBE||!NUBE.hay())return Promise.resolve(false);
-  var uid=NUBE.uid();if(!uid)return Promise.resolve(false);
+  var uid=NUBE.uid();
+  if(!uid)return conUid().then(function(u){return u?baja():0});
   var q="usuario=eq."+uid+"&select=*&limit=5000", nuevos=0;
   bajando=true;
   function pon(k,v){if(LSget(k)===null){LSset(k,v);nuevos++;return true}return false}
