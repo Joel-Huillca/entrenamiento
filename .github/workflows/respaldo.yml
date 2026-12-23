@@ -1,0 +1,79 @@
+# Respaldo automatico de la base de datos.
+#
+# POR QUE EXISTE: el plan gratuito de Supabase no respalda la base ni deja
+# descargar respaldos. Esto lo hace por nuestra cuenta, todos los dias, sin
+# pagar nada: en repositorios publicos GitHub no cobra por correr esto.
+#
+# EL RESPALDO SE CIFRA ANTES DE GUARDARLO, y eso no es opcional: este
+# repositorio es publico, y lo que GitHub guarda despues de correr un trabajo
+# lo puede bajar cualquiera que tenga acceso de lectura, o sea cualquiera.
+# Cifrado, aunque alguien lo baje, no puede leerlo sin la contrasena.
+#
+# TRES SECRETOS hacen falta, en Settings > Secrets and variables > Actions:
+#   SUPABASE_URL          https://mnhygtipqbvkjzmgwksz.supabase.co
+#   SUPABASE_SERVICE_KEY  la clave service_role del panel de Supabase
+#   RESPALDO_CLAVE        una contrasena larga que inventes tu, para cifrar
+#
+# PARA ABRIR UN RESPALDO, una vez bajado el archivo .enc:
+#   openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+#     -in respaldo-2026-12-23.json.enc -out respaldo.json
+#   (te va a pedir la contrasena de RESPALDO_CLAVE)
+
+name: Respaldo de la base
+
+on:
+  schedule:
+    # Todos los dias a las 07:37 UTC, que en Chile son las 04:37. El minuto 37
+    # y no el 0 a proposito: a la hora en punto GitHub tiene cola y los
+    # trabajos se atrasan.
+    - cron: '37 7 * * *'
+  # Y el boton para correrlo a mano cuando quieras, desde la pestana Actions.
+  workflow_dispatch:
+
+# Solo lectura del repositorio: este trabajo nunca escribe nada aqui.
+permissions:
+  contents: read
+
+jobs:
+  respaldar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Traer el codigo
+        uses: actions/checkout@v4
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Bajar la base a un archivo
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node herramientas/respaldo.mjs
+
+      - name: Cifrar antes de guardarlo
+        env:
+          CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLAVE}" ]; then
+            echo "Falta el secreto RESPALDO_CLAVE. Sin el, el respaldo quedaria legible para cualquiera." >&2
+            exit 1
+          fi
+          for f in respaldos/*.json; do
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+              -in "$f" -out "$f.enc" -pass env:CLAVE
+            # el original en claro no sale de aqui
+            shred -u "$f" 2>/dev/null || rm -f "$f"
+            echo "cifrado: $f.enc  ($(stat -c%s "$f.enc") bytes)"
+          done
+
+      - name: Guardar el respaldo cifrado
+        uses: actions/upload-artifact@v4
+        with:
+          name: respaldo-${{ github.run_number }}
+          path: respaldos/*.enc
+          # 90 dias es el maximo del plan gratuito. Da tres meses de historia.
+          retention-days: 90
+          if-no-files-found: error
