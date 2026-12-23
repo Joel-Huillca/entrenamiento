@@ -29,6 +29,9 @@ import { DESC, DESCMIN, DESCMAX, DESCREC, GIRO, selDay, todayKey, ponSelDay, pon
          plan, subHoy, semanaActual, cuantasPesas, nadaAnotadoEstaSemana,
          cuidadoDe, hayCuidado } from './nucleo/semana.js';
 
+/* La pantalla de Ajustes: tu nombre, el tema, tus datos, tu cuenta. */
+import { pintaNube } from './pantallas/ajustes.js';
+
 /* Avisos entre partes: quien cambia algo avisa, quien repinta escucha. */
 import { avisa, escucha } from './nucleo/eventos.js';
 
@@ -41,7 +44,7 @@ import * as HOJAS from './ui/hojas.js';
 import { pestanaActiva, esActiva, ponPestana } from './ui/pestanas.js';
 import { kg } from './ui/numeros.js';
 /* La pantalla de Comida. */
-import { GSEL, ponGuia, conectaComida, pintaComido, pintaComidas, pintaGuia, renderAgua, renderProt } from './pantallas/comida.js';
+import { GSEL, DIETA, ponGuia, conectaComida, pintaComido, pintaComidas, pintaGuia, renderAgua, renderProt } from './pantallas/comida.js';
 import { AMI, cargaAmigos, pintaAmigos, pintaAmiSh, pintaQRSh, cargaQR,
          amPara } from './pantallas/amigos.js';
 import { pintaProgreso, pintaSueno, sueDia, ponSueDia, conectaSueno, pesoHist,
@@ -1410,6 +1413,15 @@ addEventListener("orientationchange",function(){setTimeout(midaNav,220)});
 if(window.ResizeObserver){try{new ResizeObserver(midaNav).observe(nav)}catch(e){}}
 setTimeout(midaNav,400);
 var HEAD={hoy:["Hoy",""],mover:["Movimientos","Cómo se hace cada uno"],cuerpo:["Tu cuerpo","Dónde está cada músculo"],comida:["Comida",""],jaula:["Tu progreso","Lo que vas midiendo"]};
+/* El titulo y el subtitulo de la pestaña. Estaba escrito en dos sitios casi
+   igual, y el de abajo (al terminar los primeros pasos) no tocaba el titulo,
+   asi que podian quedar diciendo cosas distintas. */
+function pintaCabecera(t){
+ var h=HEAD[t]; if(!h)return;
+ var tit=document.getElementById("tTitle"), sub=document.getElementById("tSub");
+ if(tit)tit.textContent=h[0];
+ if(sub)sub.textContent=(t==="hoy")?subHoy():(t==="comida"?(metaProt()+" g de prote\u00edna al d\u00eda"):h[1]);
+}
 /* el encabezado se va al bajar y vuelve apenas subes un poco */
 (function(){
  var top=document.querySelector(".top");if(!top)return;
@@ -1434,8 +1446,7 @@ function go(t){ if(t==="jaula"){try{pintaProgreso()}catch(e){}try{cargaAmigos()}
  for(var i=0;i<ps.length;i++)ps[i].classList.toggle("on",ps[i].id==="p-"+t);
  var bs=nav.querySelectorAll("button");
  for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.t===t?"true":"false");
- document.getElementById("tTitle").textContent=HEAD[t][0];
- document.getElementById("tSub").textContent=(t==="hoy")?subHoy():(t==="comida"?(metaProt()+" g de proteína al día"):HEAD[t][1]);
+ pintaCabecera(t);
  if(t==="mover"){
   /* La primera vez hay que pintar el cuadro: draw() solo no basta porque
      la postura la calcula frame(), y al arrancar se salto a proposito. */
@@ -1514,6 +1525,13 @@ var calVista=(LSget("g.calvista")==="cuidado")?"cuidado":"gym";
    mismo que no registrar nada, y el calendario tiene que mostrar la
    diferencia, sin ponerse a retar a nadie por el numero. */
 /* cuidadoDe y hayCuidado se mudaron a nucleo/semana.js */
+/* El boton de la racha. Estaba metido dentro del bloque de Ajustes sin tener
+   nada que ver con el: lo unico que hacia era que Ajustes dependiera de
+   renderRacha. Va aqui, al lado de lo que llama. */
+(function(){
+ var b=document.getElementById("streakB");
+ if(b)b.addEventListener("click",function(){renderRacha();HOJAS.abre("shRacha")});
+})();
 var mesVer=null;
 function renderRacha(){
  var box=document.getElementById("rachaBox");if(!box)return;
@@ -1622,6 +1640,12 @@ escucha("plan", function(){
  /* cambio como se reparte la semana: descansos, genero, nivel */
  try{renderChips()}catch(e){}   /* renderChips ya repinta la racha */
  try{renderSess()}catch(e){}
+});
+escucha("entro", function(){
+ /* termino de configurarse: lo que depende de sus datos */
+ try{renderProt()}catch(e){}
+ try{window.pintaDatos&&window.pintaDatos()}catch(e){}
+ try{pintaCabecera(pestanaActiva())}catch(e){}
 });
 escucha("datos", function(){
  /* llegaron datos nuevos (entro alguien, o bajo la nube): repinta lo visible */
@@ -2479,528 +2503,15 @@ function renderVol(){
  });
 }
 
-/* ---------- temas y ajustes ---------- */
-/* Los colores y el fondo animado viven en ui/tema.js. Aqui queda solo el
-   enganche: cuando cambia el tema hay escenas 3D que repintar. */
-var APPNAME=(function(){try{return LSget("g.name")||"Joel Huillca"}catch(e){return "Joel Huillca"}})();
+/* El tema lo pinta ui/tema.js. Lo unico que queda aqui es repintar las
+   escenas 3D cuando cambia, porque el 3D es de app.js y no de ui/. */
 alCambiarTema(function(id,t){
  try{scene.background=new THREE.Color(t[4])}catch(e){}
  try{if(A3&&A3.sc){A3.sc.background=new THREE.Color(t[4]);if(A3.ready)A3.draw()}}catch(e){}
  try{if(ACTIVE)ACTIVE.draw()}catch(e){}
 });
-function applyName(n){
- APPNAME=n||"Joel Huillca";
- var a=document.querySelector(".brand .nm"); if(a)a.textContent=APPNAME;
- var b=document.querySelector(".intro b"); if(b)b.textContent=APPNAME;
- var ini=iniciales(APPNAME,"JH");
- var m=document.querySelector(".brand .mk"); if(m)m.textContent=ini||"JH";
-}
-(function(){
- var sh=document.getElementById("sheet"),op=document.getElementById("thOpts"),nm=document.getElementById("nmIn");
- Object.keys(THEMES).forEach(function(k){
-  var b=document.createElement("button");b.type="button";b.textContent=THEMES[k][0];b.dataset.t=k;
-  /* El destello va DENTRO del click. Estaba una linea mas abajo, o sea en el
-     bucle que crea los botones, donde ademas __destelloGuardado todavia no
-     existe: no se veia ni al arrancar ni al elegir tema. */
-  b.addEventListener("click",function(){
-   applyTheme(k);try{LSset("g.theme",k)}catch(e){}mark();auroCheck();
-   try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
-  });
-  op.appendChild(b)});
- function mark(){var bs=op.querySelectorAll("button");
-  for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.t===THID?"true":"false")}
- document.getElementById("cogB").addEventListener("click",function(){
-  nm.value=APPNAME;mark();sh.classList.add("on");
-  try{window.__pintaCogX&&window.__pintaCogX()}catch(e){}
- });
- /* El boton de abajo no hacia nada: solo cerraba. Si habias tocado tus datos
-    y te ibas por aqui, el recalculo quedaba pendiente sin que lo supieras.
-    Ahora el mismo boton cambia de nombre y de trabajo segun como estes: si
-    hay algo sin aplicar, aplica y cierra; si no, cierra y ya. Y si te vas
-    tocando fuera, avisa en vez de dejarlo a medias. */
- function sucio(){var g=document.getElementById("dtGuardar");return !!(g&&!g.hidden)}
- /* Hay dos clases de cambio en Ajustes y antes el boton de abajo no reaccionaba
-    a ninguna de las dos. El tema, el genero o el personaje se guardan al
-    instante, asi que decir "guardar cambios" seria mentira: lo que corresponde
-    es confirmar que ya quedo. Los datos (peso, altura, edad) si necesitan un
-    recalculo, y esos mantienen el boton de guardar.
-    En los dos casos el boton se mueve, que era lo que faltaba: tocar algo y no
-    ver ninguna reaccion se siente como que la app no te escucho. */
- var relojDest=null;
- window.__destelloGuardado=function(){
-  var b=document.getElementById("cogX"), n=document.getElementById("cogXn");
-  if(!b||sucio())return;
-  b.textContent="Guardado \u2713";
-  b.classList.remove("hay","listo"); void b.offsetWidth; b.classList.add("listo");
-  if(n)n.textContent="Se guard\u00f3 solo, no hace falta confirmar.";
-  clearTimeout(relojDest);
-  relojDest=setTimeout(function(){
-   b.classList.remove("listo");
-   if(window.__pintaCogX)window.__pintaCogX();
-  },1800);
- };
- window.__pintaCogX=function(){
-  var b=document.getElementById("cogX"),n=document.getElementById("cogXn");
-  if(!b)return;
-  if(sucio()){b.textContent="Guardar cambios y cerrar";b.classList.add("hay");
-   if(n)n.textContent="Tienes cambios sin aplicar.";}
-  else{b.textContent="Cerrar ajustes";b.classList.remove("hay");
-   if(n)n.textContent="Todo lo dem\u00e1s se guarda solo.";}
- };
- function salirAj(){
-  if(sucio()){
-   var g=document.getElementById("dtGuardar");
-   sh.dataset.cerrar="1";
-   g.click();                       /* aplica, y al terminar cierra solo */
-   return;
-  }
-  sh.classList.remove("on");
- }
- window.__cierraAjustes=function(){
-  if(sh.dataset.cerrar){delete sh.dataset.cerrar;sh.classList.remove("on")}
- };
- document.getElementById("cogX").addEventListener("click",salirAj);
- HOJAS.conecta("shRacha",{cerrarCon:["rachaX"]});
- document.getElementById("streakB").addEventListener("click",function(){renderRacha();HOJAS.abre("shRacha")});
- sh.addEventListener("click",function(e){
-  if(e.target!==sh)return;
-  if(sucio()){
-   var av=document.getElementById("dtAviso");
-   if(av){av.hidden=false;av.classList.remove("late");void av.offsetWidth;av.classList.add("late");
-    try{av.scrollIntoView({block:"center",behavior:"smooth"})}catch(e2){}}
-   return;                          /* no se cierra a medias */
-  }
-  sh.classList.remove("on");
- });
- nm.addEventListener("input",function(){applyName(nm.value);try{LSset("g.name",nm.value)}catch(e){}});
- applyTheme(THID);applyName(APPNAME);mark();auroCheck();
-})();
 
-/* ---------- quien entro y sus datos ---------- */
-/* ---------- el tema Aurora trae la misma luz de la entrada ---------- */
-var _auroRaf=0;
-/* ---------- fondos vivos ----------
-   Aurora y Hierba comparten motor. Se dibuja chico y se escala: en un
-   telefono eso es la diferencia entre fluido y caliente. */
-/* se declara como funcion y no como objeto: al arrancar, el tema se aplica
-   antes de llegar a esta linea, y un objeto no estaria listo todavia */
-
-function pintaCuenta(){
- var box=document.getElementById("cuentaBox");if(!box)return;
- var n=usuarioNom(),f=fotoParaSubir(), ini=iniDe(n);
- box.innerHTML='<div class="av">'+ini+'</div>'
-  +'<div class="dt"><b>'+(n||"Entraste sin cuenta")+'</b><span>'+(n?(LSget("g.via")==="google"?"Entraste con Google":(LSget("g.cuenta")||"Entraste con tu correo")):"Tus datos solo est\u00e1n en este tel\u00e9fono")+'</span></div>'
-  +(n?'<button type="button" id="salirB">Salir</button>':'<button type="button" id="entrarB">Entrar</button>');
- try{ponFoto(box.querySelector(".av"),fotoParaSubir(),ini)}catch(e){}
- var sb=document.getElementById("salirB");
- if(sb)sb.addEventListener("click",function(){
-  function limpia(){
-   LSset("g.user","");LSset("g.foto","");LSset("g.cuenta","");LSset("g.via","");
-   /* Se reemplaza la entrada del historial en vez de agregar una. Antes, con
-      el boton de atras del navegador se volvia a la pagina con la sesion
-      puesta y reaparecia el perfil de quien acababa de salir. */
-   try{sessionStorage.setItem("reentrar","1")}catch(e){}
-   try{location.replace(location.pathname)}catch(e){location.reload()}
-  }
-  /* se agrego la sesion, se puede retirar: tambien en la nube */
-  if(window.NUBE&&NUBE.hay())NUBE.salir().then(limpia,limpia); else limpia();
- });
- var eb=document.getElementById("entrarB");
- if(eb)eb.addEventListener("click",function(){
-  try{sessionStorage.setItem("reentrar","1")}catch(e){}
-  location.reload();
- });
-
- /* ---- cambiar la contrasena ----
-    Regla de la casa: si algo se puede poner, se tiene que poder cambiar.
-    Una contrasena no es la excepcion. Y como no hay correo de recuperacion,
-    esta es ademas la unica forma de arreglarla sin perder la cuenta, mientras
-    la sesion siga viva. En las cuentas de Google no se muestra: ahi no hay
-    contrasena que cambiar, la guarda Google. */
- /* ---- cuantos dias descansas ----
-    La cantidad de descanso no la puede fijar la app por la persona. Aqui se
-    elige, con la recomendacion al lado para que la eleccion sea informada y
-    no a ojo: lo habitual son 2, el tope son 5 porque con 6 ya no se llega a
-    las dos sesiones de fuerza por semana que recomiendan las guias. */
- var nOps=document.getElementById("ndescOpts"), nNota=document.getElementById("ndescNota");
- function pintaNDesc(){
-  var pend=LSget("g.descProx"), desde=LSget("g.descDesde");
-  var efectivo=(pend!==null&&pend!=="")?Number(pend):DESC;
-  if(nOps)nOps.querySelectorAll("button").forEach(function(x){
-   x.setAttribute("aria-pressed",Number(x.dataset.n)===efectivo?"true":"false")});
-  if(!nNota)return;
-  var pesas=cuantasPesas(efectivo);
-  var reco="Lo habitual son 2. Las guías de entrenamiento recomiendan dos días de "
-   +"descanso a la semana y dejar 48 horas entre sesiones del mismo grupo muscular. "
-   +"Con 6 o 7 ya no alcanzas las dos sesiones de fuerza por semana que recomiendan, "
-   +"por eso el tope son 5.";
-  var cuerpo="Con "+efectivo+(efectivo===1?" descanso":" descansos")
-   +" te quedan "+pesas+(pesas===1?" día":" días")+" de pesas. ";
-  if(pend!==null&&pend!==""&&Number(pend)!==DESC){
-   nNota.innerHTML='<b>Queda tomado en '+efectivo+'.</b> Entra el lunes '+diaMes(desde)
-    +', no hoy: así no se te mueve lo que ya anotaste esta semana, y tu racha no se '
-    +'toca. Hasta entonces sigues con '+DESC+'. '+cuerpo+reco;
-  }else{
-   nNota.textContent=cuerpo+reco;
-  }
- }
- if(nOps)nOps.addEventListener("click",function(e){
-  var x=e.target.closest&&e.target.closest("button"); if(!x||!x.dataset.n)return;
-  var n=Number(x.dataset.n);
-  if(n<DESCMIN||n>DESCMAX)return;
-  try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e3){}
-  /* Si todavia no anotaste nada esta semana no hay nada que descuadrar, asi
-     que entra al tiro. Es el caso de quien recien empieza. Si ya anotaste,
-     entra el lunes y lo de esta semana se respeta entero. */
-  if(nadaAnotadoEstaSemana()){
-   LSset("g.descansos",String(n));
-   LSset("g.descProx","");LSset("g.descDesde","");
-   ponDesc(n);
-  }else{
-   LSset("g.descProx",String(n));
-   LSset("g.descDesde",proximoLunes());
-  }
-  pintaNDesc(); pintaDesc();
-  avisa("plan");
- });
- pintaNDesc();
-
- /* ---- donde cae el descanso ----
-    El plan tiene cuatro dias de pesas, uno de movimiento libre y dos de
-    descanso. Lo que se elige aqui es donde cae el descanso largo; el resto
-    del plan se corre con el, manteniendo el mismo orden. */
- var dOps=document.getElementById("descOpts"), dNota=document.getElementById("descNota");
- var DLARGO=["lunes","martes","mi\u00e9rcoles","jueves","viernes","s\u00e1bado","domingo"];
- function pintaDesc(){
-  var pend=LSget("g.giroProx"), desde=LSget("g.giroDesde");
-  var efectivo=(pend!==null&&pend!=="")?Number(pend):GIRO;
-  var cae=DKEY[(3+efectivo)%7];
-  if(dOps)dOps.querySelectorAll("button").forEach(function(x){
-   x.setAttribute("aria-pressed",x.dataset.d===cae?"true":"false")});
-  if(!dNota)return;
-  var base="El plan se corre contigo: pesas, tir\u00f3n, piernas, descanso, y as\u00ed. "
-   +"Cumplir el descanso tambi\u00e9n suma a tu racha.";
-  if(pend!==null&&pend!==""&&Number(pend)!==GIRO){
-   dNota.innerHTML='<b>Queda tomado para el '+DLARGO[DKEY.indexOf(cae)]+'.</b> '
-    +'Entra el lunes '+diaMes(desde)+', no hoy: as\u00ed no se te mueve lo que ya '
-    +'anotaste esta semana. Tu descanso sigue siendo el '
-    +DLARGO[(3+GIRO)%7]+' hasta entonces. '+base;
-  }else{
-   dNota.textContent="Tu descanso largo cae el "+DLARGO[DKEY.indexOf(cae)]+". "+base;
-  }
- }
- if(dOps)dOps.addEventListener("click",function(e){
-  var x=e.target.closest&&e.target.closest("button"); if(!x||!x.dataset.d)return;
-  /* Antes el plan se corria al instante. Si estabas a mitad de semana y ya
-     habias entrenado el martes, de pronto el martes mostraba otra sesion y lo
-     anotado dejaba de cuadrar. Ahora el cambio queda tomado y entra el lunes:
-     la semana en curso se respeta. */
-  var nuevo=((DKEY.indexOf(x.dataset.d)-3)%7+7)%7;
-  LSset("g.giroProx",String(nuevo));
-  try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
-  LSset("g.giroDesde",proximoLunes());
-  pintaDesc();
-  /* Aqui se llamaba a pintaHoy(), que no existe en ninguna parte. Reventaba
-     siempre, el catch lo tapaba y volvia a correr las dos de antes, asi que
-     en vez de pintar de mas se pintaba dos veces por nada. */
-  avisa("plan");
- });
- pintaDesc();
-
- /* ---- tu foto de perfil ----
-    Sube una del telefono: tuya, tu gato, lo que sea. Se recorta cuadrada y
-    se baja a 160 px antes de guardarla, porque una foto de camara pesa
-    varios megas y esto tiene que caber en el telefono y viajar a la nube en
-    cada sincronizacion. A ese tamano se ve bien dentro de un circulo. */
- var fb=document.getElementById("fotoBox");
- if(fb){
-  var hayF=!!fotoParaSubir();
-  fb.innerHTML='<div class="cuentaAcc"><button type="button" id="fotoB">'
-   +(hayF?"Cambiar foto":"Poner una foto")+'</button>'
-   +(hayF?'<button type="button" id="fotoX">Quitar</button>':'')+'</div>'
-   +'<input type="file" id="fotoIn" accept="image/*" hidden>'
-   +'<p class="n" id="fotoNota">La que quieras. Sale arriba y dentro de tu QR.</p>';
-  var fin2=document.getElementById("fotoIn");
-  var fnota=document.getElementById("fotoNota");
-  document.getElementById("fotoB").addEventListener("click",function(){if(fin2)fin2.click()});
-  var fx=document.getElementById("fotoX");
-  if(fx)fx.addEventListener("click",function(){
-   LSset("g.foto","");           /* quita la tuya; si hay de Google, vuelve esa */
-   pintaCuenta(); try{pintaUsuario()}catch(e){}
-  });
-  if(fin2)fin2.addEventListener("change",function(){
-   var f=fin2.files&&fin2.files[0]; if(!f)return;
-   if(!/^image\//.test(f.type||"")){if(fnota)fnota.textContent="Eso no es una imagen.";return}
-   if(fnota)fnota.textContent="Preparando\u2026";
-   var fr=new FileReader();
-   fr.onload=function(){
-    var im=new Image();
-    im.onload=function(){
-     try{
-      var L=160,c=document.createElement("canvas");c.width=c.height=L;
-      var g=c.getContext("2d"),lado=Math.min(im.width,im.height);
-      g.drawImage(im,(im.width-lado)/2,(im.height-lado)/2,lado,lado,0,0,L,L);
-      LSset("g.foto",c.toDataURL("image/jpeg",0.78));
-      pintaCuenta(); try{pintaUsuario()}catch(e2){}
-     }catch(e3){if(fnota)fnota.textContent="No se pudo guardar la foto."}
-    };
-    im.onerror=function(){if(fnota)fnota.textContent="No se pudo leer esa imagen."};
-    im.src=fr.result;
-   };
-   fr.onerror=function(){if(fnota)fnota.textContent="No se pudo leer el archivo."};
-   fr.readAsDataURL(f);
-  });
- }
-
- /* ---- traer tus datos de antes ----
-    Cada cuenta de Google tiene su propio caj\u00f3n de datos. La primera cuenta
-    que entra se queda con el caj\u00f3n que ya exist\u00eda; si despu\u00e9s entras con otra,
-    te toca uno vac\u00edo y parece que se perdi\u00f3 todo. No se perdi\u00f3: est\u00e1 al lado.
-    Esto lo trae, sin tocar el nombre, el correo ni la foto de esta cuenta. */
- var tb=document.getElementById("traeBox");
- if(tb){
-  var mios=0, otros=[];
-  try{
-   PERFILES.forEach(function(q){
-    var tiene=false, pfx="p."+q+".";
-    for(var i=0;i<localStorage.length;i++){
-     var k=localStorage.key(i);
-     /* g.onb no cuenta como dato: lo crea el registro, y si contara, el
-        ofrecimiento no aparecer\u00eda nunca justo para quien acaba de registrarse
-        con otra cuenta, que es exactamente el caso que esto resuelve. */
-     if(k&&k.indexOf(pfx)===0&&/g\.(hist|pesoh|plog\.|w\.|agua\.|sue\.|done\.)/.test(k.slice(pfx.length))){tiene=true;break}
-    }
-    if(!tiene)return;
-    if(q===perfilActual())mios=1; else otros.push(q);
-   });
-  }catch(e){}
-  if(otros.length&&!mios){
-   tb.innerHTML='<div class="cuentaAcc"><button type="button" id="traeB">Traer mis datos de antes</button></div>'
-    +'<p class="n">Hay entrenamientos guardados de antes en este tel\u00e9fono, de otra cuenta. '
-    +'Se copian a esta y la otra queda intacta.</p>';
-   document.getElementById("traeB").addEventListener("click",function(){
-    var bt=this; bt.disabled=true; bt.textContent="Trayendo\u2026";
-    var desde=otros[0], pfx="p."+desde+".", mio="p."+perfilActual()+".";
-    var salta={"g.cuenta":1,"g.via":1,"g.user":1,"g.foto":1,"g.ultima":1}, cop=0, lista=[];
-    try{
-     for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(pfx)===0)lista.push(k)}
-     lista.forEach(function(k){
-      var corta=k.slice(pfx.length);
-      if(salta[corta])return;
-      localStorage.setItem(mio+corta, localStorage.getItem(k)); cop++;
-     });
-    }catch(e){}
-    bt.textContent=cop?("Listo, "+cop+" cosas"):"No hab\u00eda nada";
-    setTimeout(function(){location.reload()},900);
-   });
-  }else{tb.innerHTML=""}
- }
-
- /* ---- la burbuja de amigos se puede apagar ----
-    Hay gente que entrena sola y no quiere una invitaci\u00f3n permanente en
-    pantalla. Sale encendida siempre la primera vez; apagarla es decisi\u00f3n suya. */
- var bo=document.getElementById("burOpts");
- if(bo){
-  function pintaBur(){
-   var on=LSget("g.burbuja")!=="0";
-   bo.querySelectorAll("button").forEach(function(x){
-    x.setAttribute("aria-pressed",(x.dataset.b==="1")===on?"true":"false")});
-   var f=document.getElementById("fabAmi"); if(f)f.hidden=!on;
-  }
-  bo.addEventListener("click",function(e){
-   var x=e.target.closest&&e.target.closest("button"); if(!x||!x.dataset.b)return;
-   LSset("g.burbuja",x.dataset.b); pintaBur();
-   try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
-  });
-  pintaBur();
-  /* la burbuja tambien se puede apagar desde ella misma, asi que hace falta
-     poder repintar este ajuste desde fuera de este bloque */
-  window.__pintaBurOpts=pintaBur;
- }
-
- var cb=document.getElementById("claveBox");
- if(cb){
-  if(!(window.NUBE&&NUBE.hay&&NUBE.hay())||LSget("g.via")==="google"){cb.innerHTML=""}
-  else{
-   cb.innerHTML='<div class="cuentaAcc"><button type="button" id="clvAbrir">Cambiar contrase\u00f1a</button></div>';
-   document.getElementById("clvAbrir").addEventListener("click",function(){
-    cb.innerHTML='<div class="inv" style="margin-top:8px">'
-     +'<label>Nueva<input type="password" id="clv1" autocomplete="new-password"></label>'
-     +'<label>Repite<input type="password" id="clv2" autocomplete="new-password"></label></div>'
-     +'<p class="n" id="clvMsg" style="margin:6px 2px 0"></p>'
-     +'<div class="cuentaAcc"><button type="button" id="clvNo">Cancelar</button>'
-     +'<button type="button" id="clvOk">Guardar</button></div>';
-    var m=document.getElementById("clvMsg"),i1=document.getElementById("clv1"),
-        i2=document.getElementById("clv2"),ok=document.getElementById("clvOk");
-    document.getElementById("clvNo").addEventListener("click",function(){pintaCuenta()});
-    ok.addEventListener("click",function(){
-     var a=i1.value||"",b=i2.value||"";
-     if(a.length<6){m.textContent="M\u00ednimo 6 caracteres.";i1.focus();return}
-     if(a!==b){m.textContent="Las dos no son iguales.";i2.focus();return}
-     ok.disabled=true;m.textContent="Guardando\u2026";
-     NUBE.cambiaClave(a).then(function(){
-      m.textContent="Lista. Esa es tu contrase\u00f1a desde ahora.";
-      setTimeout(function(){pintaCuenta()},1700);
-     },function(e){
-      ok.disabled=false;
-      m.textContent=(e&&e.message)||"No se pudo. Revisa tu conexi\u00f3n.";
-     });
-    });
-    i1.focus();
-   });
-  }
- }
- pintaNube();
-}
-/* ---------- tu cuenta en la nube: estado, guardar ahora, volver a cero ---------- */
-function haceRato(t){
- if(!t)return "";
- var m=Math.floor((Date.now()-t)/60000);
- if(m<1)return "reci\u00e9n";
- if(m<60)return "hace "+m+" min";
- var h=Math.floor(m/60); if(h<24)return "hace "+h+" h";
- return "hace "+Math.floor(h/24)+" d\u00edas";
-}
-/* La pantalla de Amigos se mudo a pantallas/amigos.js */
-var _vaciarArmado=0;
-function pintaNube(){
- var b=document.getElementById("nubeBox"); if(!b)return;
- if(!window.NUBE||!NUBE.hay()){
-  b.innerHTML='<div class="nube gris"><i></i><div>Sin cuenta, todo vive solo en este tel\u00e9fono. '
-   +'Si lo cambias o borras la app, tus pesos y tu racha se van con \u00e9l.</div></div>';
-  return;
- }
- var e=ESPEJO.estado, txt;
- if(e.subiendo)txt="Guardando\u2026";
- else if(e.error)txt=e.error;
- else if(e.ultima)txt="Todo guardado en tu cuenta, "+haceRato(e.ultima)+".";
- else txt="Conectado. En unos segundos se guarda todo.";
- var quien=NUBE.correo()||LSget("g.cuenta")||"Tu cuenta";
- b.innerHTML='<div class="nube'+(e.error?" mal":"")+'"><i></i><div><b>'+quien+'</b><br>'+txt+'</div></div>'
-  +'<div class="cuentaAcc">'
-  +'<button type="button" id="nbSync">Guardar ahora</button>'
-  +'<button type="button" class="peli" id="nbVaciar">'+(_vaciarArmado?"\u00bfSeguro? toca otra vez":"Vaciar mi cuenta")+'</button>'
-  +'</div>';
- var sy=document.getElementById("nbSync");
- if(sy)sy.addEventListener("click",function(){
-  sy.disabled=true;sy.textContent="Guardando\u2026";
-  ESPEJO.sube(true).then(function(){pintaNube()});
- });
- var vb=document.getElementById("nbVaciar");
- if(vb)vb.addEventListener("click",function(){
-  if(!_vaciarArmado){
-   _vaciarArmado=1; pintaNube();
-   setTimeout(function(){if(_vaciarArmado){_vaciarArmado=0;pintaNube()}},6000);
-   return;
-  }
-  _vaciarArmado=0; vb.disabled=true; vb.textContent="Vaciando\u2026";
-  ESPEJO.vaciarNube().then(function(){
-   ESPEJO.estado.ultima=Date.now(); ESPEJO.estado.error="";
-   pintaNube();
-   try{celebra("Cuenta vac\u00eda","Tu cuenta qued\u00f3 en cero. Lo de este tel\u00e9fono sigue intacto.","\ud83e\uddf9")}catch(e2){}
-  },function(er){
-   ESPEJO.estado.error=(er&&er.message)||"No se pudo vaciar."; pintaNube();
-  });
- });
-}
-function pintaUsuario(){
- var m=document.querySelector(".brand .mk"); if(!m)return;
- ponFoto(m,fotoParaSubir(),iniDe(usuarioNom()||"JH"));
-}
-(function(){
- var sx=document.getElementById("dtSex"),iE=document.getElementById("dtEdad"),
-     iA=document.getElementById("dtAlt"),iP=document.getElementById("dtPeso"),nt=document.getElementById("dtNota");
- if(!sx)return;
- function nota(){
-  var base = ONB.peso
-   ? ("Con "+ONB.peso+" kg tu meta es "+metaProt()+" g de proteína al día: 1,9 g por kilo, dentro del rango de 1,6 a 2,2 que usan los estudios para ganar músculo.")
-   : "Escribe tu peso y calculo cuánta proteína necesitas al día.";
-  var ae=""; try{ae=avisoEdad()}catch(e9){}
-  nt.textContent = base + (ae?(" "+ae):"");
- }
- window.pintaDatos=function(){
-  var bs=sx.querySelectorAll("button"),i;
-  for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.s===ONB.sexo?"true":"false");
-  iE.value=ONB.edad||"";iA.value=ONB.alt||"";iP.value=ONB.peso||"";
-  nota();
- };
- sx.addEventListener("click",function(ev){
-  var b=ev.target.closest("button[data-s]");if(!b)return;
-  ONB.sexo=b.dataset.s;guardaOnb();window.pintaDatos();
-  try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
-  try{window.charPorGenero&&window.charPorGenero(b.dataset.s)}catch(e3){}
-  /* Elegir mujer deja puesta la gu\u00eda de hierro y calcio, que es la que suele
-     hacer falta. Solo si no hab\u00edas elegido una a mano: tu eleccion manda. */
-  try{
-   if(b.dataset.s==="m"&&!LSget("g.guia")){ponGuia("minerales")}
-  }catch(e2){}
-  /* Era pintaSesion, que tampoco existe: fallaba callado en cada cambio de
-     genero y la sesion del dia no se repintaba. La que hace eso es esta. */
-  avisa("plan");
- });
- function liga(el,k,mn,mx){
-  el.addEventListener("input",function(){
-   var v=parseFloat(el.value);
-   if(v>=mn&&v<=mx){ONB[k]=v}else if(el.value===""){delete ONB[k]}else{return}
-   guardaOnb();nota();try{renderProt()}catch(e){}
-   try{if(esActiva("comida"))document.getElementById("tSub").textContent=metaProt()+" g de proteína al día"}catch(e){}
-  });
- }
- liga(iE,"edad",12,99);liga(iA,"alt",120,230);liga(iP,"peso",30,250);
-
- /* al cambiar tus medidas, el sistema entero se recalcula y se ve que pasa */
- var gb=document.getElementById("dtGuardar");
- window.__marcaSucio=function(){
-  if(gb)gb.hidden=false;
-  var av=document.getElementById("dtAviso"); if(av)av.hidden=false;
-  try{window.__pintaCogX&&window.__pintaCogX()}catch(e){}
- };
- [sx,iE,iA,iP].forEach(function(el){
-  if(el)el.addEventListener(el.tagName==="INPUT"?"input":"click",function(){window.__marcaSucio()});
- });
- if(gb)gb.addEventListener("click",function(){
-  gb.hidden=true;
-  var av0=document.getElementById("dtAviso"); if(av0)av0.hidden=true;
-  try{window.__pintaCogX&&window.__pintaCogX()}catch(e){}
-  var pasos=[
-   ["Recalculando tu prote\u00edna del d\u00eda", function(){return metaProt()+" g, por tus "+kg(ONB.peso||0)+" kg"}],
-   ["Ajustando tus pesos de partida", function(){return "nivel "+["","f\u00e1cil","medio","hardcore"][NIVEL]}],
-   ["Actualizando tu plan de comida", function(){return DIETA==="vegano"?"men\u00fa vegano":"men\u00fa completo"}],
-   ["Revisando tus ejercicios", function(){return (LUGAR==="casa"?"en casa":"con equipo")}]
-  ];
-  var cg=document.getElementById("carga"),tx=document.getElementById("carTxt"),
-      sb2=document.getElementById("carSub"),br=document.getElementById("carBar");
-  cg.hidden=false;br.style.width="0%";
-  var i=0;
-  (function paso(){
-   if(i>=pasos.length){
-    tx.textContent="Listo";sb2.textContent="Todo qued\u00f3 al d\u00eda con tus datos";br.style.width="100%";
-    try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}
-    setTimeout(function(){
-     cg.hidden=true;
-     avisa("datos");
-     try{window.pintaDatos&&window.pintaDatos()}catch(e2){}
-     try{window.__cierraAjustes&&window.__cierraAjustes()}catch(e4){}
-    },700);
-    return;
-   }
-   tx.textContent=pasos[i][0];
-   try{sb2.textContent=pasos[i][1]()}catch(e3){sb2.textContent=""}
-   br.style.width=Math.round((i+1)/pasos.length*100)+"%";
-   i++;setTimeout(paso,620);
-  })();
- });
- window.pintaDatos();
-})();
-window.__onbListo=function(){
- recargaOnb();
- pintaUsuario();pintaCuenta();
- try{renderProt()}catch(e){}
- try{window.pintaDatos&&window.pintaDatos()}catch(e){}
- try{document.getElementById("tSub").textContent=(esActiva("hoy"))?subHoy():(esActiva("comida")?(metaProt()+" g de proteína al día"):HEAD[pestanaActiva()][1])}catch(e){}
-};
-pintaUsuario();pintaCuenta();
-
+/* La pantalla de Ajustes se mudo a pantallas/ajustes.js. */
 /* ---------- recordatorio al calendario ---------- */
 (function(){
  var btn=document.getElementById("remB");if(!btn)return;

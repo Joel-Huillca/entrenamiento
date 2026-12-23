@@ -284,4 +284,4 @@ renderProt();renderAgua();pintaGuia();pintaComidas();
  pinta();
 })();
 
-export { GSEL, ponGuia, conectaComida, pintaComido, pintaComidas, pintaGuia, renderAgua, renderProt };
+export { GSEL, DIETA, ponGuia, conectaComida, pintaComido, pintaComidas, pintaGuia, renderAgua, renderProt };

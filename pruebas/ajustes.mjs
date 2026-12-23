@@ -139,6 +139,23 @@ try {
       `pedi ${guia.quiero}, quedo ${guia.guardado}`);
   }
 
+  /* Al terminar los primeros pasos, entrada.js llama a __onbListo y la app
+     tiene que refrescarse sola. Estuvo roto: asignaba a ONB, que viene de un
+     import, y reventaba callado. Se notaba en que tu meta de proteina seguia
+     mostrando la vieja hasta recargar. */
+  await pg.evaluate(() => { const b = document.querySelector('[data-t="comida"]'); if (b) b.click(); });
+  await espera(900);
+  const metaAntes = await pg.evaluate(() => (document.getElementById('tSub') || {}).textContent || '');
+  const metaDespues = await pg.evaluate(() => {
+    const k = Object.keys(localStorage).find(x => x.endsWith('g.onb')) || 'g.onb';
+    localStorage.setItem(k, JSON.stringify({ peso: 95, sexo: 'h', edad: 30 }));
+    try { window.__onbListo(); } catch (e) { return 'REVIENTA: ' + e.message; }
+    return (document.getElementById('tSub') || {}).textContent || '';
+  });
+  r.revisa('al terminar los primeros pasos la meta se actualiza sola',
+    metaAntes !== metaDespues && /180/.test(metaDespues),
+    `${metaAntes} -> ${metaDespues}`);
+
   r.revisa('sin errores de javascript', errores.length === 0, errores.slice(0, 2).join(' | '));
 } finally {
   await nav.close();

@@ -44,6 +44,46 @@ const MODULOS = todosJs('js').filter((f) => !CLASICOS.includes(f)).sort();
 const SIN_DOM = MODULOS.filter((f) => f.startsWith('js/nucleo/') || f.startsWith('js/datos/'))
   .concat(CLASICOS.filter((f) => f.startsWith('js/nucleo/') && f !== 'js/nucleo/nube.js'));
 
+/* Deja solo el codigo: fuera comentarios y fuera el contenido de los textos.
+
+   Recorre el archivo caracter por caracter en vez de usar reemplazos, porque
+   con reemplazos siempre se rompe algo: quitando comentarios primero, el /*
+   de accept="image/*" se come el codigo que viene detras; quitando textos
+   primero, un apostrofe castellano dentro de un comentario se come otro
+   tanto. Recorriendolo se sabe en cada momento si se esta dentro de un texto,
+   de un comentario o del codigo, y no hay caso raro que valga. */
+function soloCodigo(src) {
+  let fuera = '', i = 0;
+  const n = src.length;
+  while (i < n) {
+    const c = src[i], d = src[i + 1];
+    if (c === '/' && d === '*') { i += 2; while (i < n && !(src[i] === '*' && src[i + 1] === '/')) i++; i += 2; fuera += ' '; continue; }
+    if (c === '/' && d === '/') { while (i < n && src[i] !== '\n') i++; continue; }
+    /* Una expresion regular tambien es texto, no codigo: dentro de
+       /g\.(hist|pesoh)/ no se esta usando hist. Se distingue de una division
+       por lo que viene antes: una division va detras de un valor (nombre, )
+       o ]), y una regular detras de ( = , [ : ! & | ? { ; o del principio. */
+    if (c === '/') {
+      let j = fuera.length - 1;
+      while (j >= 0 && /\s/.test(fuera[j])) j--;
+      const antes = j >= 0 ? fuera[j] : '';
+      if (antes === '' || '(=,[:!&|?{;+-*%<>~^'.includes(antes)) {
+        i++;
+        while (i < n && src[i] !== '/' && src[i] !== '\n') { if (src[i] === '\\') i++; i++; }
+        if (src[i] === '/') { i++; while (i < n && /[a-z]/.test(src[i])) i++; fuera += ' '; continue; }
+        /* no cerraba en la misma linea: era una division, se deja */
+      }
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      const cierra = c; i++;
+      while (i < n && src[i] !== cierra) { if (src[i] === '\\') i++; i++; }
+      i++; fuera += ' '; continue;
+    }
+    fuera += c; i++;
+  }
+  return fuera;
+}
+
 /* Cosas del lenguaje y del navegador que siempre estan. */
 const DE_SIEMPRE = new Set(['if','for','while','switch','catch','return','typeof','function','new',
   'String','Number','Boolean','Array','Object','JSON','Math','Date','Promise','RegExp','Error','Set','Map',
@@ -164,13 +204,9 @@ for (const f of MODULOS) {
     /* se quitan comentarios y textos entre comillas dobles; las simples NO,
        porque en castellano aparecen como apostrofe y comerselas se traga
        codigo de verdad. Eso fue justo lo que me hizo perder TRIL. */
-    const codigo = crudo.replace(/\/\*[\s\S]*?\*\//g, ' ')
-      .replace(/\/\/[^\n]*/g, ' ')
-      .replace(/"(?:[^"\\]|\\.)*"/g, ' ')
-      /* fuera las propias lineas de import: ahi los nombres aparecen porque
-         se estan importando, no porque se usen. Con `DIAS as DIAC` el nombre
-         que de verdad se usa luego es DIAC. */
-      .replace(/import[^;]*;/g, ' ');
+    /* fuera las lineas de import: ahi los nombres aparecen porque se estan
+       importando, no porque se usen. Con `DIAS as DIAC` el que se usa es DIAC. */
+    const codigo = soloCodigo(crudo).replace(/import[^;]*;/g, ' ');
     const tiene = new Set();
     for (const m of crudo.matchAll(/import\s*\{([^}]*)\}/g))
       for (const x of m[1].split(',')) { const n = x.trim().split(/\s+as\s+/).pop().trim(); if (n) tiene.add(n); }
@@ -215,6 +251,66 @@ for (const f of MODULOS) {
    Estas no miran errores de sintaxis sino que la estructura siga siendo la
    que se decidio. Se revisan con busqueda de texto a proposito: si alguien
    las rompe, la prueba avisa antes de que el problema llegue a la pagina. */
+
+/* Usar algo que vive DENTRO de otro modulo pero que ese modulo no exporta.
+   No da error de sintaxis ni salta al cargar: revienta recien cuando esa
+   linea corre, y como suele estar dentro de un try, no se ve nada. Paso con
+   DIETA, que vive en comida.js sin exportarse y app.js la leia: durante la
+   sincronizacion el texto salia vacio y nadie se enteraba. */
+{
+  const declara = new Map();   /* nombre -> [archivos donde se declara] */
+  const exporta2 = new Map();  /* archivo -> Set de lo que exporta */
+  const cuerpo = new Map();
+  for (const f of MODULOS) {
+    const crudo = readFileSync(en(f), 'utf8');
+    const limpio = crudo
+      .replace(/"(?:[^"\\]|\\.)*"/g, '""').replace(/'(?:[^'\\]|\\.)*'/g, "''")
+      .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
+    cuerpo.set(f, { crudo, limpio });
+    const ex = new Set();
+    for (const m of crudo.matchAll(/export\s*\{([^}]*)\}/g))
+      for (const x of m[1].split(',')) { const n = x.trim().split(/\s+as\s+/).pop().trim(); if (n) ex.add(n); }
+    for (const m of crudo.matchAll(/export\s+(?:var|let|const|function)\s+([A-Za-z_$][\w$]*)/g)) ex.add(m[1]);
+    for (const m of crudo.matchAll(/export\s+(?:var|let|const)\s+([^;\n]*)/g))
+      for (const x of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)/g)) ex.add(x[1]);
+    exporta2.set(f, ex);
+    /* solo lo declarado en la raiz del archivo, sin indentar */
+    for (const m of limpio.matchAll(/^(?:export\s+)?(?:var|let|const|function)\s+([A-Za-z_$][\w$]*)/gm)) {
+      if (!declara.has(m[1])) declara.set(m[1], []);
+      declara.get(m[1]).push(f);
+    }
+  }
+  const culpables = [];
+  for (const f of MODULOS) {
+    const { crudo, limpio } = cuerpo.get(f);
+    const mio = new Set();
+    for (const m of limpio.matchAll(/function\s+([A-Za-z_$][\w$]*)/g)) mio.add(m[1]);
+    /* var a, b=1, c  declara los tres, no solo el primero */
+    for (const m of limpio.matchAll(/\b(?:var|let|const)\s+([^;\n]*)/g))
+      for (const x of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)/g)) mio.add(x[1]);
+    /* los parametros tambien son suyos: construyeEscena(cv) declara cv */
+    for (const m of limpio.matchAll(/function[^(]*\(([^)]*)\)/g))
+      for (const x of m[1].split(',')) { const n = x.trim().split(/[=\s]/)[0].trim(); if (n) mio.add(n); }
+    for (const m of limpio.matchAll(/\(?\s*([A-Za-z_$][\w$]*)\s*\)?\s*=>/g)) mio.add(m[1]);
+    for (const m of limpio.matchAll(/catch\s*\(\s*([A-Za-z_$][\w$]*)/g)) mio.add(m[1]);
+    for (const m of limpio.matchAll(/\{([^}]*)\}\s*=[^=]/g))
+      for (const x of m[1].split(',')) { const n = x.trim().split(/[:=\s]/).pop().trim(); if (n) mio.add(n); }
+    for (const m of crudo.matchAll(/import\s*\{([^}]*)\}\s*from/g))
+      for (const x of m[1].split(',')) { const n = x.trim().split(/\s+as\s+/).pop().trim(); if (n) mio.add(n); }
+    for (const m of crudo.matchAll(/import\s*\*\s*as\s+([A-Za-z_$][\w$]*)/g)) mio.add(m[1]);
+    const sinClaves = limpio.replace(/(?<![\w.$])([A-Za-z_$][\w$]*)\s*:/g, ':');
+    for (const m of sinClaves.matchAll(/(?<![\w.$])([A-Za-z_$][\w$]*)(?![\w$])/g)) {
+      const n = m[1];
+      if (mio.has(n) || DE_SIEMPRE.has(n)) continue;
+      const donde = (declara.get(n) || []).filter((o) => o !== f);
+      if (!donde.length) continue;                       /* no vive en ningun modulo: no es este fallo */
+      if (donde.some((o) => exporta2.get(o).has(n))) continue;  /* alguno si lo exporta */
+      culpables.push(`${f} usa ${n}, que vive en ${donde[0]} sin exportarse`);
+    }
+  }
+  r.revisa('no se usa nada que otro modulo tenga guardado para si',
+    culpables.length === 0, [...new Set(culpables)].join('; '));
+}
 
 /* A una variable que viene de un import NO se le puede asignar: el modulo es
    estricto y tira "Assignment to constant variable". El problema es que casi
