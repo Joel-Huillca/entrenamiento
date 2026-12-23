@@ -88,4 +88,33 @@ r.revisa('un ano entero de lunes en la zona mas al este', anio === '0', anio + '
   r.revisa('nadie saca una fecha con toISOString', malos.length === 0, malos.join(', '));
 }
 
+/* 5. Y que nadie vuelva a escribir la conversion a mano. Ya iban cinco copias:
+      today y dayAgo en app.js, isoDe, hoyISO en espejo.js, y dkey, que estaba
+      escondida entre las funciones de la racha y hacia exactamente lo mismo.
+      Cada copia es una oportunidad de que una quede distinta de las otras. */
+{
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const malos = [];
+  /* Lo que se busca es armar el formato AAAA-MM-DD a mano, o sea getFullYear
+     pegado a un guion y despues getMonth. No vale cualquier uso de esas dos:
+     navegar los meses del calendario, sacar el dia del ano o armar una fecha
+     para un archivo de calendario son usos legitimos y distintos. */
+  const PATRON = /getFullYear\(\)\s*\+\s*["'`]-/;
+  const mira = (carpeta) => {
+    for (const f of readdirSync(join(RAIZ, carpeta), { withFileTypes: true })) {
+      const rel = carpeta + '/' + f.name;
+      if (f.isDirectory()) { mira(rel); continue; }
+      if (!f.name.endsWith('.js')) continue;
+      if (rel === 'js/nucleo/fechas.js') continue;        /* el original */
+      if (rel === 'js/entrada.js') continue;              /* script clasico, no puede importar */
+      const c = readFileSync(join(RAIZ, rel), 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ');
+      if (PATRON.test(c)) malos.push(rel);
+    }
+  };
+  mira('js');
+  r.revisa('nadie arma la fecha a mano fuera de nucleo/fechas.js',
+    malos.length === 0, malos.join(', '));
+}
+
 process.exit(r.cierra() ? 0 : 1);

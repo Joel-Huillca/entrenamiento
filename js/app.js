@@ -27,7 +27,11 @@ import { DKEY, DNAME, NM, SESS, APOSE, RESTS, INC, SEMANAS } from './datos/plan.
 /* Las hojas que suben desde abajo. Centraliza abrir, cerrar, Escape y el
    boton atras del telefono, que antes estaban repetidos hoja por hoja. */
 import * as HOJAS from './ui/hojas.js';
+import { pestanaActiva, esActiva, ponPestana } from './ui/pestanas.js';
 import { iniciales, ponFoto } from './ui/foto.js';
+import { celebra, conSonido } from './ui/avisos.js';
+/* Quien usa la app y lo que se calcula con eso. Sin DOM. */
+import { misEj, guardaMis, ONB, guardaOnb, metaProt, esMujer, edadUso, avisoEdad, nivelSugerido, usuarioNom } from './nucleo/persona.js';
 import { FOOD, MEALS } from './datos/alimentos.js';
 import { INK, ILUS } from './datos/dibujos.js';
 import { GUIAS, FRASES } from './datos/textos.js';
@@ -330,41 +334,7 @@ alGuardar(function(k){ try{ESPEJO.marca(k)}catch(e){} });
 try{window.ESPEJO=ESPEJO}catch(e){}
 
 
-/* ejercicios propios del perfil */
-function misEj(){try{return JSON.parse(LSget("g.mis")||"[]")||[]}catch(e){return []}}
-function guardaMis(a){LSset("g.mis",JSON.stringify(a))}
-/* ---------- datos de la persona (primeros pasos) ---------- */
-var ONB=(function(){try{return JSON.parse(LSget("g.onb")||"null")||{}}catch(e){return {}}})();
-function guardaOnb(){try{LSset("g.onb",JSON.stringify(ONB))}catch(e){}}
-/* 1,6 a 2,2 g por kilo es el rango con respaldo para ganar musculo (Morton 2018). Usamos 1,9. */
-function metaProt(){
- var kg=Number(ONB.peso)||0;
- if(!(kg>=30&&kg<=250))return 150;
- return Math.max(80,Math.min(220,Math.round(kg*1.9/5)*5));
-}
-function esMujer(){return ONB.sexo==="m"}
-/* La edad si cambia cosas, y hasta ahora no cambiaba ninguna.
-   - Menos de 18: la meta se muestra como referencia y no como deber. Contar
-     gramos a esa edad es justo lo que la evidencia desaconseja.
-   - 65 o mas: la misma cantidad rinde menos si va toda junta (resistencia
-     anabolica). Lo que sirve es repartirla: unos 0,4 g por kilo en cada una
-     de 3 comidas (Moore 2015; revision 2023 en Nutrients).
-   La cifra diaria no cambia: 1,9 g por kilo sigue dentro del rango con
-   respaldo a cualquier edad adulta. Lo que cambia es el consejo. */
-function edadUso(){var e=Number(ONB.edad);return (e>=5&&e<=110)?e:0}
-function avisoEdad(){
- var e=edadUso(); if(!e)return "";
- if(e<18)return "Tienes "+e+". A tu edad rinde mucho m\u00e1s comer variado y suficiente que contar gramos: toma la meta como referencia, no como obligaci\u00f3n. Si entrenas en serio, que la revise un nutricionista.";
- if(e>=65){
-  var kgp=Number(ONB.peso)||0, pm=kgp?Math.round(kgp*0.4/5)*5:0;
-  return "Desde los 65 el cuerpo responde menos a la prote\u00edna, as\u00ed que toda junta rinde menos. Rep\u00e1rtela en 3 comidas"+(pm?(" de unos "+pm+" g cada una"):"")+".";
- }
- return "";
-}
-/* Partir en el nivel mas alto a los 14 o a los 70 no es ambicion, es como se
-   lesiona la gente. Solo es una sugerencia la primera vez: tu eleccion manda. */
-function nivelSugerido(){var e=edadUso();return (e&&(e<16||e>=65))?1:2}
-function usuarioNom(){return LSget("g.user")||""}
+/* Los datos de la persona y sus calculos se mudaron a nucleo/persona.js */
 /* Dos fotos distintas y una sola ranura: la de Google se guardaba encima de
    la que subia el usuario, asi que el selector de foto no servia de nada si
    entrabas con Google. Ahora cada una tiene su sitio. Manda la propia, que
@@ -1375,7 +1345,10 @@ var IC={
  jaula:'<path d="M4 20h16M7.5 16.5l3.5-5 3 3 5.5-7.5"/><circle cx="7.5" cy="16.5" r="1.3"/><circle cx="11" cy="11.5" r="1.3"/><circle cx="14" cy="14.5" r="1.3"/>'
 };
 var TABS=[["hoy","Hoy"],["mover","Mover"],["cuerpo","Cuerpo"],["comida","Comida"],["jaula","Progreso"]];
-var nav=document.getElementById("nav"),curTab="hoy";
+var nav=document.getElementById("nav");
+/* La pestana activa vive en ui/pestanas.js para que las pantallas puedan
+   preguntarla sin importar de app.js, que esta por encima de ellas. */
+
 TABS.forEach(function(t){
  var b=document.createElement("button");b.type="button";b.dataset.t=t[0];
  b.setAttribute("aria-pressed",t[0]==="hoy"?"true":"false");
@@ -1425,7 +1398,7 @@ var moverPintado=false;
 function go(t){ if(t==="jaula"){try{pintaProgreso()}catch(e){}try{cargaAmigos()}catch(e){}}
  if(t==="mover"||t==="cuerpo"){try{window.__muestraCtrl&&window.__muestraCtrl()}catch(e){}}
  
- curTab=t;
+ ponPestana(t);
  var ps=document.querySelectorAll(".pane");
  for(var i=0;i<ps.length;i++)ps[i].classList.toggle("on",ps[i].id==="p-"+t);
  var bs=nav.querySelectorAll("button");
@@ -1563,30 +1536,16 @@ function subHoy(){
  var s=plan(selDay);return DNAME[selDay]+" · "+s.t;
 }
 /* ---------- premio al completar algo ---------- */
-var _fTmr=0;
-function celebra(tit,sub,emo){
- var f=document.getElementById("fiesta");if(!f)return;
- document.getElementById("fEm").innerHTML=emo||"&#128293;";
- document.getElementById("fTit").textContent=tit;
- document.getElementById("fSub").textContent=sub||"";
- f.classList.remove("sale");f.hidden=false;
- try{navigator.vibrate&&navigator.vibrate([24,70,24,70,120])}catch(e){}
- try{beep&&beep()}catch(e){}
- clearTimeout(_fTmr);
- _fTmr=setTimeout(cierraFiesta,2900);
- f.onclick=cierraFiesta;
-}
-function cierraFiesta(){
- var f=document.getElementById("fiesta");if(!f||f.hidden)return;
- clearTimeout(_fTmr);f.classList.add("sale");
- setTimeout(function(){f.hidden=true;f.classList.remove("sale")},420);
-}
+/* La tarjeta de celebracion se mudo a ui/avisos.js. El sonido se le pasa
+   desde aqui porque el generador de tonos vive con el audio de la app. */
+try{ conSonido(beep) }catch(e){}
 
 /* ---------- racha ---------- */
 function hist(){try{return JSON.parse(LSget("g.hist")||"[]")||[]}catch(e){return []}}
 function marcaDia(d){var h=hist();if(h.indexOf(d)<0){h.push(d);if(h.length>500)h=h.slice(-500);LSset("g.hist",JSON.stringify(h))}}
 function borraDia(d){var h=hist(),i=h.indexOf(d);if(i>=0){h.splice(i,1);LSset("g.hist",JSON.stringify(h))}}
-function dkey(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+/* dkey hacia exactamente lo mismo que isoDe de nucleo/fechas.js: era la
+   quinta copia de convertir una fecha a texto. Ahora se usa isoDe. */
 function racha(){
  var set={},n=0,i=0;hist().forEach(function(d){set[d]=1});
  if(!set[dayAgo(0)]){if(!set[dayAgo(1)])return 0;i=1}
@@ -1647,7 +1606,7 @@ function renderRacha(){
  ["L","M","M","J","V","S","D"].forEach(function(d){h+='<span>'+d+'</span>'});
  for(i=0;i<hueco;i++)h+='<i class="vac"></i>';
  for(i=1;i<=dias;i++){
-  var d=new Date(y,m,i),k=dkey(d),cls="";
+  var d=new Date(y,m,i),k=isoDe(d),cls="";
   var tocable="";
   if(calVista==="cuidado"){
    var cu=cuidadoDe(k); if(cu===3)cuenta++;
@@ -3895,7 +3854,7 @@ function pintaUsuario(){
    var v=parseFloat(el.value);
    if(v>=mn&&v<=mx){ONB[k]=v}else if(el.value===""){delete ONB[k]}else{return}
    guardaOnb();nota();try{renderProt()}catch(e){}
-   try{if(curTab==="comida")document.getElementById("tSub").textContent=metaProt()+" g de proteína al día"}catch(e){}
+   try{if(esActiva("comida"))document.getElementById("tSub").textContent=metaProt()+" g de proteína al día"}catch(e){}
   });
  }
  liga(iE,"edad",12,99);liga(iA,"alt",120,230);liga(iP,"peso",30,250);
@@ -3950,7 +3909,7 @@ window.__onbListo=function(){
  pintaUsuario();pintaCuenta();
  try{renderProt()}catch(e){}
  try{window.pintaDatos&&window.pintaDatos()}catch(e){}
- try{document.getElementById("tSub").textContent=(curTab==="hoy")?subHoy():(curTab==="comida"?(metaProt()+" g de proteína al día"):HEAD[curTab][1])}catch(e){}
+ try{document.getElementById("tSub").textContent=(esActiva("hoy"))?subHoy():(esActiva("comida")?(metaProt()+" g de proteína al día"):HEAD[pestanaActiva()][1])}catch(e){}
 };
 pintaUsuario();pintaCuenta();
 
@@ -4020,7 +3979,7 @@ function renderProt(){
   if(ae){ae.textContent=tx;ae.hidden=!tx}
  }catch(e){}
  var sub=document.getElementById("tSub");
- if(sub&&curTab==="comida")sub.textContent=meta+" g de proteína al día";
+ if(sub&&esActiva("comida"))sub.textContent=meta+" g de proteína al día";
  pintaTarjetas();
 }
 function pintaComido(){
@@ -4348,9 +4307,9 @@ function pintaSueno(){
  var g=document.getElementById("grafSue"),dias=["D","L","M","M","J","V","S"],gh="",tot=0,cn=0;
  for(i=6;i>=0;i--){
   var d=new Date();d.setDate(d.getDate()-i);
-  var v=Number(S.g(sueKey(dkey(d)))||0);
+  var v=Number(S.g(sueKey(isoDe(d)))||0);
   if(v){tot+=v;cn++}
-  gh+='<div class="b'+(dkey(d)===sueDia?" edit":"")+'" data-dia="'+dkey(d)+'">'
+  gh+='<div class="b'+(isoDe(d)===sueDia?" edit":"")+'" data-dia="'+isoDe(d)+'">'
    +lunaSue(v)+'<em>'+(v||"")+'</em><i class="'+(v?"":"cero")+'" style="height:'+(v?Math.round(v/10*66):2)+'%"></i><span>'+dias[d.getDay()]+'</span></div>';
  }
  if(g)g.innerHTML=gh;
@@ -4477,7 +4436,7 @@ function pintaSemanas(){
  var gh="",mx=1,filas=[];
  for(i=7;i>=0;i--){
   var ini=new Date(lun);ini.setDate(ini.getDate()-i*7);var c=0;
-  for(j=0;j<7;j++){var d=new Date(ini);d.setDate(d.getDate()+j);if(set[dkey(d)])c++}
+  for(j=0;j<7;j++){var d=new Date(ini);d.setDate(d.getDate()+j);if(set[isoDe(d)])c++}
   if(c>mx)mx=c;filas.push([ini,c]);
  }
  filas.forEach(function(f){
@@ -4549,7 +4508,7 @@ if(RM){playing=false;playB.innerHTML="&#9654;";frame(1)}
 var DUR=2200,HOLD=520,CYC=2*(DUR+HOLD),last=0;
 (function loop(){
  requestAnimationFrame(loop);
- if(!playing||cur.hold||curTab!=="mover")return;
+ if(!playing||cur.hold||!esActiva("mover"))return;
  var nw=Date.now();if(nw-last<22)return;last=nw;
  var ms=nw%CYC,t;
  if(ms<HOLD)t=0;else if(ms<HOLD+DUR)t=(ms-HOLD)/DUR;else if(ms<2*HOLD+DUR)t=1;else t=1-(ms-2*HOLD-DUR)/DUR;
