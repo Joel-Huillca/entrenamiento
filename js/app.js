@@ -11,9 +11,11 @@ import { ESPEJO, fotoParaSubir } from './nucleo/espejo.js';
    repartidas por el proyecto y una usaba UTC, que corre el dia para
    quien vive al este de Greenwich. Ver nucleo/fechas.js. */
 /* Los nombres de los musculos y su traduccion. Dato puro, sin logica. */
-import { ABS, ADU, ANC, ANTE, BIC, BRAQ, BRQR, CUAD, DANT, DLAT, DORSAL, DPOS, ELEV, ERE, GEM, GMAX, GMED, INFRA, ISQ, OBL, PEC, PECC, PECM, PECS, PSOAS, QL, ROMB, SERR, SOL, SUBESC, SUPRA, TIB, TMAY, TMEN, TRANS, TRAPI, TRAPM, TRAPS, TRI, TRIL, J, ES } from './datos/musculos.js';
+import { ABS, ADU, ANC, ANTE, BIC, BRAQ, BRQR, CUAD, DANT, DLAT, DORSAL, DPOS, ELEV, ERE, GEM, GMAX, GMED, INFRA, ISQ, OBL, PEC, PECC, PECM, PECS, PSOAS, QL, ROMB, SERR, SOL, SUBESC, SUPRA, TIB, TMAY, TMEN, TRANS, TRAPI, TRAPM, TRAPS, TRI, TRIL, J, ES, MUS, MB, MPOS, XMUS, A3DE } from './datos/musculos.js';
 /* Los catalogos de ejercicios y sus posturas. Dato puro. */
 import { EST, EJ, PORMUS, EX, EXBY, CASA, EQ_NOM } from './datos/ejercicios.js';
+/* Como se reparte la semana. Dato puro. */
+import { DKEY, DNAME, NM, SESS, APOSE, RESTS, INC, SEMANAS } from './datos/plan.js';
 import { DIAS as DIAC, MESES as MESC, isoDe, today, dayAgo, lunesDe,
          weekStart, thisWeek, proximoLunes, diaMes, diaNom, fechaHoy
        } from './nucleo/fechas.js';
@@ -1280,12 +1282,7 @@ function pose(p){
   window.__probe=o}}catch(e){window.__probe={err:String(e)}}
 }
 
-var MPOS={hombro:[["LeftArm",0,0,0],["RightArm",0,0,0]],pecho:[["Spine2",0,4,10]],
- dorsal:[["Spine1",-11,2,-9],["Spine1",11,2,-9]],trapecio:[["Neck",0,-4,-8]],
- biceps:[["LeftForeArm",0,6,6],["RightForeArm",0,6,6]],triceps:[["LeftForeArm",0,6,-7],["RightForeArm",0,6,-7]],
- abdomen:[["Spine",0,6,10]],gluteo:[["Hips",-8,-2,-10],["Hips",8,-2,-10]],
- cuadriceps:[["LeftLeg",0,18,7],["RightLeg",0,18,7]],isquios:[["LeftLeg",0,18,-8],["RightLeg",0,18,-8]],
- gemelo:[["LeftFoot",0,18,-7],["RightFoot",0,18,-7]]};
+/* MPOS se mudo a datos/musculos.js */
 var _v=new THREE.Vector3();
 function glow(list){
  var n=0;
@@ -1448,41 +1445,7 @@ function styleRow(el,on){
 
 onReady.push(snapshot);
 
-var MUS=[
-{k:"hombro",v:-26,n:"Deltoides (hombro)",w:"El casquete redondo que corona el brazo.",
- d:"Levanta el brazo hacia los lados, al frente y hacia arriba.",e:"Elevaciones laterales · Press militar · Press de hombros",
- why:"Es el que levanta cualquier cosa por encima de la cabeza. Mantenerlo fuerte es lo que cuida el hombro con los años."},
-{k:"pecho",v:0,n:"Pectoral",w:"La placa ancha del frente, bajo la clavícula.",
- d:"Empuja hacia adelante y junta los brazos.",e:"Press de piso · Flexiones",
- why:"Es el que empuja: una puerta pesada, el suelo al levantarte, un coche cuesta arriba."},
-{k:"dorsal",v:180,n:"Dorsal ancho",w:"El abanico grande de la espalda, justo bajo la axila.",
- d:"Tira los brazos hacia abajo y hacia el cuerpo.",e:"Jalón al pecho · Remo con barra · Remo en polea",
- why:"Sostiene la espalda cuando cargas o tiras de algo. Es el que evita que los hombros se vayan adelante."},
-{k:"trapecio",v:180,n:"Trapecio",w:"La zona entre el cuello y los hombros, y el centro de la espalda alta.",
- d:"Sube los hombros y junta los omóplatos.",e:"Encogimientos · Face pull · Remo",
- why:"Da volumen al cuello y es el que te sostiene los hombros atrás. Postura."},
-{k:"biceps",v:0,n:"Bíceps",w:"El bulto del frente del brazo.",
- d:"Dobla el codo.",e:"Curl · Jalón al pecho · Remo",
- why:"Acerca las cosas al cuerpo: una bolsa, una caja, un niño en brazos."},
-{k:"triceps",v:180,n:"Tríceps",w:"Toda la parte de atrás del brazo.",
- d:"Estira el codo.",e:"Extensión en polea · Press militar · Press de piso",
- why:"Son dos tercios del grosor del brazo, bastante más que el bíceps. Si quieres brazos, es acá."},
-{k:"abdomen",v:0,n:"Abdomen",w:"La franja del frente, entre las costillas y la cadera.",
- d:"Flexiona el tronco y aguanta firme la cintura.",e:"Plancha · Elevación de rodillas",
- why:"Es el cinturón que protege la espalda baja en todo lo demás que hagas."},
-{k:"gluteo",v:180,n:"Glúteo",w:"El músculo grande de la cadera, por detrás.",
- d:"Empuja la cadera hacia adelante y te endereza.",e:"Sentadilla · Peso muerto rumano · Zancadas",
- why:"Es el músculo más fuerte del cuerpo y el que te sostiene derecho de pie."},
-{k:"cuadriceps",v:0,n:"Cuádriceps",w:"Todo el frente del muslo.",
- d:"Estira la rodilla.",e:"Sentadilla · Zancadas",
- why:"Es el que te levanta de la silla y te sube las escaleras. El primero que se pierde si dejas de usarlo."},
-{k:"isquios",v:180,n:"Isquiotibiales",w:"La parte de atrás del muslo.",
- d:"Dobla la rodilla y lleva la cadera hacia atrás.",e:"Peso muerto rumano",
- why:"Es donde debes sentir el tirón en el rumano. Si lo sientes en la espalda, lo haces mal."},
-{k:"gemelo",v:180,n:"Gemelos",w:"El bulto de atrás de la pierna, bajo la rodilla.",
- d:"Te pone en punta de pie.",e:"Sentadilla · Zancadas · Tu partido",
- why:"Te sostienen en cada paso y en cada subida. Trabajan solos cuando caminas."}
-];
+/* MUS se mudo a datos/musculos.js */
 
 
 
@@ -1555,45 +1518,14 @@ var CFG={
  en:{r:"hooks",w:"Lo más pesado que puedas sostener: acá sí van tus discos grandes.",k:"Saca la barra de los ganchos y quédate de pie, brazos colgando."}
 };
 var RM=false;try{RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
-var NM={lun:"Lunes",mar:"Martes",mie:"Miércoles",vie:"Viernes"};
-var MB={};MUS.forEach(function(m){MB[m.k]=m});
+/* MB se mudo a datos/musculos.js */
 
 
 /* ---------- almacenamiento ---------- */
 /* todo lo que se guarda pasa por el perfil activo */
 /* S viene de nucleo/almacen.js */
 
-var DKEY=["lun","mar","mie","jue","vie","sab","dom"],DNAME={lun:"Lun",mar:"Mar",mie:"Mié",jue:"Jue",vie:"Vie",sab:"Sáb",dom:"Dom"};
-var SESS={
- lun:{t:"Empuje",s:"Pecho · Hombros · Tríceps",m:"35 min",x:[["pm",4,"6-8"],["pp",3,"8-10"],["el",4,"12-15"],["et",3,"10-12"],["pl",3,"40 seg"]]},
- mar:{t:"Tracción",s:"Espalda · Postura · Bíceps",m:"35 min",x:[["ja",4,"6-10"],["rb",4,"8-10"],["rp",3,"10-12"],["fp",3,"15"],["cu",3,"10-12"]]},
- mie:{t:"Piernas y core",s:"Corto, pero no opcional",m:"25 min",x:[["se",4,"8"],["rm",3,"10"],["za",3,"10 por pierna"],["er",3,"12"]]},
- jue:{t:"Descanso",rest:"El músculo no crece mientras entrenas, crece hoy. Si quieres moverte, camina 20 o 30 minutos. Nada de pesas."},
- vie:{t:"Hombros y brazos",s:"Corto y específico",m:"35 min",x:[["ph",3,"8-10"],["el",4,"12-15"],["pa",3,"15"],["en",3,"12"],["cu",3,"12"]]},
- sab:{t:"Movimiento libre",rest:"Una hora de lo que te guste: caminar, nadar, bicicleta, bailar, una cancha. El corazón no distingue de qué se trata, solo cuenta que te muevas."},
- dom:{t:"Descanso",rest:"Sin pesas. El cuerpo repara el trabajo de la semana hoy, no mientras entrenas. Si te mueves, que sea suave."}
-};
-var APOSE={
- pm:[{sh:72,el:-98},{sh:148,el:-8}],
- pp:[{sh:62,el:-92},{sh:72,el:-6}],
- el:[{sh:2},{sh:80}],
- et:[{sh:14,el:-112},{sh:12,el:-6}],
- pl:[{hp:8,dy:12},{hp:8,dy:12}],
- ja:[{sh:152,el:-14},{sh:74,el:-96}],
- rb:[{sh:12,el:-12,dy:10},{sh:22,el:-92,dy:10}],
- rp:[{sh:40,el:-8},{sh:16,el:-88}],
- fp:[{sh:88,el:-18},{sh:92,el:-96}],
- cu:[{el:-4},{el:-104}],
- se:[{},{dy:52,kn:-22,hp:10}],
- rm:[{},{dy:26,hp:6}],
- za:[{},{dy:40,kn:-18}],
- er:[{sh:150,el:-6},{sh:150,el:-6,hp:-58,kn:-62}],
- ph:[{sh:74,el:-96},{sh:146,el:-10}],
- pa:[{sh:14,el:-16,dy:10},{sh:76,el:-16,dy:10}],
- en:[{},{sy:9}]
-};
-var RESTS={pm:120,pp:110,se:150,rm:130,rb:120,ja:110,za:120,en:90,ph:110,rp:100,cu:75,el:60,et:75,fp:60,pa:60,pl:60,er:70};
-var INC={el:1,fp:1,pa:1,er:0,pl:0};
+/* DKEY, DNAME, NM, SESS, APOSE, RESTS, INC y SEMANAS se mudaron a datos/plan.js */
 
 /* ====== fusión: músculos del atlas + ejercicios nuevos ====== */
 (function(){
@@ -1812,7 +1744,7 @@ var chips=document.getElementById("dayChips"),sessBox=document.getElementById("s
    tiene por que calzar con la semana de nadie: hay quien libra el lunes y
    quien trabaja el sabado. GIRO corre el plan entero para que el descanso
    caiga donde la persona pueda. El orden no cambia, solo se desplaza. */
-var DKEY7=["lun","mar","mie","jue","vie","sab","dom"];
+/* DKEY era el mismo arreglo que DKEY con otro nombre: ahora se usa DKEY */
 /* ---- el dia de descanso ----
    Se puede cambiar cuando quieras, pero el cambio entra el lunes siguiente.
    Si entrara al instante, a mitad de semana el plan se correria debajo de lo
@@ -1832,13 +1764,7 @@ var DKEY7=["lun","mar","mie","jue","vie","sab","dom"];
    las mismas claves del plan. Estan escritas a mano y no calculadas, porque
    lo que importa es que los dias de pesas queden separados, y eso no sale de
    repartir numeros a ojo. */
-var SEMANAS={
- 1:["lun","mar","mie","sab","vie","sab","dom"],
- 2:["lun","mar","mie","jue","vie","sab","dom"],
- 3:["lun","mar","jue","mie","dom","vie","dom"],
- 4:["lun","jue","mar","dom","mie","dom","dom"],
- 5:["lun","jue","dom","mar","dom","dom","dom"]
-};
+/* SEMANAS se mudo a datos/plan.js */
 var DESCMIN=1, DESCMAX=5, DESCREC=2;
 /* Si no anotaste nada esta semana no hay nada que se pueda descuadrar, asi
    que el cambio entra al tiro. Es el caso de quien recien empieza o de quien
@@ -1899,7 +1825,7 @@ var GIRO=(function(){
  }catch(e){return 0}
 })();
 function plan(d){
- var i=DKEY7.indexOf(d);
+ var i=DKEY.indexOf(d);
  if(i<0)return SESS[d];
  /* GIRO corre la semana entera para que el descanso caiga donde la persona
     pueda; SEMANAS decide que trae cada dia segun cuantos descansos eligio. */
@@ -2195,7 +2121,7 @@ sessBox.addEventListener("input",function(ev){
 var vB=new Viewer(document.getElementById("heroB"));views(document.getElementById("vwB"),vB);
 var picker=document.getElementById("picker"),exi=document.getElementById("exi2"),
     scrub=document.getElementById("scrub"),playB=document.getElementById("play"),cur=EX[0],playing=true;
-var MB={};MUS.forEach(function(m){MB[m.k]=m});
+/* MB ya se construye en datos/musculos.js: aqui estaba repetido identico */
 function setEx(e){
  cur=e;vB.hot=e.m;
  var all=picker.querySelectorAll("button");
@@ -2274,13 +2200,7 @@ playB.addEventListener("click",function(){if(cur.hold)return;playing=!playing;pl
 /* ---------- mapa muscular ---------- */
 var mchips=document.getElementById("mchips"),minfo=document.getElementById("minfo");
 /* músculos que no se entrenan por separado pero que conviene reconocer */
-var XMUS={
- oblicuo:{n:"Oblicuos",w:"Los dos costados de la cintura.",d:"Giran el tronco y lo aguantan firme de lado.",
-  e:"Plancha · Elevación de rodillas colgado",why:"No necesitan ejercicio propio: trabajan en todo lo que cargas de pie."},
- antebrazo:{n:"Antebrazo",w:"Del codo a la muñeca.",d:"Cierra la mano y dobla la muñeca.",
-  e:"Encogimientos · Remo · Jalón al pecho",why:"Se entrena solo, con el agarre. Si se te suelta la barra antes de cansarse la espalda, ese es tu límite real."},
- lumbar:{n:"Erectores lumbares",w:"Las dos columnas a los lados de la espalda baja.",d:"Te mantienen derecho y evitan que la espalda se redondee al levantar.",
-  e:"Peso muerto rumano · Sentadilla · Remo con barra",why:"Es lo que te sostiene la postura las nueve horas que pasas sentado."}};
+/* XMUS se mudo a datos/musculos.js */
 var CURM=null,ZOOM=false;
 function anFill(){
  var d=document.createElement("div");d.innerHTML=AN.defs();
@@ -2327,19 +2247,7 @@ function anLight(box,keys,latir){
    nada al modelo 3D, porque cada uno nombra los musculos a su manera: los
    chips usan nombres cortos (pecho, gluteo) y el atlas usa los nombres
    anatomicos de sus mallas. Esto es el puente que faltaba entre los dos. */
-var A3DE={
- hombro:DANT.concat(DLAT,DPOS),
- pecho:PEC,
- dorsal:DORSAL.concat(TMAY,TMEN,ROMB),
- trapecio:TRAPS.concat(TRAPM,TRAPI),
- biceps:BIC.concat(BRAQ,BRQR),
- triceps:TRI.concat(ANC),
- abdomen:ABS.concat(OBL,TRANS),
- gluteo:GMAX.concat(GMED),
- cuadriceps:CUAD,
- isquios:ISQ,
- gemelo:GEM.concat(SOL)
-};
+/* A3DE se mudo a datos/musculos.js */
 function a3deChip(k){
  try{
   if(typeof A3==="undefined"||!A3.ready||!A3DE[k])return;
@@ -3309,19 +3217,19 @@ function pintaCuenta(){
  function pintaDesc(){
   var pend=LSget("g.giroProx"), desde=LSget("g.giroDesde");
   var efectivo=(pend!==null&&pend!=="")?Number(pend):GIRO;
-  var cae=DKEY7[(3+efectivo)%7];
+  var cae=DKEY[(3+efectivo)%7];
   if(dOps)dOps.querySelectorAll("button").forEach(function(x){
    x.setAttribute("aria-pressed",x.dataset.d===cae?"true":"false")});
   if(!dNota)return;
   var base="El plan se corre contigo: pesas, tir\u00f3n, piernas, descanso, y as\u00ed. "
    +"Cumplir el descanso tambi\u00e9n suma a tu racha.";
   if(pend!==null&&pend!==""&&Number(pend)!==GIRO){
-   dNota.innerHTML='<b>Queda tomado para el '+DLARGO[DKEY7.indexOf(cae)]+'.</b> '
+   dNota.innerHTML='<b>Queda tomado para el '+DLARGO[DKEY.indexOf(cae)]+'.</b> '
     +'Entra el lunes '+diaMes(desde)+', no hoy: as\u00ed no se te mueve lo que ya '
     +'anotaste esta semana. Tu descanso sigue siendo el '
     +DLARGO[(3+GIRO)%7]+' hasta entonces. '+base;
   }else{
-   dNota.textContent="Tu descanso largo cae el "+DLARGO[DKEY7.indexOf(cae)]+". "+base;
+   dNota.textContent="Tu descanso largo cae el "+DLARGO[DKEY.indexOf(cae)]+". "+base;
   }
  }
  if(dOps)dOps.addEventListener("click",function(e){
@@ -3330,7 +3238,7 @@ function pintaCuenta(){
      habias entrenado el martes, de pronto el martes mostraba otra sesion y lo
      anotado dejaba de cuadrar. Ahora el cambio queda tomado y entra el lunes:
      la semana en curso se respeta. */
-  var nuevo=((DKEY7.indexOf(x.dataset.d)-3)%7+7)%7;
+  var nuevo=((DKEY.indexOf(x.dataset.d)-3)%7+7)%7;
   LSset("g.giroProx",String(nuevo));
   try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
   LSset("g.giroDesde",proximoLunes());
