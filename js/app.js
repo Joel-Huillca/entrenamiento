@@ -1531,6 +1531,15 @@ function pose(p){
  MODEL.rotation.set(0,0,0); MODEL.position.set(0,0,0);
  var r=p.root||"stand";
  MODEL.rotation.x=(r==="lie")?-Math.PI/2:((r==="prone")?Math.PI/2:0);
+ /* Una flexion no se podia hacer. Boca abajo el cuerpo queda plano contra el
+    suelo y despues se apoya ahi, asi que subir y bajar era imposible: el
+    torso siempre terminaba a la misma altura y el movimiento se quedaba en
+    los brazos. Faltaba la inclinacion.
+    Arriba de una flexion el cuerpo es una linea recta de los pies a los
+    hombros, con los hombros a unos 40 sobre el suelo y un cuerpo de 175 de
+    largo: eso son unos 13 grados. Abajo, con el pecho casi tocando, son 4.
+    Con eso el cuerpo sube y baja de verdad, apoyado en manos y punta de pie. */
+ if(p.tilt)MODEL.rotation.x-=(r==="lie"?-1:1)*p.tilt*RAD;
  var fz=p.face?-1:1; if(p.face)MODEL.rotation.y=Math.PI;
  MODEL.updateMatrixWorld(true);
  var bx=new THREE.Box3().setFromObject(MODEL);
@@ -1553,12 +1562,42 @@ function pose(p){
  if(p.dy&&BONE.Hips)BONE.Hips.position.y-=p.dy/(MODEL.scale.y||1);
  MODEL.updateMatrixWorld(true);
  if(p.fy!=null){
-  ik2("LeftUpLeg","LeftLeg","LeftFoot",V3(ox+(p.fx||12),p.fy,(p.fz||0)*fz),POLE_KNEE,FLEX_MAX.pierna);
-  ik2("RightUpLeg","RightLeg","RightFoot",V3(ox-(p.fx||12),p.fy,(p.fz||0)*fz),POLE_KNEE,FLEX_MAX.pierna);
+  /* Antes los dos pies iban al mismo sitio, asi que una marcha levantaba las
+     dos piernas a la vez y el cuerpo se hundia para compensar. Cualquier
+     movimiento de una sola pierna -marcha, escalador, puente a una pierna-
+     necesita poder mover un pie sin mover el otro. */
+  var fyL=(p.fyL!=null)?p.fyL:p.fy, fyR=(p.fyR!=null)?p.fyR:p.fy;
+  var fzL=(p.fzL!=null)?p.fzL:(p.fz||0), fzR=(p.fzR!=null)?p.fzR:(p.fz||0);
+  ik2("LeftUpLeg","LeftLeg","LeftFoot",V3(ox+(p.fx||12),fyL,fzL*fz),POLE_KNEE,FLEX_MAX.pierna);
+  ik2("RightUpLeg","RightLeg","RightFoot",V3(ox-(p.fx||12),fyR,fzR*fz),POLE_KNEE,FLEX_MAX.pierna);
  }else if(r==="stand"){
   if(p.flz)FL.z+=p.flz; if(p.frz)FR.z+=p.frz;
   ik2("LeftUpLeg","LeftLeg","LeftFoot",FL,POLE_KNEE,FLEX_MAX.pierna);
   ik2("RightUpLeg","RightLeg","RightFoot",FR,POLE_KNEE,FLEX_MAX.pierna);
+ }
+ /* Una elevacion de talones no se puede hacer subiendo la cadera: la
+    cinematica inversa devuelve los pies a su sitio y el cuerpo vuelve abajo.
+    Lo que pasa de verdad es que el tobillo gira y el cuerpo sube apoyado en
+    la punta. El recorrido normal de esa flexion plantar es de unos 40 grados
+    (valores de goniometria clinica), asi que 32 es un talon bien subido sin
+    forzar. Al apoyar, la punta queda en el suelo y el resto sube solo. */
+ if(p.pf){
+  var g=Math.max(-40,Math.min(40,p.pf))*RAD, pies=["LeftFoot","RightFoot"];
+  pies.forEach(function(n){if(BONE[n])BONE[n].rotation.x+=g});
+  MODEL.updateMatrixWorld(true);
+  /* El eje local del pie no apunta igual en todos los esqueletos, y adivinar
+     el signo es como tirar una moneda. Mejor comprobarlo: en una elevacion de
+     talones el tobillo tiene que quedar POR ENCIMA de la punta. Si salio al
+     reves, se gira al otro lado y listo. Asi esto sigue funcionando aunque
+     manana se cambie el modelo por otro con el esqueleto distinto. */
+  var pt=new THREE.Vector3(), tb=new THREE.Vector3();
+  if(BONE.LeftToeBase&&BONE.LeftFoot){
+   BONE.LeftToeBase.getWorldPosition(pt); BONE.LeftFoot.getWorldPosition(tb);
+   if(tb.y-pt.y<5){
+    pies.forEach(function(n){if(BONE[n])BONE[n].rotation.x-=2*g});
+    MODEL.updateMatrixWorld(true);
+   }
+  }
  }
  var e0=p.ep||[0.2,-1,-0.25];
  ik2("LeftArm","LeftForeArm","LeftHand",V3(ox+p.hx,p.hy,p.hz*fz),V3(e0[0],e0[1],e0[2]*fz),FLEX_MAX.brazo);
@@ -1870,8 +1909,16 @@ var EX=[
  err:"Rotar los hombros en círculos. Es solo arriba y abajo.",
  a:{ua:284,fa:279,shDy:7,th:272,sh:270},b:{ua:284,fa:279,shDy:-7,th:272,sh:270}}
 ];
+/* Recorria solo las claves de A, asi que cualquier valor que apareciera solo
+   en B se perdia por el camino y el movimiento no ocurria. Costaba de ver
+   porque falla en silencio: la pose sale, pero incompleta. */
 function P2(e,t){var A=e.a,B=e.b,o={plane:e.pl,root:e.root||"stand",im:e.im,face:e.face,sup:A.sup,ep:(t<0.5?A.ep:B.ep)};
- for(var k in A){o[k]=(typeof A[k]==="number"&&typeof B[k]==="number")?A[k]+(B[k]-A[k])*t:A[k]}
+ var k;
+ for(k in A){o[k]=(typeof A[k]==="number"&&typeof B[k]==="number")?A[k]+(B[k]-A[k])*t:A[k]}
+ for(k in B){
+  if(k in o)continue;
+  o[k]=(typeof B[k]==="number")?B[k]*t:B[k];   /* lo que solo esta en B entra desde cero */
+ }
  return o}
 
 var IK3={
@@ -2048,23 +2095,23 @@ var CASA=[
   a:{hx:26,hy:140,hz:44,ep:[.6,-.4,.3]},b:{hx:24,hy:140,hz:26,ep:[.8,-.3,.1]}},
  {id:"h_talones",n:"Elevación de talones",niv:1,e:"piso",m:["gemelo"],
   p:GEM.concat(SOL),s:[],t:"Sube a la punta de los pies y baja lento. Apóyate en una pared.",
-  a:{hx:18,hy:74,hz:6,fx:11,fy:2,fz:0,ep:[.2,-1,-.2]},b:{hx:18,hy:84,hz:6,fx:11,fy:2,fz:0,ep:[.2,-1,-.2]}},
+  a:{hx:18,hy:74,hz:6,fx:11,fy:2,fz:0,pf:0,ep:[.2,-1,-.2]},b:{hx:18,hy:83,hz:6,fx:11,fy:2,fz:0,pf:32,ep:[.2,-1,-.2]}},
  {id:"h_plancharod",n:"Plancha en rodillas",niv:1,e:"piso",m:["abdomen"],
   p:TRANS.concat(ABS),s:OBL.concat(SERR),t:"Apoya las rodillas. Costillas abajo, glúteo apretado.",root:"prone",
-  a:{hx:18,hy:10,hz:-80,ln:12,ep:[.4,0,.8]},b:{hx:18,hy:10,hz:-80,ln:-2,ep:[.4,0,.8]}},
+  a:{hx:18,hy:8,hz:-80,tilt:9,ln:10,ep:[.4,0,.8]},b:{hx:18,hy:8,hz:-80,tilt:8,ln:-2,ep:[.4,0,.8]}},
  {id:"h_superman",n:"Superman",niv:1,e:"piso",m:["abdomen","gluteo"],
   p:ERE.concat(GMAX),s:ISQ.concat(TRAPM),t:"Boca abajo, levanta pecho y piernas a la vez, sin tirón.",root:"prone",
   a:{hx:30,hy:12,hz:-70,ln:0,ep:[.5,0,.6]},b:{hx:34,hy:28,hz:-66,ln:-26,ep:[.5,0,.6]}},
  {id:"h_marcha",n:"Marcha en el lugar",niv:1,e:"piso",m:["cuadriceps","abdomen"],
   p:CUAD.concat(PSOAS),s:GMAX.concat(GEM),t:"Rodillas a la altura de la cadera. Empieza con 2 minutos.",
-  a:{hx:20,hy:84,hz:14,fx:12,fy:4,fz:0,ep:[.2,-1,-.3]},b:{hx:22,hy:96,hz:20,fx:13,fy:42,fz:28,ep:[.2,-1,-.3]}},
+  a:{hx:20,hy:84,hz:14,fx:12,fy:4,fz:0,fyL:4,fzL:0,ep:[.2,-1,-.3]},b:{hx:22,hy:92,hz:20,fx:12,fy:4,fz:0,fyL:42,fzL:26,ep:[.2,-1,-.3]}},
  // ---- nivel 2: ya se mueve ----
  {id:"h_sentlibre",n:"Sentadilla libre",niv:2,e:"piso",m:["cuadriceps","gluteo"],
   p:CUAD.concat(GMAX),s:ADU.concat(ERE,SOL),t:"Pies al ancho de los hombros, baja hasta el paralelo.",
   a:{hx:18,hy:128,hz:40,dy:0,ep:[.3,-1,-.2]},b:{hx:18,hy:112,hz:46,dy:44,ep:[.3,-1,-.2]}},
  {id:"h_flexsilla",n:"Flexiones inclinadas en silla",niv:2,e:"piso",m:["pecho","triceps"],
   p:PECS.concat(TRI),s:DANT.concat(SERR,TRANS),t:"Manos en el borde de la silla. Más fácil que en el suelo.",root:"prone",
-  a:{hx:24,hy:26,hz:-84,ep:[.7,0,.5]},b:{hx:24,hy:10,hz:-84,ep:[.9,0,.3]}},
+  a:{hx:24,hy:45,hz:-84,tilt:26,ep:[.7,0,.5]},b:{hx:24,hy:45,hz:-84,tilt:17,ep:[.9,0,.3]}},
  {id:"h_fondossilla",n:"Fondos en silla",niv:2,e:"piso",m:["triceps","hombro"],
   p:TRI,s:DANT.concat(PECS),t:"Espalda a la silla, manos en el borde. Baja doblando el codo.",
   a:{hx:22,hy:56,hz:-20,dy:0,ep:[.2,-1,-.5]},b:{hx:22,hy:76,hz:-22,dy:26,ep:[.2,-1,-.6]}},
@@ -2086,10 +2133,10 @@ var CASA=[
  // ---- nivel 3: hardcore sin fierros ----
  {id:"h_flexion",n:"Flexiones completas",niv:3,e:"piso",m:["pecho","triceps"],
   p:PECS.concat(TRI),s:DANT.concat(SERR,TRANS),t:"Cuerpo en línea recta, codos a 45 grados.",root:"prone",
-  a:{hx:24,hy:22,hz:-90,ep:[.7,0,.5]},b:{hx:24,hy:8,hz:-90,ep:[.95,0,.25]}},
+  a:{hx:24,hy:7,hz:-90,tilt:13,ep:[.7,0,.5]},b:{hx:24,hy:7,hz:-90,tilt:4,ep:[.95,0,.2]}},
  {id:"h_diamante",n:"Flexiones diamante",niv:3,e:"piso",m:["triceps","pecho"],
   p:TRI,s:PECS.concat(DANT,ANC),t:"Manos juntas bajo el pecho. Todo el peso al tríceps.",root:"prone",
-  a:{hx:7,hy:22,hz:-88,ep:[.35,0,.6]},b:{hx:7,hy:8,hz:-88,ep:[.5,0,.4]}},
+  a:{hx:7,hy:7,hz:-88,tilt:13,ep:[.35,0,.6]},b:{hx:7,hy:7,hz:-88,tilt:4,ep:[.5,0,.35]}},
  {id:"h_bulgara",n:"Sentadilla búlgara en silla",niv:3,e:"piso",m:["cuadriceps","gluteo"],
   p:CUAD.concat(GMAX),s:ISQ.concat(ADU,GMED),t:"Pie de atrás sobre la silla. Brutal con una sola pierna.",
   a:{hx:16,hy:76,hz:8,dy:0,flz:30,frz:-34,ep:[.2,-1,-.2]},b:{hx:16,hy:60,hz:8,dy:36,flz:32,frz:-36,ep:[.2,-1,-.2]}},
@@ -2098,7 +2145,7 @@ var CASA=[
   a:{hx:22,hy:70,hz:30,dy:34,ep:[.3,-1,-.2]},b:{hx:34,hy:198,hz:8,dy:0,ep:[.5,-.7,0]}},
  {id:"h_pica",n:"Flexión pica",niv:3,e:"piso",m:["hombro","triceps"],
   p:DANT.concat(DLAT),s:TRI.concat(SERR,TRAPS),t:"Cadera arriba en V. Es el press militar sin fierros.",root:"prone",
-  a:{hx:22,hy:30,hz:-78,ln:40,ep:[.6,0,.5]},b:{hx:22,hy:12,hz:-72,ln:40,ep:[.8,0,.3]}},
+  a:{hx:22,hy:7,hz:-78,tilt:34,ln:40,ep:[.6,0,.5]},b:{hx:22,hy:7,hz:-74,tilt:22,ln:40,ep:[.8,0,.25]}},
  {id:"h_sentsalto",n:"Sentadilla con salto",niv:3,e:"piso",m:["cuadriceps","gluteo","gemelo"],
   p:CUAD.concat(GMAX),s:GEM.concat(SOL,ADU,ERE),t:"Baja y explota hacia arriba. Cae suave, rodilla blanda.",
   a:{hx:18,hy:96,hz:40,dy:42,ep:[.3,-1,-.2]},b:{hx:26,hy:150,hz:14,dy:0,ep:[.3,-1,-.2]}},
