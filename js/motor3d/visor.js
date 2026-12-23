@@ -13,6 +13,7 @@
 import { LSget, LSset, alGuardar } from '../nucleo/almacen.js';
 import { ESPEJO } from '../nucleo/espejo.js';
 import { A3DE, ES, MPOS } from '../datos/musculos.js';
+import { EX } from '../datos/ejercicios.js';
 import { THREE, GLTFLoader, MeshoptDecoder, mergeGeometries, deinterleaveGeometry,
          cargaTres, hayTres } from './tres.js';
 import { construyeEscena, escenaLista, scene, ren, cam, key, contacto, RK, RKP, SILLA, LIGA, LIGAP,
@@ -1012,3 +1013,74 @@ export function arrancaEstilo(){
  }catch(e){}
 }
 
+/* ---------- posturas y ajustes de cada ejercicio ----------
+   Se quedaron en app.js cuando se mudo el resto del motor, aunque son 3D
+   puro: la postura de inicio y fin de cada movimiento, y con que implemento
+   se hace. Van aqui, con lo demas que las usa. */
+/* Recorria solo las claves de A, asi que cualquier valor que apareciera solo
+   en B se perdia por el camino y el movimiento no ocurria. Costaba de ver
+   porque falla en silencio: la pose sale, pero incompleta. */
+export function P2(e,t){var A=e.a,B=e.b,o={plane:e.pl,root:e.root||"stand",im:e.im,face:e.face,sup:A.sup,ep:(t<0.5?A.ep:B.ep)};
+ var k;
+ for(k in A){o[k]=(typeof A[k]==="number"&&typeof B[k]==="number")?A[k]+(B[k]-A[k])*t:A[k]}
+ for(k in B){
+  if(k in o)continue;
+  o[k]=(typeof B[k]==="number")?B[k]*t:B[k];   /* lo que solo esta en B entra desde cero */
+ }
+ return o}
+
+export var IK3={
+ pm:[{hx:26,hy:140,hz:16,ep:[.3,-1,.35]},{hx:26,hy:198,hz:2,ep:[.3,-1,.25]}],
+ pp:[{hx:26,hy:30,hz:-118,ep:[1,-.5,0]},{hx:24,hy:64,hz:-118,ep:[1,-.4,0]}],
+ el:[{hx:24,hy:74,hz:6,ep:[.2,-1,-.3]},{hx:80,hy:142,hz:0,ep:[.2,-1,-.3]}],
+ et:[{hx:13,hy:120,hz:26,pull:0.15,ep:[.2,-1,-.5]},{hx:15,hy:88,hz:20,pull:0.95,ep:[.2,-1,-.5]}],
+ pl:[{hx:18,hy:8,hz:-96,ln:14,dy:0,ep:[.4,0,.8]},{hx:18,hy:8,hz:-96,ln:-2,dy:7,ep:[.4,0,.8]}],
+ ja:[{hx:34,hy:192,hz:18,pull:0.05,ep:[.5,-1,.2]},{hx:28,hy:134,hz:14,pull:0.95,ep:[.6,-1,-.2]}],
+ rb:[{hx:26,hy:66,hz:36,ln:55,ep:[.9,-.55,.15]},{hx:27,hy:100,hz:16,ln:55,ep:[1,-.4,-.35]}],
+ rp:[{hx:16,hy:100,hz:56,pull:0.1,ep:[.2,-1,.2]},{hx:16,hy:104,hz:12,pull:0.9,ep:[.2,-1,-.6]}],
+ fp:[{hx:18,hy:150,hz:48,pull:0.1,ep:[.3,-1,.2]},{hx:48,hy:158,hz:4,pull:0.9,ep:[.4,-1,-.4]}],
+ cu:[{hx:24,hy:74,hz:16,ep:[.15,-1,-.3]},{hx:24,hy:126,hz:26,ep:[.15,-1,-.5]}],
+ /* Sentadilla con barra. Estaba mal de dos maneras a la vez y por eso parecia
+    que no se agachaba.
+    1) Las manos iban a 150 de altura. El hombro del modelo esta a 119, asi que
+       la barra quedaba por encima de la cabeza: brazos levantados, como quien
+       se rinde, no como quien sostiene una barra en los trapecios. La barra de
+       una sentadilla trasera apoya JUSTO bajo la nuca, a la altura del hombro
+       o un pelo mas abajo: 126.
+    2) La cadera bajaba 24. La cadera esta a 72 y la rodilla a 43, asi que para
+       llegar a paralelo -que es la referencia de una sentadilla- tiene que
+       bajar unos 28, no 24. Y la barra baja lo mismo que la cadera, porque va
+       apoyada en la espalda: 126-28=98. Antes bajaba 26 con la cadera bajando
+       24, que es otra incoherencia: el torso no se estira. */
+ se:[{hx:32,hy:126,hz:-14,dy:0,ep:[.45,-1,-.7]},{hx:32,hy:98,hz:-14,dy:28,ep:[.45,-1,-.7]}],
+ rm:[{hx:24,hy:78,hz:16,ln:0,ep:[.2,-1,-.2]},{hx:24,hy:52,hz:34,ln:62,ep:[.2,-1,-.2]}],
+ za:[{hx:24,hy:74,hz:6,dy:0,flz:0,frz:0,ep:[.2,-1,-.2]},{hx:24,hy:50,hz:6,dy:26,flz:34,frz:-30,ep:[.2,-1,-.2]}],
+ er:[{hx:24,hy:213.5,hz:54.5,root:"hang",fx:13,fy:6,fz:2,ep:[.5,-1,.1]},{hx:24,hy:213.5,hz:54.5,root:"hang",fx:15,fy:58,fz:44,ep:[.5,-1,.1]}],
+ ph:[{hx:32,hy:142,hz:16,ep:[.5,-1,.2]},{hx:30,hy:200,hz:6,ep:[.4,-1,.2]}],
+ pa:[{hx:18,hy:62,hz:36,ln:62,ep:[.2,-1,.3]},{hx:74,hy:104,hz:14,ln:62,ep:[.2,-1,.1]}],
+ /* Subia 2 unidades en un cuerpo de 175: invisible. Un encogimiento de
+    verdad sube el hombro unos 4 o 5 centimetros, que aqui son 8, y en una
+    demostracion conviene que se note un poco mas que en la vida real. */
+ en:[{hx:28,hy:74,hz:20,sy:0,ep:[.1,-1,-.2]},{hx:28,hy:88,hz:20,sy:12,ep:[.1,-1,-.2]}]
+};
+EX.forEach(function(e){if(IK3[e.id]){e.a=IK3[e.id][0];e.b=IK3[e.id][1]}});
+
+export var CFG={
+ pm:{r:"hooks",w:"Empieza con la barra sola. A la tercera semana ya deberías sumar discos.",k:"Ganchos a la altura del pecho. Sacas la barra, das un paso atrás y presionas."},
+ pp:{w:"7,5 kg por mano está bien para partir."},
+ el:{w:"4 kg por mano. Tus 7,5 kg son demasiado para este: si no puedes subir sin balancearte, no está trabajando el hombro."},
+ et:{r:"ph",w:"10 a 15 kg en la polea.",k:"Engancha en la polea de arriba y ponte de pie bajo ella."},
+ pl:{w:"Solo tu peso."},
+ ja:{r:"ph",w:"20 a 25 kg en la polea.",k:"Polea de arriba. Siéntate o arrodíllate de frente a ella."},
+ rb:{r:"hooks",w:"20 kg en total para empezar.",k:"Saca la barra de los ganchos y da un paso atrás antes de inclinarte."},
+ rp:{r:"pl",w:"20 kg en la polea.",k:"Polea de abajo, sentado en el suelo con los pies apoyados."},
+ fp:{r:"ph",w:"8 a 10 kg. Es poco a propósito: acá manda la técnica.",k:"Polea de arriba, a la altura de tu cara o un poco más arriba."},
+ cu:{r:"hooks",w:"Barra con 10 a 15 kg en total.",k:"Saca la barra de los ganchos y aléjate un paso del soporte."},
+ se:{r:"hooks",w:"Barra sola las dos primeras semanas. Después sube de a 5 kg.",k:"Ganchos a la altura del pecho. Pines de seguridad justo bajo donde queda la barra en tu punto más bajo: esos pines son lo que te salva si fallas."},
+ rm:{r:"hooks",w:"20 kg. Acá pesa menos de lo que crees porque el recorrido es corto.",k:"Saca la barra de los ganchos y da un paso atrás."},
+ za:{w:"7,5 kg por mano, justo lo que tienes."},
+ er:{r:"pullup",w:"Solo tu peso.",k:"Cuélgate de la barra de dominadas de arriba."},
+ ph:{w:"7,5 kg por mano."},
+ pa:{w:"3 a 4 kg por mano. Menos de lo que te imaginas."},
+ en:{r:"hooks",w:"Lo más pesado que puedas sostener: acá sí van tus discos grandes.",k:"Saca la barra de los ganchos y quédate de pie, brazos colgando."}
+};

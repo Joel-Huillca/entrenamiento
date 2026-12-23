@@ -171,3 +171,48 @@ function mix(a,b,t){
 }
 return {svg:svg,defs:defs,setPose:setPose,mix:mix};
 })();
+
+/* ---------- encender musculos sobre el dibujo ----------
+   Estaban en app.js, pero son DOM puro y van con el SVG que pintan: poner la
+   clase .on en los trazos que tocan y hacerlos latir dos segundos para que se
+   vea CUAL tocaste. Sin esto, Mover y Cuerpo se llamaban en circulo.
+   No saben de 3D a proposito: la carpeta ui/ no lo toca. */
+export function anFill(){
+ var d=document.createElement("div");d.innerHTML=AN.defs();
+ document.body.insertBefore(d.firstChild,document.body.firstChild);
+ document.getElementById("anF").innerHTML=AN.svg("f");
+ document.getElementById("anB").innerHTML=AN.svg("b");
+ document.getElementById("amF").innerHTML=AN.svg("f");
+ document.getElementById("amB").innerHTML=AN.svg("b");
+}
+/* caja que ocupa un músculo dentro del dibujo, aunque esté espejado */
+export function anBox(sv,els){
+ var r=sv.getBoundingClientRect(); if(!r.width)return null;
+ var c=(sv.getAttribute("viewBox")||"0 0 240 560").split(/[ ,]+/).map(Number);
+ var sx=c[2]/r.width, sy=c[3]/r.height, x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,i,b;
+ for(i=0;i<els.length;i++){b=els[i].getBoundingClientRect();
+  if(!b.width&&!b.height)continue;
+  x0=Math.min(x0,c[0]+(b.left-r.left)*sx); x1=Math.max(x1,c[0]+(b.right-r.left)*sx);
+  y0=Math.min(y0,c[1]+(b.top-r.top)*sy);   y1=Math.max(y1,c[1]+(b.bottom-r.top)*sy)}
+ return x1<x0?null:[x0,y0,x1,y1];
+}
+export function anView(sv,b){
+ if(!b){sv.setAttribute("viewBox","0 0 240 560");return}
+ var p=16,x=b[0]-p,y=b[1]-p,w=b[2]-b[0]+p*2,h=b[3]-b[1]+p*2,ar=240/560,n;
+ if(w/h>ar){n=w/ar;y-=(n-h)/2;h=n}else{n=h*ar;x-=(n-w)/2;w=n}
+ sv.setAttribute("viewBox",x.toFixed(1)+" "+y.toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1));
+}
+export function anLight(box,keys,latir){
+ var c=document.getElementById(box),i,on=c.querySelectorAll(".mu.on");
+ for(i=0;i<on.length;i++)on[i].classList.remove("on");
+ var rec=c.querySelectorAll(".recien");
+ for(i=0;i<rec.length;i++)rec[i].classList.remove("recien");
+ (keys||[]).forEach(function(k){var e=c.querySelectorAll('[data-m="'+k+'"]');
+  for(var j=0;j<e.length;j++){
+   e[j].classList.add("on");
+   /* Un cuerpo entero encendido en naranja y uno con un musculo mas encendido
+      se parecen demasiado en una pantalla de telefono. El latido de dos
+      segundos es lo que hace que el usuario vea CUAL toco. */
+   if(latir){void e[j].offsetWidth;e[j].classList.add("recien")}
+  }});
+}

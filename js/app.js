@@ -33,13 +33,16 @@ import { DESC, DESCMIN, DESCMAX, DESCREC, GIRO, selDay, todayKey, ponSelDay, pon
 import { pintaNube } from './pantallas/ajustes.js';
 
 /* El motor 3D: escena, personaje, posado y visores. */
-import { A3, CHARID, CHARS, PANMODE, MODEL, APOYO, ACTIVE, cv, RAD, STYLE,
+import { A3, CFG, P2, IK3, CHARID, CHARS, PANMODE, MODEL, APOYO, ACTIVE, cv, RAD, STYLE,
          Viewer, views, styleRow, pose, loadChar, a3nom, applyStyle, arranca3D,
          aseguraEscena, snapshot, glow, charDeSexo, attach, ponContacto, ponSilla, aroLiga,
          ponChar, ponPanMode, ponEstilo, ponVisorPrincipal, arrancaEstilo } from './motor3d/visor.js';
 
+/* La pantalla Mover: el visor del movimiento, el selector y los filtros. */
+import { vB, setEx, frame, filtraNivel, filtraPorMusculo, tengo, arrancaMover } from './pantallas/mover.js';
+
 /* El cuerpo dibujado a mano en SVG, musculo por musculo. */
-import { AN } from './ui/mapa.js';
+import { AN, anFill, anBox, anView, anLight } from './ui/mapa.js';
 
 /* Avisos entre partes: quien cambia algo avisa, quien repinta escucha. */
 import { avisa, escucha } from './nucleo/eventos.js';
@@ -81,74 +84,8 @@ import { DIAS as DIAC, MESES as MESC, isoDe, today, dayAgo, lunesDe,
 /* El motor 3D (escena, personaje, posado y visores) se mudo a
    motor3d/visor.js. Lo comparten Hoy, Mover y Cuerpo. */
 /* EX se mudo a datos/ejercicios.js */
-/* Recorria solo las claves de A, asi que cualquier valor que apareciera solo
-   en B se perdia por el camino y el movimiento no ocurria. Costaba de ver
-   porque falla en silencio: la pose sale, pero incompleta. */
-function P2(e,t){var A=e.a,B=e.b,o={plane:e.pl,root:e.root||"stand",im:e.im,face:e.face,sup:A.sup,ep:(t<0.5?A.ep:B.ep)};
- var k;
- for(k in A){o[k]=(typeof A[k]==="number"&&typeof B[k]==="number")?A[k]+(B[k]-A[k])*t:A[k]}
- for(k in B){
-  if(k in o)continue;
-  o[k]=(typeof B[k]==="number")?B[k]*t:B[k];   /* lo que solo esta en B entra desde cero */
- }
- return o}
-
-var IK3={
- pm:[{hx:26,hy:140,hz:16,ep:[.3,-1,.35]},{hx:26,hy:198,hz:2,ep:[.3,-1,.25]}],
- pp:[{hx:26,hy:30,hz:-118,ep:[1,-.5,0]},{hx:24,hy:64,hz:-118,ep:[1,-.4,0]}],
- el:[{hx:24,hy:74,hz:6,ep:[.2,-1,-.3]},{hx:80,hy:142,hz:0,ep:[.2,-1,-.3]}],
- et:[{hx:13,hy:120,hz:26,pull:0.15,ep:[.2,-1,-.5]},{hx:15,hy:88,hz:20,pull:0.95,ep:[.2,-1,-.5]}],
- pl:[{hx:18,hy:8,hz:-96,ln:14,dy:0,ep:[.4,0,.8]},{hx:18,hy:8,hz:-96,ln:-2,dy:7,ep:[.4,0,.8]}],
- ja:[{hx:34,hy:192,hz:18,pull:0.05,ep:[.5,-1,.2]},{hx:28,hy:134,hz:14,pull:0.95,ep:[.6,-1,-.2]}],
- rb:[{hx:26,hy:66,hz:36,ln:55,ep:[.9,-.55,.15]},{hx:27,hy:100,hz:16,ln:55,ep:[1,-.4,-.35]}],
- rp:[{hx:16,hy:100,hz:56,pull:0.1,ep:[.2,-1,.2]},{hx:16,hy:104,hz:12,pull:0.9,ep:[.2,-1,-.6]}],
- fp:[{hx:18,hy:150,hz:48,pull:0.1,ep:[.3,-1,.2]},{hx:48,hy:158,hz:4,pull:0.9,ep:[.4,-1,-.4]}],
- cu:[{hx:24,hy:74,hz:16,ep:[.15,-1,-.3]},{hx:24,hy:126,hz:26,ep:[.15,-1,-.5]}],
- /* Sentadilla con barra. Estaba mal de dos maneras a la vez y por eso parecia
-    que no se agachaba.
-    1) Las manos iban a 150 de altura. El hombro del modelo esta a 119, asi que
-       la barra quedaba por encima de la cabeza: brazos levantados, como quien
-       se rinde, no como quien sostiene una barra en los trapecios. La barra de
-       una sentadilla trasera apoya JUSTO bajo la nuca, a la altura del hombro
-       o un pelo mas abajo: 126.
-    2) La cadera bajaba 24. La cadera esta a 72 y la rodilla a 43, asi que para
-       llegar a paralelo -que es la referencia de una sentadilla- tiene que
-       bajar unos 28, no 24. Y la barra baja lo mismo que la cadera, porque va
-       apoyada en la espalda: 126-28=98. Antes bajaba 26 con la cadera bajando
-       24, que es otra incoherencia: el torso no se estira. */
- se:[{hx:32,hy:126,hz:-14,dy:0,ep:[.45,-1,-.7]},{hx:32,hy:98,hz:-14,dy:28,ep:[.45,-1,-.7]}],
- rm:[{hx:24,hy:78,hz:16,ln:0,ep:[.2,-1,-.2]},{hx:24,hy:52,hz:34,ln:62,ep:[.2,-1,-.2]}],
- za:[{hx:24,hy:74,hz:6,dy:0,flz:0,frz:0,ep:[.2,-1,-.2]},{hx:24,hy:50,hz:6,dy:26,flz:34,frz:-30,ep:[.2,-1,-.2]}],
- er:[{hx:24,hy:213.5,hz:54.5,root:"hang",fx:13,fy:6,fz:2,ep:[.5,-1,.1]},{hx:24,hy:213.5,hz:54.5,root:"hang",fx:15,fy:58,fz:44,ep:[.5,-1,.1]}],
- ph:[{hx:32,hy:142,hz:16,ep:[.5,-1,.2]},{hx:30,hy:200,hz:6,ep:[.4,-1,.2]}],
- pa:[{hx:18,hy:62,hz:36,ln:62,ep:[.2,-1,.3]},{hx:74,hy:104,hz:14,ln:62,ep:[.2,-1,.1]}],
- /* Subia 2 unidades en un cuerpo de 175: invisible. Un encogimiento de
-    verdad sube el hombro unos 4 o 5 centimetros, que aqui son 8, y en una
-    demostracion conviene que se note un poco mas que en la vida real. */
- en:[{hx:28,hy:74,hz:20,sy:0,ep:[.1,-1,-.2]},{hx:28,hy:88,hz:20,sy:12,ep:[.1,-1,-.2]}]
-};
-EX.forEach(function(e){if(IK3[e.id]){e.a=IK3[e.id][0];e.b=IK3[e.id][1]}});
-
-var CFG={
- pm:{r:"hooks",w:"Empieza con la barra sola. A la tercera semana ya deberías sumar discos.",k:"Ganchos a la altura del pecho. Sacas la barra, das un paso atrás y presionas."},
- pp:{w:"7,5 kg por mano está bien para partir."},
- el:{w:"4 kg por mano. Tus 7,5 kg son demasiado para este: si no puedes subir sin balancearte, no está trabajando el hombro."},
- et:{r:"ph",w:"10 a 15 kg en la polea.",k:"Engancha en la polea de arriba y ponte de pie bajo ella."},
- pl:{w:"Solo tu peso."},
- ja:{r:"ph",w:"20 a 25 kg en la polea.",k:"Polea de arriba. Siéntate o arrodíllate de frente a ella."},
- rb:{r:"hooks",w:"20 kg en total para empezar.",k:"Saca la barra de los ganchos y da un paso atrás antes de inclinarte."},
- rp:{r:"pl",w:"20 kg en la polea.",k:"Polea de abajo, sentado en el suelo con los pies apoyados."},
- fp:{r:"ph",w:"8 a 10 kg. Es poco a propósito: acá manda la técnica.",k:"Polea de arriba, a la altura de tu cara o un poco más arriba."},
- cu:{r:"hooks",w:"Barra con 10 a 15 kg en total.",k:"Saca la barra de los ganchos y aléjate un paso del soporte."},
- se:{r:"hooks",w:"Barra sola las dos primeras semanas. Después sube de a 5 kg.",k:"Ganchos a la altura del pecho. Pines de seguridad justo bajo donde queda la barra en tu punto más bajo: esos pines son lo que te salva si fallas."},
- rm:{r:"hooks",w:"20 kg. Acá pesa menos de lo que crees porque el recorrido es corto.",k:"Saca la barra de los ganchos y da un paso atrás."},
- za:{w:"7,5 kg por mano, justo lo que tienes."},
- er:{r:"pullup",w:"Solo tu peso.",k:"Cuélgate de la barra de dominadas de arriba."},
- ph:{w:"7,5 kg por mano."},
- pa:{w:"3 a 4 kg por mano. Menos de lo que te imaginas."},
- en:{r:"hooks",w:"Lo más pesado que puedas sostener: acá sí van tus discos grandes.",k:"Saca la barra de los ganchos y quédate de pie, brazos colgando."}
-};
-var RM=false;try{RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+/* Las posturas de cada ejercicio (P2, IK3, CFG) se mudaron a motor3d/visor.js. */
+/* Habia aqui un segundo var RM identico al de mas abajo, sin usar. */
 /* MB se mudo a datos/musculos.js */
 
 
@@ -274,6 +211,8 @@ EX.forEach(function(e){var st=e.est||"", rk=e.rk||(CFG[e.id]||{}).r;
 })();
 /* EXBY se mudo a datos/ejercicios.js */
 try{window.EX=EX;window.EXBY=EXBY}catch(e){}
+/* El catalogo ya esta entero: recien ahora Mover puede pintar su selector. */
+arrancaMover();
 /* kg() se mudo a ui/numeros.js */
 EX.forEach(function(e){var old=S.g("joel.w."+e.id);if(old&&!S.g("g.w."+e.id))S.s("g.w."+e.id,old)});
 
@@ -682,136 +621,14 @@ sessBox.addEventListener("click",function(ev){
 sessBox.addEventListener("input",function(ev){
  var id=ev.target.dataset&&ev.target.dataset.wi;if(id)S.s("g.w."+id,ev.target.value)});
 
-/* ---------- visor de movimientos ---------- */
-
-var vB=new Viewer(document.getElementById("heroB"));views(document.getElementById("vwB"),vB);
-var picker=document.getElementById("picker"),exi=document.getElementById("exi2"),
-    scrub=document.getElementById("scrub"),playB=document.getElementById("play"),cur=EX[0],playing=true;
-/* MB ya se construye en datos/musculos.js: aqui estaba repetido identico */
-/* sinPintar: deja el ejercicio elegido y toda la ficha escrita, pero no
-   dibuja. Al arrancar la app se usa asi, porque dibujar es lo que construye
-   la escena 3D entera y al abrir no estas mirando el visor: estas en el
-   portal o en Hoy. El dibujo ocurre cuando abres la pestana Mover. */
-function setEx(e,sinPintar){
- cur=e;vB.hot=e.m;
- var all=picker.querySelectorAll("button");
- for(var i=0;i<all.length;i++)all[i].setAttribute("aria-pressed",all[i].dataset.i===e.id?"true":"false");
- var cf=CFG[e.id]||{};vB.rack=cf.r||e.rk||null;
- document.getElementById("hnB").textContent=e.n;
- document.getElementById("hwB").textContent=e.m.map(function(k){return MB[k].n.split(" (")[0]}).join(" \u00b7 ");
- exi.innerHTML='<div class="works">'
-  +e.m.map(function(k){return "<span>"+MB[k].n.split(" (")[0]+"</span>"}).join("")+'</div>'
-  +'<p class="cue2">'+e.cue+'</p><div class="err2"><b>Error típico:</b> '+e.err+'</div>'
-  +(cf.k?'<div class="rk"><b>En el soporte:</b> '+cf.k+'</div>':'')
-  +(cf.w?'<div class="rk"><b>Peso para empezar:</b> '+cf.w+'</div>':'');
-  scrub.disabled=!!e.hold;
- anLight("anMov",e.m);
- if(A3&&A3.ready&&e.p)A3.setEx(e.p,e.s);
-
- document.getElementById("anWork").innerHTML=
-  e.m.map(function(k){return "<span>"+MB[k].n.split(" (")[0]+"</span>"}).join("");
- APAIR=APOSE[e.id]||[{},{}];
- /* Para pruebas/poses.mjs: que ejercicio esta abierto y si es de aguantar.
-    Solo se llena si alguien encendio la sonda; en uso normal no existe. */
- try{if(window.__probe)window.__ej={id:e.id,hold:!!e.hold,root:e.root||"stand"}}catch(_e){}
- vB.setView((e.root==="lie"||e.root==="prone")?-62:-26);
- var b=picker.querySelector('[data-i="'+e.id+'"]');if(b&&b.scrollIntoView)b.scrollIntoView({block:"nearest"});
- if(sinPintar)return;
- frame(e.hold?1:0);
-}
-var APAIR=[{},{}],anMovEl=null;
-function frame(t){
- vB.pose=P2(cur,t);vB.draw();scrub.value=Math.round(t*1000);
- if(!anMovEl)anMovEl=document.getElementById("anMov");
- if(anMovEl)AN.setPose(anMovEl,AN.mix(APAIR[0],APAIR[1],t));
-}
-/* El boton "ver los ejercicios de este musculo" saltaba a Mover y abria UN
-   ejercicio. Desde fuera eso no se distingue de no haber hecho nada: la lista
-   seguia mostrandolos todos, asi que parecia que el filtro no existia.
-   Ahora la lista se achica de verdad y arriba sale de que musculo es, con
-   su manera de salir. */
-var FILTM=null;
-function pintaPicker(){
- picker.innerHTML="";
- var vistos=0;
- EX.forEach(function(e){
-  if(FILTM&&e.m.indexOf(FILTM)<0)return;
-  vistos++;
-  var b=document.createElement("button");b.type="button";b.textContent=e.n;
-  b.dataset.i=e.id;b.setAttribute("aria-pressed",(cur&&cur.id===e.id)?"true":"false");
-  b.addEventListener("click",function(){setEx(e)});
-  picker.appendChild(b);
- });
- var av=document.getElementById("filtroMus");
- if(av){
-  if(FILTM&&MB[FILTM]){
-   av.hidden=false;
-   av.innerHTML='<span>Solo <b>'+MB[FILTM].n.split(" (")[0]+'</b> \u00b7 '
-    +vistos+(vistos===1?" ejercicio":" ejercicios")+'</span>'
-    +'<button type="button" id="filtroX">ver todos</button>';
-   var fx=document.getElementById("filtroX");
-   if(fx)fx.addEventListener("click",function(){FILTM=null;pintaPicker()});
-  }else av.hidden=true;
- }
- return vistos;
-}
-function filtraPorMusculo(k){
- FILTM=k;
- var n=pintaPicker();
- if(!n){FILTM=null;pintaPicker();return 0}
- /* abre el primero del filtro, que es lo que la persona vino a ver */
- for(var i=0;i<EX.length;i++)if(EX[i].m.indexOf(k)>=0){setEx(EX[i]);break}
- try{picker.scrollTop=0;picker.scrollLeft=0}catch(e){}
- return n;
-}
-pintaPicker();
-scrub.addEventListener("input",function(){playing=false;playB.innerHTML="&#9654;";frame(scrub.value/1000)});
-playB.addEventListener("click",function(){if(cur.hold)return;playing=!playing;playB.innerHTML=playing?"&#10074;&#10074;":"&#9654;"});
-
+/* La pantalla Mover (visor del movimiento, selector y filtros) se mudo a
+   pantallas/mover.js. */
 /* ---------- mapa muscular ---------- */
 var mchips=document.getElementById("mchips"),minfo=document.getElementById("minfo");
 /* músculos que no se entrenan por separado pero que conviene reconocer */
 /* XMUS se mudo a datos/musculos.js */
 var CURM=null,ZOOM=false;
-function anFill(){
- var d=document.createElement("div");d.innerHTML=AN.defs();
- document.body.insertBefore(d.firstChild,document.body.firstChild);
- document.getElementById("anF").innerHTML=AN.svg("f");
- document.getElementById("anB").innerHTML=AN.svg("b");
- document.getElementById("amF").innerHTML=AN.svg("f");
- document.getElementById("amB").innerHTML=AN.svg("b");
-}
-/* caja que ocupa un músculo dentro del dibujo, aunque esté espejado */
-function anBox(sv,els){
- var r=sv.getBoundingClientRect(); if(!r.width)return null;
- var c=(sv.getAttribute("viewBox")||"0 0 240 560").split(/[ ,]+/).map(Number);
- var sx=c[2]/r.width, sy=c[3]/r.height, x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,i,b;
- for(i=0;i<els.length;i++){b=els[i].getBoundingClientRect();
-  if(!b.width&&!b.height)continue;
-  x0=Math.min(x0,c[0]+(b.left-r.left)*sx); x1=Math.max(x1,c[0]+(b.right-r.left)*sx);
-  y0=Math.min(y0,c[1]+(b.top-r.top)*sy);   y1=Math.max(y1,c[1]+(b.bottom-r.top)*sy)}
- return x1<x0?null:[x0,y0,x1,y1];
-}
-function anView(sv,b){
- if(!b){sv.setAttribute("viewBox","0 0 240 560");return}
- var p=16,x=b[0]-p,y=b[1]-p,w=b[2]-b[0]+p*2,h=b[3]-b[1]+p*2,ar=240/560,n;
- if(w/h>ar){n=w/ar;y-=(n-h)/2;h=n}else{n=h*ar;x-=(n-w)/2;w=n}
- sv.setAttribute("viewBox",x.toFixed(1)+" "+y.toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1));
-}
-function anLight(box,keys,latir){
- var c=document.getElementById(box),i,on=c.querySelectorAll(".mu.on");
- for(i=0;i<on.length;i++)on[i].classList.remove("on");
- var rec=c.querySelectorAll(".recien");
- for(i=0;i<rec.length;i++)rec[i].classList.remove("recien");
- (keys||[]).forEach(function(k){var e=c.querySelectorAll('[data-m="'+k+'"]');
-  for(var j=0;j<e.length;j++){
-   e[j].classList.add("on");
-   /* Un cuerpo entero encendido en naranja y uno con un musculo mas encendido
-      se parecen demasiado en una pantalla de telefono. El latido de dos
-      segundos es lo que hace que el usuario vea CUAL toco. */
-   if(latir){void e[j].offsetWidth;e[j].classList.add("recien")}
-  }});
-}
+/* anFill, anBox, anView y anLight se mudaron a ui/mapa.js. */
 /* El atlas 3D de la pestana Cuerpo se veia todo blanco por mucho que se
    tocara un musculo. No lo rompio ningun cambio reciente: nunca estuvo
    conectado. Los chips encendian la figura plana (anStage) y nadie le decia
@@ -885,326 +702,7 @@ function pinchZoom(host){
 
 
 
-/* ---------- con jaula / solo mancuernas ---------- */
-(function(){
- var box=document.getElementById("rkOpts"); if(!box)return;
- function pinta(){var bs=box.querySelectorAll("button"),i;
-  for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",(bs[i].dataset.rk==="1")===JAULA?"true":"false")}
- pinta();
- box.addEventListener("click",function(e){
-  var b=e.target.closest&&e.target.closest("button"); if(!b||!b.dataset.rk)return;
-  ponJaula(b.dataset.rk==="1");
-  pinta();
-  if(typeof cur!=="undefined"&&cur)setEx(cur);
- });
-})();
-
-/* la pista del visor se apaga sola para no taparse con el título */
-(function(){var h=document.getElementById("hint3d"); if(!h)return;
- var t=setTimeout(function(){h.classList.add("ido")},4200);
- ["pointerdown","wheel","touchstart"].forEach(function(ev){
-  document.addEventListener(ev,function(){clearTimeout(t);h.classList.add("ido")},{once:true,passive:true})});
-})();
-
-
-/* ---------- dónde entrenas y a qué nivel ---------- */
-/* ---------- favoritos: se marcan manteniendo apretado, sin botones a la vista ---------- */
-var FAV=(function(){try{var a=JSON.parse(LSget("g.fav")||"[]");return Array.isArray(a)?a:[]}catch(e){return []}})();
-function esFav(id){return FAV.indexOf(id)>=0}
-function pintaFav(){
- var ps=document.querySelectorAll("#picker button"),i;
- for(i=0;i<ps.length;i++)ps[i].classList.toggle("fav",esFav(ps[i].dataset.i));
- var ch=document.querySelector("#estRow button[data-e='fav']");
- if(ch)ch.style.display=FAV.length?"":"none";
- var tip=document.getElementById("favTip");
- if(tip)tip.textContent=FAV.length
-   ? (FAV.length===1?"1 favorito. Mantén apretado para quitarlo o marcar otro."
-                    :FAV.length+" favoritos. Mantén apretado para quitar o marcar otro.")
-   : "Mantén apretado un ejercicio para dejarlo en favoritos.";
-}
-function cambiaFav(id){
- if(!id)return;
- var i=FAV.indexOf(id);
- if(i>=0)FAV.splice(i,1); else FAV.push(id);
- if(FAV.length>60)FAV=FAV.slice(-60);
- LSset("g.fav",JSON.stringify(FAV));
- try{navigator.vibrate&&navigator.vibrate(13)}catch(e){}
- pintaFav();
-}
-
-/* ---------- lo que tienes: si no lo tienes, no te lo muestro ---------- */
-/* EQ_NOM se mudo a datos/ejercicios.js */
-var EQUIPO=(function(){try{var o=JSON.parse(LSget("g.equipo")||"null");
-  return (o&&typeof o==="object")?o:null}catch(e){return null}})();
-function tengo(est){
- if(!est||est==="piso")return true;
- if(!EQUIPO)return true;        /* mientras no toques nada, se ve todo */
- return EQUIPO[est]!==false;
-}
-/* LUGAR y NIVEL se mudaron a nucleo/persona.js, con ponLugar() y ponNivel(). */
-var NIVNOTA={
- 1:"Para partir de cero. La OMS recomienda empezar con poco y subir de a poco: 1 a 2 series de 8 a 12 repeticiones, 2 días a la semana.",
- 2:"El punto en que la mayoría avanza: 2 a 3 series de 8 a 12 repeticiones, 3 días a la semana, más 150 minutos de caminata o cardio repartidos en la semana.",
- 3:"Todo el catálogo, sin filtro. 3 series o más, trabajando cerca del fallo, con 3 o más días de fuerza a la semana."};
-function filtraNivel(){
- var ps=document.querySelectorAll("#picker button"),i,vis=0;
- for(i=0;i<ps.length;i++){
-  var e=EXBY[ps[i].dataset.i]; if(!e){continue}
-  var esCasa=!!e.casa, mio=!!e.mio;
-  var okLugar = mio || (LUGAR==="casa" ? esCasa : (!esCasa && tengo(e.est)));
-  var okNivel = mio || ((e.niv||2)<=NIVEL);
-  ps[i].dataset.fuera = (okLugar&&okNivel)?"":"1";
-  if(okLugar&&okNivel)vis++;
- }
- if(window.__filtraEst){var a=document.querySelector("#estRow button[aria-pressed='true']");
-  window.__filtraEst(a?a.dataset.e:"todo")}
- return vis;
-}
-(function(){
- var lb=document.getElementById("lugarOpts"), nb=document.getElementById("nivelOpts"), nn=document.getElementById("nivNota");
- function pinta(){
-  if(lb)lb.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===LUGAR?"true":"false")});
-  if(nb)nb.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.v===NIVEL?"true":"false")});
-  if(nn)nn.textContent=NIVNOTA[NIVEL]||"";
- }
- if(lb)lb.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");
-  if(!b||!b.dataset.l)return; ponLugar(b.dataset.l); pinta();
-  try{window.__pintaEquipo&&window.__pintaEquipo()}catch(e2){}
-  filtraNivel(); saltaSiOculto()});
- if(nb)nb.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");
-  if(!b||!b.dataset.v)return; ponNivel(b.dataset.v); pinta(); filtraNivel(); saltaSiOculto()});
-
- /* El objetivo se elegia una sola vez al entrar y despues quedaba preso.
-    Las metas cambian: se cambia aqui, como todo lo demas. Y cambiarlo mueve
-    algo de verdad, la guia de comida, en vez de quedar de adorno. */
- var ob=document.getElementById("objOpts"), on2=document.getElementById("objNota");
- var OBJNOTA={masa:"La gu\u00eda de comida se pone en Subir masa.",
-              peso:"La gu\u00eda de comida se pone en Bajar grasa.",
-              tono:"Sin cambios en la comida: tonificar es entrenar fuerte y comer parejo.",
-              fuerza:"Sin cambios en la comida: la fuerza se trabaja con series cortas y pesadas."};
- function pintaObj(){
-  if(ob)ob.querySelectorAll("button").forEach(function(b){
-   b.setAttribute("aria-pressed",b.dataset.o===(ONB.obj||"")?"true":"false")});
-  if(on2)on2.textContent=ONB.obj?(OBJNOTA[ONB.obj]||""):"Elige para qu\u00e9 entrenas. Puedes cambiarlo cuando quieras.";
- }
- if(ob)ob.addEventListener("click",function(e){
-  var b=e.target.closest&&e.target.closest("button");
-  if(!b||!b.dataset.o)return;
-  ONB.obj=b.dataset.o; guardaOnb(); pintaObj();
-  if(b.dataset.o==="masa"||b.dataset.o==="peso"){
-   try{ponGuia(b.dataset.o)}catch(e2){}
-  }
- });
- pintaObj();
- window.pintaObjetivo=pintaObj;
- pinta();
-})();
-function saltaSiOculto(){
- try{
-  var b=document.querySelector("#picker button[data-i='"+(cur&&cur.id)+"']");
-  if(b&&b.dataset.fuera!=="1")return;
-  var v=document.querySelector("#picker button:not([data-fuera='1'])");
-  if(v)v.click();
- }catch(e){}
-}
-/* ---------- filtro por estación en el selector ---------- */
-(function(){
- var row=document.getElementById("estRow"); if(!row)return;
- var ORD=["todo","fav","pa","pb","dom","bar","mn","pal","piso","liga"];
- var NOM={todo:"Todos",fav:"\u2605 Favoritos",pa:"Polea alta",pb:"Polea baja",dom:"Dominadas",bar:"Barra",mn:"Mancuernas",pal:"Palanca",piso:"Piso",liga:"Ligas"};
- var hay={}; EX.forEach(function(e){if(e.est)hay[e.est]=1});
- function filtra(k){
-  var bs=row.querySelectorAll("button"),i;
-  for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.e===k?"true":"false");
-  var ps=document.querySelectorAll("#picker button");
-  for(i=0;i<ps.length;i++){var e=EXBY[ps[i].dataset.i];
-   var fuera = ps[i].dataset.fuera==="1";
-   var pasa = (k==="todo") || (k==="fav" ? esFav(ps[i].dataset.i) : (e&&e.est===k));
-   ps[i].classList.toggle("vacio", fuera || !pasa)}
- }
- ORD.forEach(function(k){
-  if(k!=="todo"&&k!=="fav"&&!hay[k])return;
-  var b=document.createElement("button");b.type="button";b.textContent=NOM[k];b.dataset.e=k;
-  b.setAttribute("aria-pressed",k==="todo"?"true":"false");
-  b.addEventListener("click",function(){filtra(k)});
-  row.appendChild(b)});
- window.__filtraEst=filtra;
- pintaFav();
-})();
-
-/* ---------- el cuadro de lo que tienes, en Ajustes ---------- */
-(function(){
- var g=document.getElementById("eqGrid"), nota=document.getElementById("eqNota"),
-     lab=document.getElementById("eqLab");
- if(!g)return;
- var hay={}; EX.forEach(function(e){if(e.est&&e.est!=="piso"&&!e.casa)hay[e.est]=1});
- var orden=["bar","mn","dom","pa","pb","liga","pal"].filter(function(k){return hay[k]});
- function cuantos(){
-  var n=0;
-  EX.forEach(function(e){
-   if(e.casa||e.mio)return;
-   if((e.niv||2)>NIVEL)return;
-   if(tengo(e.est))n++;
-  });
-  return n;
- }
- function pinta(){
-  var ve = (LUGAR==="equipo");
-  g.style.display   = ve?"":"none";
-  lab.style.display = ve?"":"none";
-  nota.style.display= ve?"":"none";
-  if(!ve)return;
-  g.innerHTML=orden.map(function(k){
-   return '<button type="button" data-q="'+k+'" aria-pressed="'+(tengo(k)?"true":"false")+'">'
-    +'<i>✓</i>'+EQ_NOM[k]+'</button>';
-  }).join("");
-  var n=cuantos();
-  nota.textContent="Desmarca lo que no tienes y esos ejercicios dejan de aparecer. "
-   +(n?("Con lo marcado te quedan "+n+" ejercicios."):"Marca algo o no te queda ninguno.");
- }
- g.addEventListener("click",function(ev){
-  var b=ev.target.closest&&ev.target.closest("button[data-q]"); if(!b)return;
-  if(!EQUIPO){EQUIPO={};orden.forEach(function(k){EQUIPO[k]=true})}
-  var k=b.dataset.q;
-  EQUIPO[k]=!(EQUIPO[k]!==false);
-  LSset("g.equipo",JSON.stringify(EQUIPO));
-  pinta(); filtraNivel(); saltaSiOculto();
- });
- window.__pintaEquipo=pinta;
- pinta();
-})();
-
-/* ---------- mantener apretado un ejercicio para marcarlo favorito ---------- */
-(function(){
- var pk=document.getElementById("picker"); if(!pk)return;
- var t=0, largo=false, cual=null;
- pk.addEventListener("pointerdown",function(ev){
-  var b=ev.target.closest&&ev.target.closest("button[data-i]"); if(!b)return;
-  cual=b.dataset.i; largo=false;
-  clearTimeout(t);
-  t=setTimeout(function(){largo=true;cambiaFav(cual)},480);
- });
- function suelta(){clearTimeout(t)}
- pk.addEventListener("pointerup",suelta);
- pk.addEventListener("pointercancel",suelta);
- pk.addEventListener("pointerleave",suelta);
- /* si fue apretón largo, el toque no debe además cambiar de ejercicio */
- pk.addEventListener("click",function(ev){
-  if(largo){largo=false;ev.stopPropagation();ev.preventDefault()}
- },true);
-})();
-
-/* el visor se mide solo: ocupa lo que sobra en cada celular */
-(function(){
- /* el visor manda: se queda grande y lo demás baja con el scroll */
- function mide(){
-  var pane=document.getElementById("p-mover");
-  if(!pane||!pane.classList.contains("on"))return;
-  var vh=(window.visualViewport?visualViewport.height:innerHeight);
-  var act=Math.max(300,Math.min(620,Math.round(vh*0.50)));
-  document.documentElement.style.setProperty("--visorh",act+"px");
-  try{if(!document.getElementById("heroB").hidden){vB.resize();vB.draw()}}catch(e){}
-  try{if(window.A3&&A3.ready){A3.resize();A3.draw()}}catch(e){}
- }
- window.__mide=mide;
- addEventListener("resize",mide);
- if(window.visualViewport)visualViewport.addEventListener("resize",mide);
- setTimeout(mide,180); setTimeout(mide,900);
-})();
-
-/* ---------- perfiles y ejercicios propios ---------- */
-(function(){
- var MUSOP=[["pecho","Pecho"],["dorsal","Dorsal"],["hombro","Hombro"],["biceps","Bíceps"],
-   ["triceps","Tríceps"],["trapecio","Trapecio"],["abdomen","Abdomen"],["cuadriceps","Cuádriceps"],
-   ["isquios","Isquios"],["gluteo","Glúteo"],["gemelo","Gemelo"]];
- var ATL={pecho:["Clavicular head of pectoralis major muscle","Sternocostal head of pectoralis major muscle","(Abdominal part of pectoralis major muscle)"],
-  dorsal:["Latissimus dorsi muscle","Teres major muscle"],
-  hombro:["Clavicular part of deltoid muscle","Acromial part of deltoid muscle","Scapular spinal part of deltoid muscle"],
-  biceps:["Long head of biceps brachii","Short head of biceps brachii","Brachialis muscle"],
-  triceps:["Long head of triceps brachii","Lateral head of triceps brachii","Medial head of triceps brachii"],
-  trapecio:["Descending part of trapezius muscle","Transverse part of trapezius muscle","Ascending part of trapezius muscle"],
-  abdomen:["Rectus abdominis muscle","External abdominal oblique muscle","Transversus abdominis muscle"],
-  cuadriceps:["Rectus femoris muscle","Vastus lateralis muscle","Vastus medialis muscle"],
-  isquios:["Long head of biceps femoris","Semitendinosus muscle","Semimembranosus muscle"],
-  gluteo:["Gluteus maximus muscle","Gluteus medius muscle"],
-  gemelo:["Medial head of gastrocnemius","Lateral head of gastrocnemius","Soleus muscle"]};
- var sel={};
- function pintaPerfiles(){
-  var box=document.getElementById("pfOpts"); if(!box)return;
-  box.innerHTML="";
-  PERFILES.forEach(function(n){
-   var b=document.createElement("button");b.type="button";b.textContent=n;
-   b.setAttribute("aria-pressed",n===perfilActual()?"true":"false");
-   b.addEventListener("click",function(){
-    if(n===perfilActual())return;
-    cambiaPerfil(n);
-   });
-   box.appendChild(b)});
- }
- function pintaMis(){
-  var box=document.getElementById("misLista"); if(!box)return;
-  var a=misEj(); box.innerHTML="";
-  if(!a.length){box.innerHTML='<div class="vacia">Todavía no agregas ninguno.</div>';return}
-  a.forEach(function(e,i){
-   var d=document.createElement("div");d.className="it";
-   var det=[]; if(e.kg)det.push(e.kg+" kg"); if(e.ser&&e.rep)det.push(e.ser+"x"+e.rep);
-   d.innerHTML='<b></b><small></small><button type="button" aria-label="Quitar">&#10005;</button>';
-   d.querySelector("b").textContent=e.n;
-   d.querySelector("small").textContent=det.join(" · ");
-   d.querySelector("button").addEventListener("click",function(){
-    var l=misEj(); l.splice(i,1); guardaMis(l); pintaMis();
-   });
-   box.appendChild(d)});
- }
- var estSel=document.getElementById("miEst");
- if(estSel){ Object.keys(EST).forEach(function(k){
-   var o=document.createElement("option");o.value=k;o.textContent=EST[k].n;estSel.appendChild(o)}) }
- var musBox=document.getElementById("miMus");
- if(musBox){ MUSOP.forEach(function(o){
-   var b=document.createElement("button");b.type="button";b.textContent=o[1];b.dataset.m=o[0];
-   b.setAttribute("aria-pressed","false");
-   b.addEventListener("click",function(){
-    sel[o[0]]=!sel[o[0]]; b.setAttribute("aria-pressed",sel[o[0]]?"true":"false")});
-   musBox.appendChild(b)}) }
- var add=document.getElementById("miAdd");
- if(add)add.addEventListener("click",function(){
-  var nom=(document.getElementById("miNom").value||"").trim();
-  var ms=Object.keys(sel).filter(function(k){return sel[k]});
-  if(!nom||!ms.length){alert("Ponle nombre y marca al menos un músculo.");return}
-  var l=misEj();
-  l.push({n:nom,e:estSel?estSel.value:"mn",m:ms,
-   kg:+document.getElementById("miKg").value||0,
-   ser:+document.getElementById("miSer").value||0,
-   rep:+document.getElementById("miRep").value||0});
-  guardaMis(l); pintaMis();
-  document.getElementById("miNom").value="";
-  musBox.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed","false")});
-  sel={};
-  alert("Listo. Vuelve a abrir la app para verlo en Mover.");
- });
- var nuevo=document.getElementById("pfAdd");
- if(nuevo)nuevo.addEventListener("click",function(){
-  var n=(document.getElementById("pfNew").value||"").trim();
-  if(!n)return;
-  cambiaPerfil(n);
- });
- pintaPerfiles(); pintaMis();
- try{filtraNivel();saltaSiOculto()}catch(e){}
- window.__ATLMUS=ATL;
-})();
-/* ---------- pestañas de la pantalla Mover ---------- */
-(function(){
- var tabs=document.getElementById("mTabs"),box=document.getElementById("mBox");
- if(!tabs||!box)return;
- function pick(m){
-  var bs=tabs.querySelectorAll("button"),ps=box.querySelectorAll(".mpan"),i;
-  for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.m===m?"true":"false");
-  for(i=0;i<ps.length;i++)ps[i].classList.toggle("on",ps[i].dataset.m===m);
- }
- tabs.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(b&&b.dataset.m){pick(b.dataset.m);if(window.__mide)setTimeout(window.__mide,30)}});
- window.__mtab=pick;
-})();
-
+/* Los filtros y los ejercicios propios se mudaron a pantallas/mover.js. */
 /* ---------- el atlas 3D también vive en el módulo Cuerpo ---------- */
 function a3cuerpo(){
  var host=document.getElementById("a3cuerpo"); if(!host)return;
@@ -1581,23 +1079,7 @@ try{
  if(window.requestIdleCallback)requestIdleCallback(function(){cargaTres()},{timeout:4000});
  else setTimeout(function(){cargaTres()},1200);
 }catch(e){ setTimeout(function(){cargaTres()},1200) }
-var RM=false;try{RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
-if(RM){playing=false;playB.innerHTML="&#9654;";frame(1)}
-/* El movimiento se veia duro por tres cosas a la vez: iba a 29 cuadros por
-   segundo, cada repeticion duraba 1,7 segundos y la curva de velocidad era
-   cuadratica, que frena y acelera de golpe en el medio. Ahora va a unos 45
-   cuadros, la repeticion dura 2,2 segundos -mas cerca de una repeticion de
-   verdad- y la curva es de seno, que entra y sale suave. Asi la articulacion
-   se alcanza a ver doblarse en vez de pasar de una punta a la otra. */
-var DUR=2200,HOLD=520,CYC=2*(DUR+HOLD),last=0;
-(function loop(){
- requestAnimationFrame(loop);
- if(!playing||cur.hold||!esActiva("mover"))return;
- var nw=Date.now();if(nw-last<22)return;last=nw;
- var ms=nw%CYC,t;
- if(ms<HOLD)t=0;else if(ms<HOLD+DUR)t=(ms-HOLD)/DUR;else if(ms<2*HOLD+DUR)t=1;else t=1-(ms-2*HOLD-DUR)/DUR;
- frame(0.5-0.5*Math.cos(Math.PI*t));
-})();
+/* El bucle de animacion se mudo a pantallas/mover.js, con playing y cur. */
 
 /* ---------- arranque de la nube ----------
    Si hay cuenta: se baja lo que falte y se sube lo de aqui. Si no hay,
