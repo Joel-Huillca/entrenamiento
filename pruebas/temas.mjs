@@ -8,7 +8,7 @@
    solo escribia lo que el tema define, nunca borraba, asi que un color del
    tema anterior se quedaba pegado al cambiar.
    Uso:  node pruebas/temas.mjs */
-import { abre, BASE, esperaA, informe } from './comun.mjs';
+import { abre, BASE, esperaA, espera, informe } from './comun.mjs';
 
 const TEMAS = ['noche', 'dia', 'titanio', 'aurora', 'lino', 'cielo', 'rosa'];
 const MINIMO = 4.5;
@@ -70,6 +70,21 @@ try {
   const vidrio = await pg.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue('--glass').trim());
   r.revisa('las barras translucidas tienen fondo', !!vidrio && vidrio !== 'var(--glass)', vidrio);
+
+  /* Elegir un tema se guarda solo, sin boton. Si al tocarlo no se mueve nada
+     en pantalla, se siente como que la app no te escucho, asi que el boton de
+     abajo tiene que decir "Guardado". La llamada al destello estaba fuera del
+     click, en el bucle que crea los botones, y encima antes de que la funcion
+     existiera: no destellaba nunca. */
+  await pg.evaluate(() => { const b = document.getElementById('cogB'); if (b) b.click(); });
+  await espera(700);
+  const botonAntes = await pg.evaluate(() => (document.getElementById('cogX') || {}).textContent || '');
+  await pg.evaluate(() => { const bs = document.querySelectorAll('#thOpts button'); if (bs[2]) bs[2].click(); });
+  await espera(400);
+  const botonDespues = await pg.evaluate(() => (document.getElementById('cogX') || {}).textContent || '');
+  r.revisa('elegir un tema avisa que quedo guardado',
+    /Guardado/.test(botonDespues) && botonAntes !== botonDespues,
+    `${botonAntes} -> ${botonDespues}`);
 
   r.revisa('sin errores de javascript', errores.length === 0, errores.join(' | '));
 } finally {

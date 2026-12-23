@@ -197,6 +197,66 @@ for (const f of MODULOS) {
    que se decidio. Se revisan con busqueda de texto a proposito: si alguien
    las rompe, la prueba avisa antes de que el problema llegue a la pagina. */
 
+/* Todo avisa("x") tiene que tener alguien con escucha("x"), y al reves.
+   Es el fallo silencioso tipico de este patron: alguien renombra el aviso en
+   un lado, el otro lado deja de enterarse y no revienta nada, simplemente la
+   pantalla no se repinta y nadie sabe por que. */
+{
+  const todos = [];
+  const mira = (carpeta) => {
+    for (const d of readdirSync(en(carpeta), { withFileTypes: true })) {
+      const rel = carpeta + '/' + d.name;
+      if (d.isDirectory()) { mira(rel); continue; }
+      if (!d.name.endsWith('.js')) continue;
+      /* eventos.js es quien DEFINE avisa y escucha: su propio texto los
+         nombra y se contaria a si mismo */
+      if (rel === 'js/nucleo/eventos.js') continue;
+      todos.push([rel, readFileSync(en(rel), 'utf8')]);
+    }
+  };
+  mira('js');
+  const saca = (fn) => {
+    const s = new Set();
+    for (const [, src] of todos) {
+      for (const m of src.matchAll(new RegExp(fn + '\\s*\\(\\s*["\']([^"\']+)["\']', 'g'))) {
+        s.add(m[1]);
+      }
+    }
+    return s;
+  };
+  const avisados = saca('avisa');
+  const escuchados = saca('escucha');
+  const sinOyente = [...avisados].filter(x => !escuchados.has(x));
+  const sinEmisor = [...escuchados].filter(x => !avisados.has(x));
+  r.revisa('todo aviso tiene quien lo escuche', sinOyente.length === 0,
+    sinOyente.length ? 'nadie escucha: ' + sinOyente.join(', ') : `(${[...avisados].join(', ')})`);
+  r.revisa('nadie escucha un aviso que no existe', sinEmisor.length === 0,
+    sinEmisor.join(', '));
+}
+
+/* La carpeta ui/ dibuja y nada mas: no sabe que existe el 3D. El tema es el
+   caso que lo tienta, porque el color de fondo de la escena cambia con el
+   tema; eso se resuelve avisando (alCambiarTema) y que el duenno de la escena
+   repinte. Si ui/ empieza a tocar escenas, cualquier pantalla deja de poder
+   usarse sin cargar three.js entero. */
+{
+  const prohibidos = ['scene', 'THREE', 'A3', 'ACTIVE'];
+  const culpables = [];
+  for (const d of readdirSync(en('js/ui'), { withFileTypes: true })) {
+    if (!d.isFile() || !d.name.endsWith('.js')) continue;
+    const src = readFileSync(en('js/ui/' + d.name), 'utf8')
+      .replace(/"(?:[^"\\]|\\.)*"/g, '""')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/.*/g, '');
+    for (const n of prohibidos) {
+      if (new RegExp('(?<![\\w.$])' + n + '(?![\\w$])').test(src)) {
+        culpables.push('ui/' + d.name + ' usa ' + n);
+      }
+    }
+  }
+  r.revisa('la carpeta ui no sabe de 3D', culpables.length === 0, culpables.join(', '));
+}
+
 /* three.js se importa en UN solo archivo: js/motor3d/tres.js.
    Esta es la regla que recomienda el libro de referencia de three.js y la
    razon de que sea esta y no otra es que se puede comprobar con una busqueda
@@ -232,9 +292,9 @@ for (const f of SIN_DOM) {
    que declara tokens.css. Si se agrega una sola en un lado y no en el otro,
    al cambiar de tema queda un color pegado del tema anterior. */
 {
-  const app = readFileSync(en('js/app.js'), 'utf8');
+  const tema = readFileSync(en('js/ui/tema.js'), 'utf8');
   const tok = readFileSync(en('css/tokens.css'), 'utf8');
-  const lista = (app.match(/var THVARS=\[([^\]]*)\]/) || [, ''])[1]
+  const lista = (tema.match(/THVARS\s*=\s*\[([^\]]*)\]/) || [, ''])[1]
     .split(',').map(s => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
   const sinDeclarar = lista.filter(k => !new RegExp('--' + k + '\\s*:').test(tok));
   r.revisa('toda variable de tema esta declarada en tokens.css',
