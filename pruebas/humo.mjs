@@ -50,6 +50,22 @@ try {
   const tresLlega = await pg.evaluate(() => window.cargaTres ? window.cargaTres() : null);
   r.revisa('three.js llega cuando se pide', tresLlega === true, String(tresLlega));
 
+  /* Los dibujos de los alimentos son 21 cadenas de SVG hechas a mano que
+     viven en datos/dibujos.js. Se cuentan porque ya perdi contenido una vez
+     moviendo bloques entre archivos, y un dibujo que se pierde no rompe nada:
+     solo deja la tarjeta vacia y nadie se entera hasta que lo ve. */
+  await vaA(pg, 'comida');
+  const comida = await pg.evaluate(() => {
+    const tarjetas = document.querySelectorAll('#foodGrid .fc, .fc');
+    let conDibujo = 0;
+    tarjetas.forEach(c => { if (c.querySelector('svg path, svg circle, svg ellipse')) conDibujo++; });
+    return { tarjetas: tarjetas.length, conDibujo };
+  });
+  r.revisa('la pestana Comida muestra tarjetas', comida.tarjetas > 0, String(comida.tarjetas));
+  r.revisa('las tarjetas traen su dibujo',
+    comida.tarjetas > 0 && comida.conDibujo === comida.tarjetas,
+    `${comida.conDibujo} de ${comida.tarjetas}`);
+
   await entraSinCuenta(pg, false);
   r.revisa('los primeros pasos cierran el portal',
     await esperaA(pg, () => getComputedStyle(document.querySelector('.gate')).display === 'none'));
