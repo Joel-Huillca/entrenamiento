@@ -1,0 +1,58 @@
+/* escritorio.css — la app en pantalla grande.
+
+   Hasta aqui el CSS no tenia ni una regla de ancho: todo estaba pensado para
+   telefono y en un monitor pasaban dos cosas feas. El engranaje y el boton de
+   amigos estan fijos al borde de la ventana, asi que se iban a 450 px del
+   contenido y parecian de otra pagina. Y la barra de abajo se estiraba los
+   1.440 px enteros, como una barra de telefono mal pegada.
+
+   La idea de aqui es simple: hay UNA columna, y todo lo que flota se cuelga de
+   ella y no del borde de la pantalla. No es un rediseno, es que lo que ya
+   existe deje de desarmarse cuando sobra espacio.
+
+   Va cargado al final, despues de los demas, para poder corregirlos sin pelear
+   con la especificidad. */
+
+/* El corte: 760 px. Debajo de eso cualquier telefono apaisado y cualquier
+   tablet en vertical siguen con el diseno de siempre, que ahi funciona. */
+@media (min-width: 760px) {
+
+  /* La columna se ensancha un poco: 540 en un monitor se ve angosta, pero
+     pasar de 620 hace las lineas de texto incomodas de leer. */
+  :root { --col: 600px; }
+
+  .wrap { max-width: var(--col); }
+
+  /* Lo que esta fijo se mide contra la ventana, asi que para que quede
+     pegado a la columna hay que calcular su borde: la mitad de la ventana,
+     menos media columna, mas el margen de siempre.
+     Se usa % y no vw a proposito: vw cuenta la barra de desplazamiento y vw
+     dejaba todo corrido unos pixeles hacia la derecha. */
+  .top .brand .cog { right: calc(50% - var(--col) / 2 + 14px); }
+  .fabAmi { right: calc(50% - var(--col) / 2 + 14px); }
+
+  /* La barra de abajo deja de ser un borde y pasa a ser una pastilla
+     centrada sobre la columna. Separada del fondo para que se lea como parte
+     de la app y no como parte del navegador. */
+  .nav {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(var(--col), calc(100% - 28px));
+    bottom: 16px;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
+    padding-bottom: 0;
+  }
+
+  /* La barra ahora flota, asi que el contenido necesita ese aire extra
+     debajo o la ultima tarjeta queda tapada. */
+  .wrap { padding-bottom: calc(var(--nav) + 30px); }
+}
+
+/* Nota para despues: en pantallas muy anchas el visor 3D y su lista podrian
+   ir al lado, que es la unica pestaña donde el espacio sobrante sirve para
+   algo. Se probo con grid y el visor se encogia en vez de crecer, asi que
+   queda pendiente hacerlo bien en vez de dejarlo a medias. */
