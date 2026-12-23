@@ -44,6 +44,9 @@ import { ABS, ADU, ANC, ANTE, BIC, BRAQ, BRQR, CUAD, DANT, DLAT, DORSAL, DPOS, E
 import { EST, EJ, PORMUS, EX, EXBY, CASA, EQ_NOM } from './datos/ejercicios.js';
 /* Como se reparte la semana. Dato puro. */
 import { DKEY, DNAME, NM, SESS, APOSE, RESTS, INC, SEMANAS } from './datos/plan.js';
+/* Las hojas que suben desde abajo. Centraliza abrir, cerrar, Escape y el
+   boton atras del telefono, que antes estaban repetidos hoja por hoja. */
+import * as HOJAS from './ui/hojas.js';
 import { DIAS as DIAC, MESES as MESC, isoDe, today, dayAgo, lunesDe,
          weekStart, thisWeek, proximoLunes, diaMes, diaNom, fechaHoy
        } from './nucleo/fechas.js';
@@ -3047,10 +3050,8 @@ function applyName(n){
   if(sh.dataset.cerrar){delete sh.dataset.cerrar;sh.classList.remove("on")}
  };
  document.getElementById("cogX").addEventListener("click",salirAj);
- var shR=document.getElementById("shRacha");
- document.getElementById("streakB").addEventListener("click",function(){renderRacha();shR.classList.add("on")});
- document.getElementById("rachaX").addEventListener("click",function(){shR.classList.remove("on")});
- shR.addEventListener("click",function(ev){if(ev.target===shR)shR.classList.remove("on")});
+ HOJAS.conecta("shRacha",{cerrarCon:["rachaX"]});
+ document.getElementById("streakB").addEventListener("click",function(){renderRacha();HOJAS.abre("shRacha")});
  sh.addEventListener("click",function(e){
   if(e.target!==sh)return;
   if(sucio()){
@@ -3565,6 +3566,9 @@ function cargaSemana(){
  var fab=document.getElementById("fabAmi"),
      shA=document.getElementById("shAmi"),
      shQ=document.getElementById("shQR");
+ /* Solo se usan para comprobar que la pagina trae las dos hojas. Abrirlas y
+    cerrarlas pasa por HOJAS, que ademas se encarga de Escape y del boton
+    atras del telefono. */
  if(!fab||!shA||!shQ)return;
  function estado(){
   var l=AMI.lista||[];
@@ -3577,19 +3581,20 @@ function cargaSemana(){
  window.pintaFab=estado;
  fab.addEventListener("click",function(){
   if(window.NUBE&&NUBE.hay&&NUBE.hay()&&!AMI.lista){try{cargaAmigos(true)}catch(e){}}
-  pintaAmiSh(); shA.classList.add("on");
+  pintaAmiSh(); HOJAS.abre("shAmi");
  });
- document.getElementById("amiX").addEventListener("click",function(){shA.classList.remove("on")});
- shA.addEventListener("click",function(e){if(e.target===shA)shA.classList.remove("on")});
+ HOJAS.conecta("shAmi",{cerrarCon:["amiX"]});
  document.getElementById("amiAdd").addEventListener("click",function(){
   if(!(window.NUBE&&NUBE.hay&&NUBE.hay())){
    try{sessionStorage.setItem("reentrar","1")}catch(e){}
    location.reload(); return;
   }
-  pintaQRSh(); shQ.classList.add("on");
+  pintaQRSh(); HOJAS.abre("shQR");
  });
- document.getElementById("qrX").addEventListener("click",function(){amPara();shQ.classList.remove("on")});
- shQ.addEventListener("click",function(e){if(e.target===shQ){amPara();shQ.classList.remove("on")}});
+ /* alCerrar suelta la camara del lector de codigos, se cierre como se cierre:
+    con la X, tocando el fondo, con Escape o con el boton atras. Antes eso
+    estaba escrito dos veces y el boton atras no existia. */
+ HOJAS.conecta("shQR",{cerrarCon:["qrX"],alCerrar:amPara});
  document.getElementById("qrLink").addEventListener("click",function(){
   var bt=this, antes=bt.textContent;
   var txt="Entrena conmigo. Mi c\u00f3digo es "+(AMI.codigo||"")+" \u00b7 "+amLink();
@@ -3603,7 +3608,7 @@ function cargaSemana(){
  document.getElementById("qrScan").addEventListener("click",function(){
   var bt=this;
   escanea(document.getElementById("qrCam"),bt,"Escanear",function(cod){
-   shQ.classList.remove("on"); pideAmigo(cod);
+   HOJAS.cierra("shQR"); pideAmigo(cod);
   });
  });
  /* ---- el codigo a mano ---- */
@@ -3624,7 +3629,7 @@ function cargaSemana(){
    ok.disabled=true; ok.textContent="\u2026";
    pideAmigo(c,function(){
     ok.disabled=false; ok.textContent="Buscar"; inp.value="";
-    shQ.classList.remove("on");
+    HOJAS.cierra("shQR");
    });
   }
   ok.addEventListener("click",manda);

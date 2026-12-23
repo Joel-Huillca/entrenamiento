@@ -20,7 +20,7 @@ const en = (p) => join(RAIZ, p);
 
 const MODULOS = ['js/app.js', 'js/nucleo/espejo.js', 'js/nucleo/almacen.js', 'js/nucleo/fechas.js',
                  'js/datos/musculos.js', 'js/datos/ejercicios.js', 'js/datos/plan.js',
-                 'js/pwa/registro.js'];
+                 'js/ui/hojas.js', 'js/pwa/registro.js'];
 const CLASICOS = ['js/entrada.js', 'js/nucleo/nube.js', 'vendor/qrcode.js'];
 /* nucleo/ es la capa que se podria llevar tal cual a otro lenguaje o a otro
    framework. Lo que la mantiene asi es no tocar el DOM. */
@@ -148,6 +148,14 @@ for (const f of MODULOS) {
     const tiene = new Set();
     for (const m of crudo.matchAll(/import\s*\{([^}]*)\}/g))
       for (const x of m[1].split(',')) { const n = x.trim().split(/\s+as\s+/).pop().trim(); if (n) tiene.add(n); }
+    /* Con `import * as HOJAS` lo de ese modulo se usa como HOJAS.algo, asi que
+       todo lo que exporte ya esta disponible aqui. Sin esto la revision pedia
+       importar por nombre cosas que se usan por el espacio de nombres. */
+    for (const m of crudo.matchAll(/import\s*\*\s*as\s*[A-Za-z_$][\w$]*\s*from\s*['"]([^'"]+)['"]/g)) {
+      const ruta = join(dirname(en(f)), m[1]);
+      for (const [otro, nombres] of exporta) if (otro === ruta.replace(en('') + '/', '') || en(otro) === ruta)
+        for (const n of nombres) tiene.add(n);
+    }
     /* lo que el propio archivo declara */
     for (const m of codigo.matchAll(/\b(?:var|let|const|function|class)\s+([A-Za-z_$][\w$]*)/g)) tiene.add(m[1]);
     for (const m of codigo.matchAll(/[,({\s]([A-Z][A-Z0-9_]+)\s*=[^=]/g)) tiene.add(m[1]);
