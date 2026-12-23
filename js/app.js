@@ -221,6 +221,36 @@ var disco=new THREE.Mesh(new THREE.PlaneGeometry(560,560),
 disco.rotation.x=-Math.PI/2; disco.position.y=-0.8; disco.renderOrder=-1;
 scene.add(disco);
 
+/* ---- sombra de contacto ----
+   La luz principal viene de un lado, asi que su sombra cae lejos del cuerpo.
+   Es correcta fisicamente y queda bien, pero el ojo necesita ademas una
+   mancha JUSTO debajo para creerse que algo esta apoyado: sin ella un cuerpo
+   bien apoyado se sigue viendo flotando. Eso es lo que faltaba.
+   Se dibuja donde de verdad tocan los pies o los antebrazos, no bajo el
+   centro del modelo, que en una plancha o una zancada no es lo mismo. */
+var contactoTex=(function(){
+ var c=document.createElement("canvas"); c.width=c.height=128;
+ var g=c.getContext("2d");
+ var r=g.createRadialGradient(64,64,2,64,64,62);
+ r.addColorStop(0,   "rgba(18,22,30,0.62)");
+ r.addColorStop(0.42,"rgba(18,22,30,0.30)");
+ r.addColorStop(0.75,"rgba(18,22,30,0.08)");
+ r.addColorStop(1,   "rgba(18,22,30,0)");
+ g.fillStyle=r; g.fillRect(0,0,128,128);
+ var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+})();
+var contacto=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
+ new THREE.MeshBasicMaterial({map:contactoTex,transparent:true,depthWrite:false}));
+contacto.rotation.x=-Math.PI/2; contacto.position.y=0.25; contacto.renderOrder=-1;
+contacto.visible=false; scene.add(contacto);
+function ponContacto(){
+ if(!APOYO)return;
+ var d=APOYO.r*2.4;
+ contacto.scale.set(d,d,1);
+ contacto.position.set(APOYO.cx,0.25,APOYO.cz);
+ contacto.visible=true;
+}
+
 var glowTex=(function(){var c=document.createElement("canvas");c.width=c.height=128;var g=c.getContext("2d");
  var r=g.createRadialGradient(64,64,1,64,64,62);
  r.addColorStop(0,"rgba(255,206,140,0.85)");r.addColorStop(0.25,"rgba(246,164,62,0.38)");r.addColorStop(1,"rgba(246,150,40,0)");
@@ -1439,9 +1469,10 @@ var REST={},RESTHIP=null;
    donde apoya y no cuesta nada: esto corre una vez por cambio de pose, no
    por fotograma. */
 var _sv=new THREE.Vector3();
+var APOYO={y:0,cx:0,cz:0,r:30};
 function suelaReal(){
  if(!MODEL)return null;
- var min=Infinity;
+ var min=Infinity, pts=[];
  MODEL.traverse(function(o){
   if(!o.isSkinnedMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;
   var pos=o.geometry.attributes.position;
@@ -1452,9 +1483,27 @@ function suelaReal(){
    else if(o.boneTransform)o.boneTransform(i,_sv);
    o.localToWorld(_sv);
    if(_sv.y<min)min=_sv.y;
+   pts.push(_sv.x,_sv.y,_sv.z);
   }
  });
- return (min===Infinity)?null:min;
+ if(min===Infinity)return null;
+ /* De todos los puntos muestreados, los que estan a menos de 18 de lo mas
+    bajo son los que de verdad tocan el suelo: pies de pie, antebrazos y pies
+    en una plancha, espalda tumbado. Su centro y su extension dicen donde va
+    la sombra de contacto y de que tamano. */
+ var sx=0,sz=0,n=0,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+ for(var k=0;k<pts.length;k+=3){
+  if(pts[k+1]-min>18)continue;
+  sx+=pts[k];sz+=pts[k+2];n++;
+  if(pts[k]<x0)x0=pts[k]; if(pts[k]>x1)x1=pts[k];
+  if(pts[k+2]<z0)z0=pts[k+2]; if(pts[k+2]>z1)z1=pts[k+2];
+ }
+ if(n){
+  APOYO.cx=sx/n; APOYO.cz=sz/n;
+  APOYO.r=Math.max(16,Math.min(90,Math.max(x1-x0,z1-z0)*0.62));
+ }
+ APOYO.y=min;
+ return min;
 }
 function snapshot(){
  for(var n in BONE)REST[n]=BONE[n].quaternion.clone();
@@ -1526,7 +1575,12 @@ function pose(p){
      aprende la primera vez, de pie, que es la unica pose donde la caja y la
      realidad coinciden. */
   var suela=suelaReal();
-  if(suela!==null&&Math.abs(suela)>0.3)MODEL.position.y-=suela;
+  if(suela!==null&&Math.abs(suela)>0.3){
+   MODEL.position.y-=suela;
+   MODEL.updateMatrixWorld(true);
+   suelaReal();            /* otra pasada: ya apoyado, el centro es el bueno */
+  }
+  ponContacto();
  }
  MODEL.updateMatrixWorld(true);
  placeImp(p);
