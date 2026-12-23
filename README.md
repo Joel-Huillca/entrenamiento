@@ -23,6 +23,8 @@ node pruebas/modulos.mjs      # sin navegador: 9 revisiones, es la mas rapida
 node pruebas/humo.mjs         # recorre la app entera: 18 revisiones
 node pruebas/entrar.mjs       # entrar con cuenta no vuelve a preguntar nada
 node pruebas/ajustes.mjs      # lo elegido vuelve al entrar en otro navegador
+node pruebas/descansos.mjs    # elegir cuantos dias descansas
+node pruebas/fotos.mjs        # la foto de Google queda incrustada
 node pruebas/poses.mjs        # revisa las 64 poses 3D, una por una
 ```
 
@@ -35,6 +37,14 @@ sin problema y la subida del perfil reventaba en silencio.
 `entrar.mjs` simula el servidor y comprueba que entrar con una cuenta que ya
 respondio los primeros pasos no vuelva a preguntarlos, que baje el perfil y el
 tema, y que no aparezca el boton de atras cuando no hay a donde volver.
+
+`descansos.mjs` revisa que cada opcion de 1 a 5 arme una semana de 7 dias con
+esa cantidad de descansos, que ninguna baje de dos dias de pesas, que el
+cambio entre al momento si no hay nada anotado y el lunes si ya anotaste, y
+que la racha no se toque.
+
+`fotos.mjs` entra como si se volviera de Google con una foto y comprueba que
+quede guardada incrustada y no como enlace.
 
 `ajustes.mjs` reproduce el caso de elegir un tema, borrar el navegador entero y
 volver a entrar con la misma cuenta. Pone un doble de la nube que se queda con

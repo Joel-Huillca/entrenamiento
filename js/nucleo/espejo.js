@@ -64,7 +64,8 @@ export var ESPEJO=(function(){
     nuevo hay que acordarse de ponerlo, y si no esta, no viaja. Eso fue
     exactamente lo que paso con el tema. */
  var AJUSTES=["g.theme","g.style","g.char","g.charManual","g.jaula","g.burbuja",
-              "g.calvista","g.guia","g.name","g.giro","g.giroDesde","g.giroProx"];
+              "g.calvista","g.guia","g.name","g.giro","g.giroDesde","g.giroProx",
+              "g.descansos","g.descProx","g.descDesde"];
  /* Familias con algo detras: el dia en que se completo cada plan de la semana
     y el ultimo peso usado en cada ejercicio. */
  var AJUSTES_PREF=["g.done.","g.lw."];

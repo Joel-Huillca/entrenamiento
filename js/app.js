@@ -644,6 +644,9 @@ function ponFoto(el,f,ini){
  el.classList.remove("ph"); el.style.backgroundImage="";
  if(!f)return;
  var im=new Image();
+ /* El CDN de Google devuelve 403 cuando la peticion llega con referente, asi
+    que sin esto una foto de Google nunca carga y se queda la inicial. */
+ try{im.referrerPolicy="no-referrer"}catch(e){}
  im.onload=function(){el.classList.add("ph");el.style.backgroundImage='url("'+String(f).replace(/["\\]/g,"")+'")';el.textContent=""};
  im.src=f;
 }
@@ -2079,6 +2082,72 @@ function diaMes(iso){
   return d.getDate()+" "+M[d.getMonth()];
  }catch(e){return "que viene"}
 }
+/* ---- cuantos dias descansas ----
+   Antes la semana traia dos descansos fijos para todo el mundo y lo unico
+   que se podia mover era DONDE caian. Pero cuanto descanso necesita alguien
+   no es cosa de la app: depende de la persona, y hay recomendaciones hechas
+   para eso.
+   Lo que dicen: el Colegio Americano de Medicina del Deporte recomienda
+   trabajar cada grupo muscular 2 o 3 dias por semana dejando 48 horas entre
+   sesiones del mismo grupo, y la Asociacion Nacional de Entrenadores
+   Deportivos recomienda dos dias de descanso a la semana. El minimo de las
+   guias de actividad fisica son 2 sesiones de fuerza por semana, y por eso
+   el tope aqui son 5 descansos: con 6 ya no se llega a ese minimo.
+   Cada fila dice que toca cada dia de la semana, de lunes a domingo, usando
+   las mismas claves del plan. Estan escritas a mano y no calculadas, porque
+   lo que importa es que los dias de pesas queden separados, y eso no sale de
+   repartir numeros a ojo. */
+var SEMANAS={
+ 1:["lun","mar","mie","sab","vie","sab","dom"],
+ 2:["lun","mar","mie","jue","vie","sab","dom"],
+ 3:["lun","mar","jue","mie","dom","vie","dom"],
+ 4:["lun","jue","mar","dom","mie","dom","dom"],
+ 5:["lun","jue","dom","mar","dom","dom","dom"]
+};
+var DESCMIN=1, DESCMAX=5, DESCREC=2;
+/* Si no anotaste nada esta semana no hay nada que se pueda descuadrar, asi
+   que el cambio entra al tiro. Es el caso de quien recien empieza o de quien
+   lo cambia un lunes temprano. Si ya anotaste, entra el lunes. */
+function nadaAnotadoEstaSemana(){
+ try{
+  var lun=isoDe(lunesDe(new Date())), h=hist(), i;
+  for(i=0;i<h.length;i++)if(h[i]>=lun)return false;
+  return true;
+ }catch(e){return false}
+}
+var DESC=(function(){
+ try{
+  var pend=LSget("g.descProx"), desde=LSget("g.descDesde");
+  if(pend!==null&&pend!==""&&desde){
+   var hoy=new Date(); hoy.setHours(0,0,0,0);
+   if(hoy>=new Date(desde+"T00:00:00")){
+    LSset("g.descansos",String(Number(pend)));
+    LSset("g.descProx","");LSset("g.descDesde","");
+   }
+  }
+  var n=Number(LSget("g.descansos")||DESCREC);
+  return (n>=DESCMIN&&n<=DESCMAX)?n:DESCREC;
+ }catch(e){return DESCREC}
+})();
+function semanaActual(){return SEMANAS[DESC]||SEMANAS[DESCREC]}
+function cuantasPesas(n){
+ var w=SEMANAS[n]||[],c=0,i;
+ for(i=0;i<w.length;i++)if(SESS[w[i]]&&SESS[w[i]].x)c++;
+ return c;
+}
+/* Ventanita de solo lectura para pruebas/descansos.mjs: devuelve como quedan
+   armadas las cinco semanas y cuantos descansos hay puestos ahora. No deja
+   cambiar nada, solo mirar. */
+try{window.__semana=function(){
+ var o={desc:DESC,semanas:{}},n,w;
+ for(n=DESCMIN;n<=DESCMAX;n++){
+  w=SEMANAS[n]||[];
+  o.semanas[n]={dias:w.length,pesas:cuantasPesas(n),
+   descansos:w.filter(function(k){return SESS[k]&&SESS[k].rest&&/descanso/i.test(SESS[k].t)}).length};
+ }
+ return o;
+}}catch(e){}
+
 var GIRO=(function(){
  try{
   /* si ya llego el lunes que tocaba, el cambio pendiente pasa a ser el vigente */
@@ -2097,7 +2166,9 @@ var GIRO=(function(){
 function plan(d){
  var i=DKEY7.indexOf(d);
  if(i<0)return SESS[d];
- return SESS[DKEY7[((i-GIRO)%7+7)%7]];
+ /* GIRO corre la semana entera para que el descanso caiga donde la persona
+    pueda; SEMANAS decide que trae cada dia segun cuantos descansos eligio. */
+ return SESS[semanaActual()[((i-GIRO)%7+7)%7]];
 }
 var todayKey=(function(){var m={1:"lun",2:"mar",3:"mie",4:"jue",5:"vie",6:"sab",0:"dom"};return m[new Date().getDay()]})();
 var selDay=todayKey;
@@ -3439,6 +3510,54 @@ function pintaCuenta(){
     esta es ademas la unica forma de arreglarla sin perder la cuenta, mientras
     la sesion siga viva. En las cuentas de Google no se muestra: ahi no hay
     contrasena que cambiar, la guarda Google. */
+ /* ---- cuantos dias descansas ----
+    La cantidad de descanso no la puede fijar la app por la persona. Aqui se
+    elige, con la recomendacion al lado para que la eleccion sea informada y
+    no a ojo: lo habitual son 2, el tope son 5 porque con 6 ya no se llega a
+    las dos sesiones de fuerza por semana que recomiendan las guias. */
+ var nOps=document.getElementById("ndescOpts"), nNota=document.getElementById("ndescNota");
+ function pintaNDesc(){
+  var pend=LSget("g.descProx"), desde=LSget("g.descDesde");
+  var efectivo=(pend!==null&&pend!=="")?Number(pend):DESC;
+  if(nOps)nOps.querySelectorAll("button").forEach(function(x){
+   x.setAttribute("aria-pressed",Number(x.dataset.n)===efectivo?"true":"false")});
+  if(!nNota)return;
+  var pesas=cuantasPesas(efectivo);
+  var reco="Lo habitual son 2. Las guías de entrenamiento recomiendan dos días de "
+   +"descanso a la semana y dejar 48 horas entre sesiones del mismo grupo muscular. "
+   +"Con 6 o 7 ya no alcanzas las dos sesiones de fuerza por semana que recomiendan, "
+   +"por eso el tope son 5.";
+  var cuerpo="Con "+efectivo+(efectivo===1?" descanso":" descansos")
+   +" te quedan "+pesas+(pesas===1?" día":" días")+" de pesas. ";
+  if(pend!==null&&pend!==""&&Number(pend)!==DESC){
+   nNota.innerHTML='<b>Queda tomado en '+efectivo+'.</b> Entra el lunes '+diaMes(desde)
+    +', no hoy: así no se te mueve lo que ya anotaste esta semana, y tu racha no se '
+    +'toca. Hasta entonces sigues con '+DESC+'. '+cuerpo+reco;
+  }else{
+   nNota.textContent=cuerpo+reco;
+  }
+ }
+ if(nOps)nOps.addEventListener("click",function(e){
+  var x=e.target.closest&&e.target.closest("button"); if(!x||!x.dataset.n)return;
+  var n=Number(x.dataset.n);
+  if(n<DESCMIN||n>DESCMAX)return;
+  try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e3){}
+  /* Si todavia no anotaste nada esta semana no hay nada que descuadrar, asi
+     que entra al tiro. Es el caso de quien recien empieza. Si ya anotaste,
+     entra el lunes y lo de esta semana se respeta entero. */
+  if(nadaAnotadoEstaSemana()){
+   LSset("g.descansos",String(n));
+   LSset("g.descProx","");LSset("g.descDesde","");
+   DESC=n;
+  }else{
+   LSset("g.descProx",String(n));
+   LSset("g.descDesde",proximoLunes());
+  }
+  pintaNDesc(); pintaDesc();
+  try{renderChips();renderSess()}catch(e2){}
+ });
+ pintaNDesc();
+
  /* ---- donde cae el descanso ----
     El plan tiene cuatro dias de pesas, uno de movimiento libre y dos de
     descanso. Lo que se elige aqui es donde cae el descanso largo; el resto

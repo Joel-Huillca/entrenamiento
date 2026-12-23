@@ -224,13 +224,47 @@
   if(destino!==perfil){LSs("gp.actual",destino);perfil=destino;return true}
   return false;
  }
+ /* Google entrega la foto como enlace a su CDN, y ese enlace no siempre
+    carga: devuelve 403 cuando la peticion lleva referente, y hay navegadores
+    que bloquean ese dominio entero. Por eso las fotos de los amigos salian
+    como una letra aunque en la base hubiera un enlace guardado, mientras que
+    las subidas a mano, que van incrustadas, se ven siempre.
+    Se baja una vez al entrar, se recorta cuadrada, se encoge a 96 y se
+    guarda incrustada: lo mismo que ya hacen las subidas a mano. Asi deja de
+    depender de un servidor ajeno cada vez que alguien abre la app, y de paso
+    les llega bien a tus amigos. Si no se puede bajar, se queda el enlace y
+    no se pierde nada. */
+ function fotoIncrustada(url){
+  return new Promise(function(res){
+   var listo=false, fin=function(v){if(!listo){listo=true;res(v||"")}};
+   setTimeout(function(){fin("")},6000);
+   try{
+    var im=new Image();
+    im.crossOrigin="anonymous";
+    im.referrerPolicy="no-referrer";
+    im.onerror=function(){fin("")};
+    im.onload=function(){
+     try{
+      var L=96, c=document.createElement("canvas"); c.width=L; c.height=L;
+      var g=c.getContext("2d"), m=Math.min(im.width,im.height);
+      if(!m){fin("");return}
+      g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,L,L);
+      fin(c.toDataURL("image/jpeg",0.82));
+     }catch(e2){fin("")}
+    };
+    im.src=url;
+   }catch(e3){fin("")}
+  });
+ }
+
  function entro(nom,foto,correo,via){
   var cambia=ataCuenta(correo||nom);
   if(correo)set("g.cuenta",correo);
   set("g.via",via||"");
   if(nom)set("g.user",nom);
   if(foto){
-   set("g.fotoG",foto);          /* la de Google va aparte de la tuya */
+   set("g.fotoG",foto);          /* el enlace primero, por si lo otro falla */
+   fotoIncrustada(foto).then(function(d){ if(d)set("g.fotoG",d) });
    var lg=document.getElementById("gLogo");
    if(lg){lg.style.backgroundImage='url("'+String(foto).replace(/["\\]/g,"")+'")';lg.textContent=""}
   }
