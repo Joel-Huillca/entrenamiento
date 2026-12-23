@@ -26,6 +26,11 @@ import { esActiva } from '../ui/pestanas.js';
 export var vB=new Viewer(document.getElementById("heroB"));views(document.getElementById("vwB"),vB);
 var picker=document.getElementById("picker"),exi=document.getElementById("exi2"),
     scrub=document.getElementById("scrub"),playB=document.getElementById("play"),cur=EX[0],playing=true;
+/* El ejercicio que estas mirando. Se exporta como ejActual y no como cur
+   porque "cur" es un nombre que medio proyecto usa para variables locales:
+   exportandolo asi, cualquier archivo con un var cur parecia estar usando
+   este. Lo cambia setEx() y quien lo importa ve el valor al dia. */
+export { cur as ejActual };
 /* MB ya se construye en datos/musculos.js: aqui estaba repetido identico */
 /* sinPintar: deja el ejercicio elegido y toda la ficha escrita, pero no
    dibuja. Al arrancar la app se usa asi, porque dibujar es lo que construye
