@@ -4120,25 +4120,102 @@ function premioProt(antes,ahora){
   },760);
  }
 }
-(function(){
- /* el anillo abre la lista, y desde ahí se saca lo que agregaste por error */
- var ring=document.getElementById("dRing"),sh=document.getElementById("shComido");
- if(ring&&sh){
-  ring.addEventListener("click",function(){pintaComido();sh.classList.add("on")});
-  document.getElementById("comidoX").addEventListener("click",function(){sh.classList.remove("on")});
-  sh.addEventListener("click",function(e){
-   if(e.target===sh){sh.classList.remove("on");return}
-   var q=e.target.closest("button[data-quita]");if(!q)return;
+/* ---------- cableado de Comida ----------
+   Antes esto y lo de sueno vivian juntos dentro de un mismo bloque anonimo de
+   83 lineas, sin ninguna relacion entre si mas que haber crecido ahi. Separado
+   por tema, cada pantalla se puede mover a su archivo sin arrastrar la otra. */
+function conectaComida(){
+ /* El anillo abre la lista de lo comido, y desde ahi se quita lo que entro
+    por error. La hoja va por HOJAS, asi se cierra tambien con Escape y con el
+    boton atras, como las otras siete. */
+ var ring=document.getElementById("dRing");
+ if(ring){
+  ring.addEventListener("click",function(){pintaComido();HOJAS.abre("shComido")});
+  HOJAS.conecta("shComido",{cerrarCon:["comidoX"]});
+  var sh=document.getElementById("shComido");
+  if(sh)sh.addEventListener("click",function(e){
+   var q=e.target.closest&&e.target.closest("button[data-quita]");if(!q)return;
    var l=comLog();l.splice(Number(q.dataset.quita),1);comGuarda(l);
    pintaComido();renderProt();
   });
  }
- /* deja apretado un día del gráfico de sueño para corregirlo */
+
+ /* El carrusel: un solo escuchador para los dos botones. Antes habia dos
+    escuchadores de click sobre el mismo elemento, uno por cada tipo. */
+ var car=document.getElementById("fcar");
+ if(car)car.addEventListener("click",function(e){
+  var add=e.target.closest&&e.target.closest("button[data-add]");
+  var otro=e.target.closest&&e.target.closest("button[data-otro]");
+  if(!add&&!otro)return;
+  var t,g;
+  if(add){
+   var f=FOOD[DIETA][Number(add.dataset.add)];
+   t=f[1]; g=f[2];
+  }else{
+   /* "Otro": lo escribe la persona, asi que hay que revisarlo. */
+   var nm=document.getElementById("otroNm"), gr=document.getElementById("otroG"),
+       er=document.getElementById("otroErr");
+   t=((nm&&nm.value)||"").trim();
+   g=Math.round(Number((gr&&gr.value)||0));
+   if(!t){if(er)er.textContent="Escribe qu\u00e9 comiste.";if(nm)nm.focus();return}
+   if(!(g>=1&&g<=200)){if(er)er.textContent="Cu\u00e1ntos gramos de prote\u00edna, de 1 a 200.";if(gr)gr.focus();return}
+   if(er)er.textContent="";
+  }
+  var b=add||otro;
+  var antes=Number(S.g(pKey())||0);
+  var l=comLog();l.push([t,g,Date.now()]);comGuarda(l);
+  b.classList.add("hecho");b.textContent="Sumado";
+  var ahora=Number(S.g(pKey())||0);
+  animaProt(antes,ahora); premioProt(antes,ahora);
+  try{navigator.vibrate&&navigator.vibrate(12)}catch(e2){}
+  setTimeout(function(){renderProt()},900);
+ });
+
+ /* Los vasos de agua: tocar el que ya esta marcado lo desmarca, que es la
+    regla general de la app. */
+ var v=document.getElementById("vasos");
+ if(v)v.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("button[data-v]");if(!b)return;
+  var k=Number(b.dataset.v),cur=Number(S.g(aKey())||0),nv=(k<=cur?k-1:k);
+  S.s(aKey(),nv);renderAgua();
+  if(nv===8&&cur<8)celebra("\u00a18 vasos!","Dos litros. El cuerpo te lo agradece","&#128167;");
+ });
+
+ /* Borrar lo del dia. */
+ var c0=document.getElementById("protCero");
+ if(c0)c0.addEventListener("click",function(){S.s(lKey(),"[]");S.s(pKey(),0);S.s(aKey(),0);renderProt();renderAgua()});
+
+ /* El selector de dieta cambia que alimentos se ofrecen. */
+ var sd=document.getElementById("segDieta");
+ if(sd)sd.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("button[data-d]");if(!b)return;
+  DIETA=b.dataset.d;LSset("g.dieta",DIETA);
+  var bs=this.querySelectorAll("button"),i;
+  for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i]===b?"true":"false");
+  pintaTarjetas();pintaComidas();
+ });
+ marcaDieta();
+}
+
+/* Deja el selector mostrando la dieta guardada. Separado porque tambien hay
+   que llamarlo cuando la dieta cambia desde otro dispositivo. */
+function marcaDieta(){
+ var sd=document.getElementById("segDieta");
+ if(!sd)return;
+ var bs=sd.querySelectorAll("button"),i;
+ for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.d===DIETA?"true":"false");
+}
+
+/* ---------- cableado de Sueno ---------- */
+function conectaSueno(){
+ /* Dejar apretado un dia del grafico lo pone en modo correccion: los botones
+    pasan a editar ese dia en vez de hoy. 480 ms para no confundirlo con un
+    toque normal, y vibra para avisar que cambio de modo. */
  var gs=document.getElementById("grafSue");
  if(gs){
   var tmr=0;
   gs.addEventListener("pointerdown",function(e){
-   var b=e.target.closest("[data-dia]");if(!b)return;
+   var b=e.target.closest&&e.target.closest("[data-dia]");if(!b)return;
    clearTimeout(tmr);
    var d=b.dataset.dia;
    tmr=setTimeout(function(){
@@ -4150,59 +4227,15 @@ function premioProt(antes,ahora){
    gs.addEventListener(ev,function(){clearTimeout(tmr)});
   });
  }
- var nt2=document.getElementById("sueNota");
- if(nt2)nt2.addEventListener("click",function(e){
+ /* Y "hoy" vuelve al dia de hoy. */
+ var nt=document.getElementById("sueNota");
+ if(nt)nt.addEventListener("click",function(e){
   if(e.target&&e.target.id==="sueHoy"){sueDia=null;pintaSueno()}
  });
- var car=document.getElementById("fcar");
- if(car)car.addEventListener("click",function(e){
-  var b=e.target.closest("button[data-add]");if(!b)return;
-  var f=FOOD[DIETA][Number(b.dataset.add)];
-  var antes=Number(S.g(pKey())||0);
-  var l=comLog();l.push([f[1],f[2],Date.now()]);comGuarda(l);
-  b.classList.add("hecho");b.textContent="Sumado";
-  var ahora=Number(S.g(pKey())||0);
-  animaProt(antes,ahora); premioProt(antes,ahora);
-  try{navigator.vibrate&&navigator.vibrate(12)}catch(e2){}
-  setTimeout(function(){renderProt()},900);
- });
- var carO=document.getElementById("fcar");
- if(carO)carO.addEventListener("click",function(e){
-  var b=e.target.closest("button[data-otro]");if(!b)return;
-  var nm=document.getElementById("otroNm"), gr=document.getElementById("otroG"),
-      er=document.getElementById("otroErr");
-  var t=((nm&&nm.value)||"").trim(), g=Math.round(Number((gr&&gr.value)||0));
-  if(!t){if(er)er.textContent="Escribe qu\u00e9 comiste.";if(nm)nm.focus();return}
-  if(!(g>=1&&g<=200)){if(er)er.textContent="Cu\u00e1ntos gramos de prote\u00edna, de 1 a 200.";if(gr)gr.focus();return}
-  if(er)er.textContent="";
-  var antes=Number(S.g(pKey())||0);
-  var l=comLog();l.push([t,g,Date.now()]);comGuarda(l);
-  b.classList.add("hecho");b.textContent="Sumado";
-  var ahora2=Number(S.g(pKey())||0);
-  animaProt(antes,ahora2); premioProt(antes,ahora2);
-  try{navigator.vibrate&&navigator.vibrate(12)}catch(e2){}
-  setTimeout(function(){renderProt()},900);
- });
- var v=document.getElementById("vasos");
- if(v)v.addEventListener("click",function(e){
-  var b=e.target.closest("button[data-v]");if(!b)return;
-  var k=Number(b.dataset.v),cur=Number(S.g(aKey())||0),nv=(k<=cur?k-1:k);
-  S.s(aKey(),nv);renderAgua();
-  if(nv===8&&cur<8)celebra("\u00a18 vasos!","Dos litros. El cuerpo te lo agradece","&#128167;");
- });
- var c0=document.getElementById("protCero");
- if(c0)c0.addEventListener("click",function(){S.s(lKey(),"[]");S.s(pKey(),0);S.s(aKey(),0);renderProt();renderAgua()});
- var sd=document.getElementById("segDieta");
- if(sd)sd.addEventListener("click",function(e){
-  var b=e.target.closest("button[data-d]");if(!b)return;
-  DIETA=b.dataset.d;LSset("g.dieta",DIETA);
-  var bs=this.querySelectorAll("button"),i;
-  for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i]===b?"true":"false");
-  pintaTarjetas();pintaComidas();
- });
- var bs=sd?sd.querySelectorAll("button"):[],i;
- for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.d===DIETA?"true":"false");
-})();
+}
+
+conectaComida();
+conectaSueno();
 
 /* ---------- guias por objetivo y por persona ---------- */
 /* GUIAS y FRASES se mudaron a datos/textos.js */
