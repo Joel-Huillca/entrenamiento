@@ -1831,7 +1831,19 @@ var IK3={
  rp:[{hx:16,hy:100,hz:56,pull:0.1,ep:[.2,-1,.2]},{hx:16,hy:104,hz:12,pull:0.9,ep:[.2,-1,-.6]}],
  fp:[{hx:18,hy:150,hz:48,pull:0.1,ep:[.3,-1,.2]},{hx:48,hy:158,hz:4,pull:0.9,ep:[.4,-1,-.4]}],
  cu:[{hx:24,hy:74,hz:16,ep:[.15,-1,-.3]},{hx:24,hy:126,hz:26,ep:[.15,-1,-.5]}],
- se:[{hx:36,hy:150,hz:-12,dy:0,ep:[.4,-1,-.6]},{hx:36,hy:124,hz:-12,dy:24,ep:[.4,-1,-.6]}],
+ /* Sentadilla con barra. Estaba mal de dos maneras a la vez y por eso parecia
+    que no se agachaba.
+    1) Las manos iban a 150 de altura. El hombro del modelo esta a 119, asi que
+       la barra quedaba por encima de la cabeza: brazos levantados, como quien
+       se rinde, no como quien sostiene una barra en los trapecios. La barra de
+       una sentadilla trasera apoya JUSTO bajo la nuca, a la altura del hombro
+       o un pelo mas abajo: 126.
+    2) La cadera bajaba 24. La cadera esta a 72 y la rodilla a 43, asi que para
+       llegar a paralelo -que es la referencia de una sentadilla- tiene que
+       bajar unos 28, no 24. Y la barra baja lo mismo que la cadera, porque va
+       apoyada en la espalda: 126-28=98. Antes bajaba 26 con la cadera bajando
+       24, que es otra incoherencia: el torso no se estira. */
+ se:[{hx:32,hy:126,hz:-14,dy:0,ep:[.45,-1,-.7]},{hx:32,hy:98,hz:-14,dy:28,ep:[.45,-1,-.7]}],
  rm:[{hx:24,hy:78,hz:16,ln:0,ep:[.2,-1,-.2]},{hx:24,hy:52,hz:34,ln:62,ep:[.2,-1,-.2]}],
  za:[{hx:24,hy:74,hz:6,dy:0,flz:0,frz:0,ep:[.2,-1,-.2]},{hx:24,hy:50,hz:6,dy:26,flz:34,frz:-30,ep:[.2,-1,-.2]}],
  er:[{hx:24,hy:213.5,hz:54.5,root:"hang",fx:13,fy:6,fz:2,ep:[.5,-1,.1]},{hx:24,hy:213.5,hz:54.5,root:"hang",fx:15,fy:58,fz:44,ep:[.5,-1,.1]}],
