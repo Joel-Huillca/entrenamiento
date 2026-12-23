@@ -24,6 +24,11 @@ import { ABS, ADU, ANC, ANTE, BIC, BRAQ, BRQR, CUAD, DANT, DLAT, DORSAL, DPOS, E
 import { EST, EJ, PORMUS, EX, EXBY, CASA, EQ_NOM } from './datos/ejercicios.js';
 /* Como se reparte la semana. Dato puro. */
 import { DKEY, DNAME, NM, SESS, APOSE, RESTS, INC, SEMANAS } from './datos/plan.js';
+/* Como se reparte tu semana: dias, descansos y lo anotado en cada uno. */
+import { DESC, DESCMIN, DESCMAX, DESCREC, GIRO, selDay, todayKey, ponSelDay, ponDesc,
+         plan, subHoy, semanaActual, cuantasPesas, nadaAnotadoEstaSemana,
+         cuidadoDe, hayCuidado } from './nucleo/semana.js';
+
 /* Avisos entre partes: quien cambia algo avisa, quien repinta escucha. */
 import { avisa, escucha } from './nucleo/eventos.js';
 
@@ -44,7 +49,8 @@ import { pintaProgreso, pintaSueno, sueDia, ponSueDia, conectaSueno, pesoHist,
 import { iniciales, iniDe, ponFoto } from './ui/foto.js';
 import { celebra, conSonido } from './ui/avisos.js';
 /* Quien usa la app y lo que se calcula con eso. Sin DOM. */
-import { misEj, guardaMis, ONB, guardaOnb, metaProt, esMujer, edadUso, avisoEdad, nivelSugerido, usuarioNom } from './nucleo/persona.js';
+import { misEj, guardaMis, ONB, guardaOnb, metaProt, esMujer, edadUso, avisoEdad, nivelSugerido, usuarioNom,
+         LUGAR, NIVEL, ponLugar, ponNivel } from './nucleo/persona.js';
 import { FOOD, MEALS } from './datos/alimentos.js';
 import { INK, ILUS } from './datos/dibujos.js';
 import { GUIAS, FRASES } from './datos/textos.js';
@@ -1487,79 +1493,8 @@ var chips=document.getElementById("dayChips"),sessBox=document.getElementById("s
    las mismas claves del plan. Estan escritas a mano y no calculadas, porque
    lo que importa es que los dias de pesas queden separados, y eso no sale de
    repartir numeros a ojo. */
-/* SEMANAS se mudo a datos/plan.js */
-var DESCMIN=1, DESCMAX=5, DESCREC=2;
-/* Si no anotaste nada esta semana no hay nada que se pueda descuadrar, asi
-   que el cambio entra al tiro. Es el caso de quien recien empieza o de quien
-   lo cambia un lunes temprano. Si ya anotaste, entra el lunes. */
-function nadaAnotadoEstaSemana(){
- try{
-  var lun=isoDe(lunesDe(new Date())), h=hist(), i;
-  for(i=0;i<h.length;i++)if(h[i]>=lun)return false;
-  return true;
- }catch(e){return false}
-}
-var DESC=(function(){
- try{
-  var pend=LSget("g.descProx"), desde=LSget("g.descDesde");
-  if(pend!==null&&pend!==""&&desde){
-   var hoy=new Date(); hoy.setHours(0,0,0,0);
-   if(hoy>=new Date(desde+"T00:00:00")){
-    LSset("g.descansos",String(Number(pend)));
-    LSset("g.descProx","");LSset("g.descDesde","");
-   }
-  }
-  var n=Number(LSget("g.descansos")||DESCREC);
-  return (n>=DESCMIN&&n<=DESCMAX)?n:DESCREC;
- }catch(e){return DESCREC}
-})();
-function semanaActual(){return SEMANAS[DESC]||SEMANAS[DESCREC]}
-function cuantasPesas(n){
- var w=SEMANAS[n]||[],c=0,i;
- for(i=0;i<w.length;i++)if(SESS[w[i]]&&SESS[w[i]].x)c++;
- return c;
-}
-/* Ventanita de solo lectura para pruebas/descansos.mjs: devuelve como quedan
-   armadas las cinco semanas y cuantos descansos hay puestos ahora. No deja
-   cambiar nada, solo mirar. */
-try{window.__semana=function(){
- var o={desc:DESC,semanas:{}},n,w;
- for(n=DESCMIN;n<=DESCMAX;n++){
-  w=SEMANAS[n]||[];
-  o.semanas[n]={dias:w.length,pesas:cuantasPesas(n),
-   descansos:w.filter(function(k){return SESS[k]&&SESS[k].rest&&/descanso/i.test(SESS[k].t)}).length};
- }
- return o;
-}}catch(e){}
-
-var GIRO=(function(){
- try{
-  /* si ya llego el lunes que tocaba, el cambio pendiente pasa a ser el vigente */
-  var pend=LSget("g.giroProx"), desde=LSget("g.giroDesde");
-  if(pend!==null&&pend!==""&&desde){
-   var hoy=new Date(); hoy.setHours(0,0,0,0);
-   if(hoy>=new Date(desde+"T00:00:00")){
-    LSset("g.giro",String(Number(pend)));
-    LSset("g.giroProx","");LSset("g.giroDesde","");
-   }
-  }
-  var n=Number(LSget("g.giro")||0);
-  return (n>=0&&n<=6)?n:0;
- }catch(e){return 0}
-})();
-function plan(d){
- var i=DKEY.indexOf(d);
- if(i<0)return SESS[d];
- /* GIRO corre la semana entera para que el descanso caiga donde la persona
-    pueda; SEMANAS decide que trae cada dia segun cuantos descansos eligio. */
- return SESS[semanaActual()[((i-GIRO)%7+7)%7]];
-}
-var todayKey=(function(){var m={1:"lun",2:"mar",3:"mie",4:"jue",5:"vie",6:"sab",0:"dom"};return m[new Date().getDay()]})();
-var selDay=todayKey;
-function subHoy(){
- if(selDay===todayKey)return fechaHoy()+" · "+(LUGAR==="casa"?"En casa":"Con equipo");
- var s=plan(selDay);return DNAME[selDay]+" · "+s.t;
-}
+/* El plan de la semana se mudo a nucleo/semana.js: que dia toca que,
+   los descansos, cuantos dias de pesas y que se anoto en cada uno. */
 /* ---------- premio al completar algo ---------- */
 /* La tarjeta de celebracion se mudo a ui/avisos.js. El sonido se le pasa
    desde aqui porque el generador de tonos vive con el audio de la app. */
@@ -1578,18 +1513,7 @@ var calVista=(LSget("g.calvista")==="cuidado")?"cuidado":"gym";
    desde afuera parecia que lo anotado se habia perdido. Dormir mal no es lo
    mismo que no registrar nada, y el calendario tiene que mostrar la
    diferencia, sin ponerse a retar a nadie por el numero. */
-function cuidadoDe(k){
- var n=0;
- if(Number(S.g("g.agua."+k)||0)>=8)n++;
- if(Number(S.g("g.p."+k)||0)>=metaProt())n++;
- if(Number(S.g("g.sue."+k)||0)>=7)n++;
- return n;
-}
-function hayCuidado(k){
- return Number(S.g("g.agua."+k)||0)>0
-     || Number(S.g("g.p."+k)||0)>0
-     || Number(S.g("g.sue."+k)||0)>0;
-}
+/* cuidadoDe y hayCuidado se mudaron a nucleo/semana.js */
 var mesVer=null;
 function renderRacha(){
  var box=document.getElementById("rachaBox");if(!box)return;
@@ -1687,7 +1611,7 @@ function renderChips(){
   var b=document.createElement("button");b.type="button";b.textContent=DNAME[k];
   b.setAttribute("aria-pressed",k===selDay?"true":"false");
   if(plan(k).x&&thisWeek(S.g("g.done."+k)))b.classList.add("ok");
-  b.addEventListener("click",function(){selDay=k;renderChips();renderSess();document.getElementById("tSub").textContent=subHoy()});
+  b.addEventListener("click",function(){ponSelDay(k);renderChips();renderSess();document.getElementById("tSub").textContent=subHoy()});
   chips.appendChild(b)});
  renderRacha();
 }
@@ -2087,8 +2011,7 @@ function tengo(est){
  if(!EQUIPO)return true;        /* mientras no toques nada, se ve todo */
  return EQUIPO[est]!==false;
 }
-var LUGAR=LSget("g.lugar")||"equipo";
-var NIVEL=+(LSget("g.nivel")||2);
+/* LUGAR y NIVEL se mudaron a nucleo/persona.js, con ponLugar() y ponNivel(). */
 var NIVNOTA={
  1:"Para partir de cero. La OMS recomienda empezar con poco y subir de a poco: 1 a 2 series de 8 a 12 repeticiones, 2 días a la semana.",
  2:"El punto en que la mayoría avanza: 2 a 3 series de 8 a 12 repeticiones, 3 días a la semana, más 150 minutos de caminata o cardio repartidos en la semana.",
@@ -2115,11 +2038,11 @@ function filtraNivel(){
   if(nn)nn.textContent=NIVNOTA[NIVEL]||"";
  }
  if(lb)lb.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");
-  if(!b||!b.dataset.l)return; LUGAR=b.dataset.l; LSset("g.lugar",LUGAR); pinta();
+  if(!b||!b.dataset.l)return; ponLugar(b.dataset.l); pinta();
   try{window.__pintaEquipo&&window.__pintaEquipo()}catch(e2){}
   filtraNivel(); saltaSiOculto()});
  if(nb)nb.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");
-  if(!b||!b.dataset.v)return; NIVEL=+b.dataset.v; LSset("g.nivel",String(NIVEL)); pinta(); filtraNivel(); saltaSiOculto()});
+  if(!b||!b.dataset.v)return; ponNivel(b.dataset.v); pinta(); filtraNivel(); saltaSiOculto()});
 
  /* El objetivo se elegia una sola vez al entrar y despues quedaba preso.
     Las metas cambian: se cambia aqui, como todo lo demas. Y cambiarlo mueve
@@ -2733,7 +2656,7 @@ function pintaCuenta(){
   if(nadaAnotadoEstaSemana()){
    LSset("g.descansos",String(n));
    LSset("g.descProx","");LSset("g.descDesde","");
-   DESC=n;
+   ponDesc(n);
   }else{
    LSset("g.descProx",String(n));
    LSset("g.descDesde",proximoLunes());

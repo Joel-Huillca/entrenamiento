@@ -49,4 +49,27 @@ function avisoEdad(){
 function nivelSugerido(){var e=edadUso();return (e&&(e<16||e>=65))?1:2}
 function usuarioNom(){return LSget("g.user")||""}
 
-export { misEj, guardaMis, ONB, guardaOnb, metaProt, esMujer, edadUso, avisoEdad, nivelSugerido, usuarioNom };
+/* ---------- donde entrenas y a que nivel ----------
+   No son datos del cuerpo, son preferencias, pero viven aqui porque juntas
+   deciden que ejercicios te sirven y las mira medio proyecto.
+   Van con funcion para cambiarlas y no se asignan desde fuera: a una variable
+   importada no se le puede asignar, y el error que sale es silencioso. */
+var LUGAR = LSget("g.lugar") || "equipo";
+var NIVEL = +(LSget("g.nivel") || 2);
+function ponLugar(v){
+ LUGAR = (v === "casa") ? "casa" : "equipo";
+ LSset("g.lugar", LUGAR);
+ return LUGAR;
+}
+function ponNivel(v){
+ var n = +v;
+ /* Si viene basura queda en medio. Sin esto NIVEL seria NaN, y como toda
+    comparacion con NaN da falso, no apareceria ni un ejercicio y sin ningun
+    error a la vista. */
+ NIVEL = (n >= 1 && n <= 3) ? n : 2;
+ LSset("g.nivel", String(NIVEL));
+ return NIVEL;
+}
+
+export { misEj, guardaMis, ONB, guardaOnb, metaProt, esMujer, edadUso, avisoEdad, nivelSugerido, usuarioNom,
+         LUGAR, NIVEL, ponLugar, ponNivel };

@@ -18,16 +18,31 @@ import { informe } from './comun.mjs';
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const en = (p) => join(RAIZ, p);
 
-const MODULOS = ['js/app.js', 'js/nucleo/espejo.js', 'js/nucleo/almacen.js', 'js/nucleo/fechas.js', 'js/nucleo/persona.js', 'js/nucleo/racha.js',
-                 'js/datos/musculos.js', 'js/datos/ejercicios.js', 'js/datos/plan.js',
-                 'js/datos/alimentos.js', 'js/datos/textos.js', 'js/datos/dibujos.js',
-                 'js/motor3d/tres.js', 'js/motor3d/escena.js',
-                 'js/ui/hojas.js', 'js/ui/foto.js', 'js/ui/avisos.js', 'js/ui/pestanas.js', 'js/ui/numeros.js', 'js/pantallas/comida.js', 'js/pantallas/progreso.js', 'js/pantallas/amigos.js', 'js/pwa/registro.js'];
+/* Algunos .js no son modulos: se cargan con <script> normal a proposito.
+   entrada.js tiene que correr antes que nada y nube.js lo usa entrada.js. */
 const CLASICOS = ['js/entrada.js', 'js/nucleo/nube.js', 'vendor/qrcode.js'];
-/* nucleo/ es la capa que se podria llevar tal cual a otro lenguaje o a otro
-   framework. Lo que la mantiene asi es no tocar el DOM. */
-const SIN_DOM = ['js/nucleo/espejo.js', 'js/nucleo/almacen.js', 'js/nucleo/nube.js', 'js/nucleo/fechas.js', 'js/nucleo/persona.js', 'js/nucleo/racha.js',
-                 'js/datos/musculos.js', 'js/datos/ejercicios.js', 'js/datos/plan.js'];
+
+/* La lista de modulos sale del disco, no escrita a mano. Antes era una lista
+   fija y cada archivo nuevo quedaba sin revisar hasta que alguien se acordaba
+   de agregarlo: asi se colo un nucleo/semana.js que llamaba a hist() sin
+   importarla, y como el error caia dentro de un try no se veia nada, solo que
+   los descansos entraban el lunes en vez de al tiro. */
+const todosJs = (carpeta) => {
+  const fuera = [];
+  for (const d of readdirSync(en(carpeta), { withFileTypes: true })) {
+    const rel = carpeta + '/' + d.name;
+    if (d.isDirectory()) { fuera.push(...todosJs(rel)); continue; }
+    if (d.name.endsWith('.js')) fuera.push(rel);
+  }
+  return fuera;
+};
+const MODULOS = todosJs('js').filter((f) => !CLASICOS.includes(f)).sort();
+
+/* nucleo/ y datos/ son la capa que se podria llevar tal cual a otro lenguaje
+   o a otro framework. Lo que la mantiene asi es no tocar el DOM. Tambien sale
+   del disco, por el mismo motivo. */
+const SIN_DOM = MODULOS.filter((f) => f.startsWith('js/nucleo/') || f.startsWith('js/datos/'))
+  .concat(CLASICOS.filter((f) => f.startsWith('js/nucleo/') && f !== 'js/nucleo/nube.js'));
 
 /* Cosas del lenguaje y del navegador que siempre estan. */
 const DE_SIEMPRE = new Set(['if','for','while','switch','catch','return','typeof','function','new',
@@ -185,7 +200,11 @@ for (const f of MODULOS) {
     /* Sin el lookbehind, `e.key` contaba como usar `key`, y la revision acusaba
        a ui/hojas.js de no importar la luz principal de la escena 3D por leer la
        tecla de un evento de teclado. Una propiedad no es un nombre suelto. */
-    const usados = new Set([...codigo.matchAll(/(?<![\w.$])([A-Za-z_$][\w$]*)(?![\w$])/g)]
+    /* Un nombre de propiedad tampoco es un nombre suelto: espejo.js tiene su
+       propio { escucha: function(f){...} } y eso acusaba de no importar la
+       escucha() de nucleo/eventos.js. Se quitan antes de mirar. */
+    const sinClaves = codigo.replace(/(?<![\w.$])([A-Za-z_$][\w$]*)\s*:/g, ':');
+    const usados = new Set([...sinClaves.matchAll(/(?<![\w.$])([A-Za-z_$][\w$]*)(?![\w$])/g)]
       .map(m => m[1]));
     const faltan = [...usados].filter(n => ajenos.has(n) && !tiene.has(n)).sort();
     r.revisa(`${f} importa las tablas de otros modulos que usa`, faltan.length === 0, faltan.join(', '));
