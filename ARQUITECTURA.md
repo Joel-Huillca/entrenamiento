@@ -116,8 +116,31 @@ de fondo de lo primero, que el armado de los ejercicios de casa construye un
 objeto con una lista fija de campos y descartaba en silencio cualquiera que no
 estuviera nombrado.
 
-Falta: el SQL versionado en `sql/` y la auditoría de las 18 políticas RLS
-contra el servidor.
+Hecho: el SQL versionado en `sql/` y la auditoría contra el servidor. Hasta
+ahora las reglas de la base solo se conocían leyendo el código del cliente, o
+sea desde fuera, y eso resultó no ser lo mismo que lo que había puesto.
+
+Lo que apareció y quedó arreglado:
+
+- **Cualquiera con cuenta podía declararse amigo de cualquiera.** Las funciones
+  `pedir_amigo` y `responder_amigo` comprueban todo lo que hay que comprobar,
+  pero la tabla `amigos` también estaba abierta por la API y ahí la regla solo
+  pedía que `usuario` fuera quien escribe. Se podía escribir directo una fila
+  "soy amigo de este, aceptado" con el identificador de cualquiera, y con eso
+  leer sus días de entrenamiento. Cerrada la escritura directa: ahora todo pasa
+  por las funciones, que corren como dueño y no pasan por estas reglas.
+- **El interruptor de perfil público no protegía los días.** Para leer un
+  perfil se exigía ser público, para leer los días bastaba con ser amigo.
+- **Índice duplicado en `series`** y **`auth.uid()` llamándose una vez por
+  fila** en las 16 reglas, y la llave foránea `amigos.amigo` sin índice.
+
+`sql/revision.sql` vuelve a correr toda la auditoría y devuelve una lista de
+problemas; si no devuelve filas, está en orden. Hoy devuelve cero.
+
+Queda sin hacer a propósito: la columna `perfiles.tema` se escribe y nunca se
+lee, pero borrar una columna no se deshace y lo que se gana es nada. Y la
+protección de contraseñas filtradas está apagada; es un interruptor en los
+ajustes de autenticación del panel.
 
 **Fase 5 — pendientes funcionales.** Quedan detalles del 3D. Ya están hechos
 el piso y las sombras, el filtro de músculos en Mover, el doble clic que
