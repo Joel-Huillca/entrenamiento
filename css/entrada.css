@@ -1,0 +1,154 @@
+/* entrada.css
+   La puerta de entrada: portal de sesion, registro y primeros pasos. */
+
+/* ---------- entrada y primeros pasos ---------- */
+#auro{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:none;pointer-events:none}
+html.fondo #auro{display:block}
+html.fondo{--solido:#191922}
+/* en los temas con fondo vivo, los campos no deben ser agujeros negros */
+html.fondo .wt input,html.fondo .sets button,html.fondo .pc .tgt input,
+html.fondo .amAdd input{background:var(--card2);border-color:var(--line)}
+html.fondo .wt input:focus,html.fondo .pc .tgt input:focus{border-color:var(--acc)}
+html.fondo.hierba{--solido:#121A15}
+html.fondo.hierba .nav{background:rgba(9,15,11,.84)}
+html.fondo.hierba .top{background:rgba(10,17,12,.70)}
+html.fondo.hierba .sheet{background:rgba(4,8,5,.70)}
+html.fondo.hierba .fiesta{background:rgba(5,10,7,.95)}
+html.fondo.hierba .top .brand .cog{background:rgba(20,30,24,.8)}
+/* Cielo es claro: lo que en los demas fondos va oscuro, aca va blanco, o el
+   texto negro quedaria sobre negro. */
+html.fondo.cielo{--solido:#EAF2F8}
+html.fondo.cielo .nav{background:rgba(240,247,252,.88)}
+html.fondo.cielo .top{background:rgba(238,246,251,.74)}
+html.fondo.cielo .sheet{background:rgba(27,42,54,.42)}
+html.fondo.cielo .fiesta{background:rgba(226,239,248,.95)}
+html.fondo.cielo .top .brand .cog{background:rgba(255,255,255,.80)}
+html.fondo.cielo .wt input,html.fondo.cielo .sets button,
+html.fondo.cielo .pc .tgt input,html.fondo.cielo .amAdd input{background:#FFFFFF}
+/* En todos los temas el acento es claro y encima va texto oscuro. En Cielo el
+   acento es un azul de verdad, no un pastel, asi que encima va texto claro:
+   si no, queda azul medio con letras negras y no se lee. */
+html.fondo.cielo .a3wrap .a3views button[aria-pressed="true"],
+html.fondo.cielo .amCod button,
+html.fondo.cielo .amFila .av,
+html.fondo.cielo .amFila .si,
+html.fondo.cielo .amInvita button,
+html.fondo.cielo .amiAcc button.prim,
+html.fondo.cielo .calsw button[aria-pressed="true"],
+html.fondo.cielo .charrow button[aria-pressed="true"],
+html.fondo.cielo .chips button[aria-pressed="true"],
+html.fondo.cielo .chips button[aria-pressed="true"].ok,
+html.fondo.cielo .cutools .tb[aria-pressed="true"],
+html.fondo.cielo .eqgrid button[aria-pressed="true"] i,
+html.fondo.cielo .estrow button[aria-pressed="true"],
+html.fondo.cielo .fc .add.hecho,
+html.fondo.cielo .gchips button[aria-pressed="true"],
+html.fondo.cielo .gprim,
+html.fondo.cielo .grid button[aria-pressed="true"],
+html.fondo.cielo .guardar,
+html.fondo.cielo .hrow button[aria-pressed="true"],
+html.fondo.cielo .info[aria-expanded="true"],
+html.fondo.cielo .mchips button[aria-pressed="true"],
+html.fondo.cielo .mimus button[aria-pressed="true"],
+html.fondo.cielo .mtabs button[aria-pressed="true"],
+html.fondo.cielo .pesorow button,
+html.fondo.cielo .pfadd button,
+html.fondo.cielo .misform>button,
+html.fondo.cielo .play,
+html.fondo.cielo .qrFoto,
+html.fondo.cielo .rcal i.c3,
+html.fondo.cielo .rcal i.on,
+html.fondo.cielo .restok,
+html.fondo.cielo .seg button[aria-pressed="true"],
+html.fondo.cielo .sets button.done,
+html.fondo.cielo .sheet .opts button[aria-pressed="true"],
+html.fondo.cielo .stylerow button[aria-pressed="true"],
+html.fondo.cielo .tb[aria-pressed="true"]{color:#F2F9FD}
+html.fondo .sheet{background:rgba(0,0,0,.66)}
+html.fondo .sheet .in{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.fondo .fiesta{background:rgba(6,6,9,.95)}
+html.fondo .wrap{position:relative;z-index:1}
+html.fondo .nav{background:rgba(12,12,18,.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html.fondo .top{background:rgba(12,12,18,.7);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html.fondo .card,html.fondo .pane .card{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.gate{position:fixed;inset:0;z-index:300;background:#08080B;overflow-y:auto;
+ display:flex;align-items:center;justify-content:center;
+ padding:26px 20px calc(26px + env(safe-area-inset-bottom))}
+.gate[hidden]{display:none}
+html.gating body{overflow:hidden}
+html.gating .intro{display:none}
+.gin{width:100%;max-width:364px;text-align:center;position:relative}
+#gfx{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.gin{z-index:1}
+.gate .gtit,.gate .gq{color:#F6F3ED}
+.gate .gp,.gate .gsub,.gate .gleg,.gate .glink{color:rgba(240,236,228,.62)}
+.gate .gghost{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.16);color:#F6F3ED;
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.gate .gpick button{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.13);color:#F1EDE5;
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.gate .gpick button svg{stroke:rgba(240,236,228,.52)}
+.gate .gpick button[aria-pressed="true"]{background:rgba(242,163,60,.17);border-color:rgba(242,163,60,.58);color:#F7B75E}
+.gate .gpick button[aria-pressed="true"] svg{stroke:#F7B75E}
+.gate .gnums label{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.13);color:rgba(240,236,228,.62);
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.gate .gnums label:focus-within{border-color:rgba(242,163,60,.6)}
+.gate .gnums input{color:#F6F3ED}
+.gate .gnums input::placeholder{color:rgba(240,236,228,.3)}
+.gate .wband{background:rgba(242,163,60,.15);border-color:rgba(242,163,60,.45)}
+.gate .wheel b{color:rgba(240,236,228,.42)}
+.gate .wheel b.sel{color:#F7B75E}
+.gate .gbar{background:rgba(255,255,255,.13)}
+.gate .gbar i{background:#F2A33C}
+.gate .gprim{background:#F2A33C;color:#15171D;box-shadow:0 14px 40px -14px rgba(242,163,60,.75)}
+.gate .gback{color:rgba(240,236,228,.62)}
+.gate .glogo{box-shadow:0 18px 50px -14px rgba(242,163,60,.8)}
+.gate .gerr{color:#F08A6E}
+.gbar{position:absolute;top:-14px;left:0;right:0;height:3px;border-radius:99px;background:var(--line);overflow:hidden;opacity:0;transition:opacity .3s}
+.gbar.on{opacity:1}
+.gbar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .4s cubic-bezier(.3,1,.4,1)}
+.glogo{width:64px;height:64px;margin:0 auto 16px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+ font-size:22px;font-weight:800;letter-spacing:-.03em;color:#15171D;background-size:cover;background-position:center;
+ background-image:linear-gradient(135deg,#FFD79A 0%,var(--acc) 38%,#E07B4A 68%,var(--acc2) 118%);
+ box-shadow:0 12px 32px -12px rgba(242,163,60,.6)}
+.gtit{font-size:25px;font-weight:800;letter-spacing:-.025em;margin:0;line-height:1.15}
+.gq{font-size:21px;font-weight:750;letter-spacing:-.02em;margin:0 0 20px;line-height:1.25}
+.gsub{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);font-weight:700;margin:6px 0 0}
+.gp{font-size:14px;color:var(--mut);line-height:1.5;margin:14px 0 0}
+.gbtns{margin-top:26px;display:flex;flex-direction:column;align-items:center;gap:9px}
+#gBtn{min-height:44px;display:flex;justify-content:center;width:100%}
+#gBtn>div{margin:0 auto}
+.gprim{width:100%;padding:15px;border-radius:15px;background:var(--acc);color:#15171D;font-size:15.5px;font-weight:750;border:none;margin-top:18px}
+.gprim[disabled]{opacity:.38}
+.gghost{width:100%;padding:14px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);color:var(--txt);font-size:15px;font-weight:700}
+.glink{padding:11px 6px;font-size:14px;font-weight:650;color:var(--mut);background:none;border:none}
+.gleg{font-size:11.5px;color:var(--mut);opacity:.78;line-height:1.5;margin:20px 0 0}
+.gstep{display:none}
+.gstep.on{display:block;animation:gfade .32s ease both}
+@keyframes gfade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.gpick{display:flex;flex-direction:column;gap:9px}
+.gpick button{display:flex;align-items:center;gap:13px;width:100%;padding:16px 16px;border-radius:15px;
+ border:1.5px solid var(--line);background:var(--card);color:var(--txt);font-size:15.5px;font-weight:650;text-align:left}
+.gpick button svg{flex:0 0 22px;width:22px;height:22px;stroke:var(--mut);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gpick button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,var(--bg));color:var(--acc)}
+.gpick button[aria-pressed="true"] svg{stroke:var(--acc)}
+.wrap3{position:relative;height:188px;margin:4px 0 2px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent)}
+.wband{position:absolute;z-index:0;left:0;right:0;top:74px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--acc) 12%,var(--bg));border:1.5px solid color-mix(in srgb,var(--acc) 34%,var(--bg));pointer-events:none}
+.wheel{position:relative;z-index:1;height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wheel::-webkit-scrollbar{display:none}
+.wheel b{display:flex;align-items:center;justify-content:center;height:40px;scroll-snap-align:center;
+ font-size:17px;font-weight:650;color:var(--mut);font-variant-numeric:tabular-nums;transition:color .15s,transform .15s}
+.wheel b.sel{color:var(--acc);font-size:21px;font-weight:800}
+.wpad{height:74px}
+.gnums{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.gnums.uno{max-width:220px;margin-left:auto;margin-right:auto}
+.gexp{font-size:13px;line-height:1.5;color:var(--mut);margin:8px 0 2px;text-align:center}
+.gnums label{display:flex;align-items:center;gap:10px;padding:0 15px;height:56px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);font-size:14.5px;font-weight:650;color:var(--mut)}
+.gnums label:focus-within{border-color:var(--acc)}
+.gnums input{flex:1;min-width:0;height:100%;border:none;background:none;color:var(--txt);text-align:right;font-size:20px;font-weight:750;font-variant-numeric:tabular-nums;outline:none;-moz-appearance:textfield}
+.gnums input::-webkit-outer-spin-button,.gnums input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.gnums input::placeholder{color:var(--mut);opacity:.33;font-weight:600}
+.gnums label i{font-style:normal;font-size:13px;color:var(--mut);flex:0 0 36px;text-align:left}
+.gerr{font-size:13px;color:var(--bad);margin:12px 0 0;min-height:17px;font-weight:650}
+.gback{position:absolute;top:-6px;left:-6px;width:36px;height:36px;border:none;background:none;color:var(--mut);font-size:21px;line-height:1;display:none;z-index:4}
+.gback.on{display:block}
+.brand .mk.ph{background-size:cover;background-position:center;color:transparent;background-image:none}

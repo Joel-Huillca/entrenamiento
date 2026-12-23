@@ -1,0 +1,183 @@
+/* modulos.css
+   Comida, proteina, agua y las fichas de cada alimento. */
+
+.prot{padding:18px 16px 16px;text-align:center}
+.prot .big{font-size:40px;font-weight:750;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1}
+.prot .of{font-size:13.5px;color:var(--mut);margin-top:4px}
+.bar{height:11px;border-radius:99px;background:var(--card2);margin:14px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#C97E2A,#F2A33C);border-radius:99px;transition:width .25s}
+.qa{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 16px}
+.qa button{flex:1 1 calc(50% - 4px);padding:11px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:13px;font-weight:650;text-align:center;line-height:1.3}
+.qa button i{display:block;font-style:normal;color:var(--acc);font-size:11.5px;font-weight:700;margin-top:2px}
+.qa .clr{flex:1 1 100%;color:var(--mut);background:none;border-style:dashed;font-weight:600}
+.cre{display:flex;gap:13px;padding:15px 16px}
+.cre .n{flex:0 0 54px;height:54px;border-radius:13px;background:color-mix(in srgb,var(--acc) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;text-align:center;line-height:1.1}
+.cre div b{display:block;font-size:15px;margin-bottom:4px}
+.cre div p{margin:0;font-size:13.5px;color:var(--mut);line-height:1.5}
+.hh{padding:15px 16px 2px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:750}
+.dl{padding:2px 16px 15px}
+.dl .d{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.dl .d:last-child{border-bottom:none}
+.dl .d b{flex:0 0 26px;font-size:12px;color:var(--acc);font-weight:800;padding-top:3px}
+.dl .d span{flex:1;font-size:14px;line-height:1.45}
+.dl .d i{font-style:normal;color:var(--acc);font-weight:650;font-size:12.5px;white-space:nowrap}
+.blk{padding:16px}
+.blk p{margin:0 0 10px;font-size:14px;line-height:1.55}
+.blk p:last-child{margin-bottom:0}
+.blk p strong{color:var(--acc);font-weight:650}
+
+.dia{padding:15px 16px 16px;display:flex;gap:14px;align-items:center}
+.dring{flex:0 0 84px;position:relative;width:84px;height:84px}
+.dring svg{transform:rotate(-90deg)}
+.dring i{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal}
+.dring i b{font-size:21px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1}
+.dring i span{font-size:10px;color:var(--mut);font-weight:650;margin-top:1px}
+.dside{flex:1;min-width:0}
+.dside h3{font-size:13.5px;font-weight:700;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.dside h3 em{font-style:normal;font-size:12px;color:var(--mut);font-weight:650}
+.vasos{display:flex;gap:5px}
+.vasos button{flex:1;aspect-ratio:.62;max-width:26px;border-radius:5px 5px 7px 7px;border:1.5px solid var(--line);background:var(--card2);padding:0}
+.vasos button.on{background:#5BA9DE;border-color:#4A94C6}
+.fcar{display:flex;gap:11px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fcar::-webkit-scrollbar{display:none}
+.fc{flex:0 0 76%;max-width:280px;scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px;display:flex;flex-direction:column}
+.fc svg{width:74px;height:74px;display:block;margin:0 auto 8px}
+.fc .nm{display:flex;align-items:baseline;gap:7px;justify-content:center;margin-bottom:9px}
+.fc .nm b{font-size:16px;font-weight:750;letter-spacing:-.01em}
+.fc .nm span{font-size:12.5px;color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}
+.fc p{margin:0;font-size:13px;line-height:1.48;color:var(--mut);flex:1}
+.fc p b{color:var(--txt);font-weight:700}
+.fc cite{display:block;font-style:normal;font-size:10.5px;color:var(--mut);opacity:.7;margin-top:7px;letter-spacing:.02em}
+.fc .add{margin-top:11px;padding:11px;border-radius:12px;border:none;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--acc);font-size:14px;font-weight:750}
+.fc .add.hecho{background:var(--acc);color:#15171D}
+.seg2{display:flex;gap:6px;padding:4px;background:var(--card2);border:1px solid var(--line);border-radius:13px;margin-bottom:13px}
+.seg2 button{flex:1;padding:9px;border-radius:10px;border:none;background:none;color:var(--mut);font-size:13.5px;font-weight:700}
+.seg2 button[aria-pressed="true"]{background:var(--card);color:var(--txt);box-shadow:0 1px 4px rgba(0,0,0,.09)}
+.gchips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.gchips::-webkit-scrollbar{display:none}
+.gchips button{flex:0 0 auto;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:13.5px;font-weight:650}
+.gchips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#120D04}
+.guia{padding:15px 16px}
+.guia h4{margin:0 0 4px;font-size:15.5px;font-weight:750}
+.guia .pq{margin:0 0 12px;font-size:13px;color:var(--mut);line-height:1.45}
+.guia ul{margin:0;padding:0;list-style:none}
+.guia li{position:relative;padding:0 0 9px 20px;font-size:14px;line-height:1.5}
+.guia li:last-child{padding-bottom:0}
+.guia li:before{content:"";position:absolute;left:3px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.guia li b{font-weight:700}
+.guia cite{display:block;font-style:normal;font-size:11px;color:var(--mut);opacity:.75;margin-top:12px}
+/* Los cuatro puntos de la guia, en cuadros cortos. Se lee lo esencial de un
+   vistazo y el detalle aparece al tocar: mismo contenido, pedido de a poco. */
+.gpts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gpt{text-align:left;font-family:inherit;border:1px solid var(--line);background:var(--card2);
+ border-radius:13px;padding:11px 12px;color:var(--txt);cursor:pointer;display:block;
+ -webkit-tap-highlight-color:transparent;transition:background .18s ease}
+.gpt b{display:block;font-size:12.5px;font-weight:750;line-height:1.3;color:var(--acc)}
+.guia .pq em{font-style:normal;opacity:.72}
+.gpt span{display:none;margin-top:7px;font-size:12.5px;line-height:1.5;color:var(--mut)}
+.gpt span b{display:inline;font-size:inherit;color:var(--txt)}
+.gpt[aria-expanded="true"]{grid-column:1 / -1;background:var(--card)}
+.gpt[aria-expanded="true"] span{display:block}
+
+/* El numero de proteina sube contando y da un respingo corto. Celebra el
+   gesto de anotar, no la cifra: sin colores de bueno y malo, sin felicitar
+   por quedar bajo ningun numero. En comida, eso ultimo hace dano. */
+.dring i b{display:inline-block}
+.dring i b.sube{animation:protPop .52s cubic-bezier(.22,1.2,.36,1)}
+@keyframes protPop{0%{transform:scale(1)}34%{transform:scale(1.16)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.dring i b.sube{animation:none}}
+/* La tarjeta de alimento a mano, al final del carrusel */
+.fc.otro .otroIn{display:flex;gap:7px;margin-top:4px}
+.fc.otro .otroIn input{font-family:inherit;border:1px solid var(--line);background:var(--bg2);
+ color:var(--txt);border-radius:11px;padding:10px 11px;font-size:14px;min-width:0}
+.fc.otro .otroIn input:first-child{flex:1}
+.fc.otro .otroIn input:last-child{flex:0 0 62px;text-align:center}
+.fc.otro .oerr{margin:6px 0 0;font-size:11.5px;color:var(--bad);min-height:14px}
+/* el aviso por edad no es una alarma: es una nota al margen */
+/* ---- el codigo a mano: a la vista, pero sin competirle al QR ---- */
+.manB{display:block;margin:10px auto 0;background:none;border:none;font:600 12.5px/1 inherit;
+ color:var(--mut);text-decoration:underline;text-underline-offset:3px;padding:6px;cursor:pointer}
+.manBox{display:flex;gap:8px;margin-top:10px}
+.manBox input{flex:1;min-width:0;padding:12px 13px;border-radius:12px;border:1px solid var(--line);
+ background:var(--card2);color:var(--txt);font:800 16px/1 inherit;letter-spacing:.22em;
+ text-align:center;text-transform:uppercase}
+.manBox button{padding:12px 16px;border-radius:12px;border:none;background:var(--acc);
+ color:#15171D;font:700 14px/1 inherit;cursor:pointer}
+.manN{margin:8px 0 0;text-align:center}
+
+/* ---- el podio de Progreso ---- */
+.podio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;margin-top:10px}
+.podio .p{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.podio .p.vac{opacity:.42}
+.podio .cab{display:flex;flex-direction:column;align-items:center;gap:5px}
+.podio .bdg{width:19px;height:19px;fill:var(--mut)}
+.podio .bdg.b1{fill:var(--acc);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--acc) 55%,transparent))}
+.podio .av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ font:800 14px/1 inherit;background:color-mix(in srgb,var(--acc) 15%,var(--card2));color:var(--acc);
+ border:1px solid var(--line);background-size:cover;background-position:center}
+.podio .av.ph{color:transparent;border-color:transparent}
+.podio .p.yo .av{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
+.podio .col{width:100%;border-radius:11px 11px 4px 4px;position:relative;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 34%,transparent),color-mix(in srgb,var(--acc) 11%,transparent));
+ border:1px solid var(--line);border-bottom:none;
+ animation:sube .5s cubic-bezier(.3,1,.4,1) both;transform-origin:bottom}
+@keyframes sube{from{transform:scaleY(.12);opacity:.3}to{transform:none;opacity:1}}
+.podio .p.yo .col{background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc) 30%,transparent));border-color:transparent}
+.podio .col span{position:absolute;left:0;right:0;top:7px;text-align:center;font:800 15px/1 inherit;color:var(--txt)}
+.podio .p.yo .col span{color:#15171D}
+.podio .nm{font:650 11.5px/1.25 inherit;color:var(--mut);text-align:center;max-width:100%;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podio .p.yo .nm{color:var(--acc);font-weight:800}
+.rnk{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+.rnkF{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--mut)}
+.rnkF.yo{color:var(--acc);font-weight:750}
+.rnkF .pos{flex:0 0 16px;text-align:right;opacity:.7}
+.rnkF .qn{flex:0 0 72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rnkF .bar{flex:1;height:7px;border-radius:99px;background:var(--card2);overflow:hidden}
+.rnkF .bar i{display:block;height:100%;border-radius:99px;background:var(--acc);opacity:.55}
+.rnkF.yo .bar i{opacity:1}
+.rnkF .nd{flex:0 0 16px;text-align:right;font-weight:750}
+
+/* ---- solo para el grafico de sueno ---- */
+/* La luna ocupa alto dentro de cada barra, y como la columna es flex, al
+   agregarla el navegador encogia las barras hasta dejarlas todas iguales y
+   el grafico dejaba de decir nada. Con flex-shrink:0 y algo mas de alto,
+   cada barra vuelve a medir lo que durmio esa noche. */
+#grafSue{height:128px;position:relative;border-radius:14px;padding:10px 6px 0;
+ background:linear-gradient(180deg,
+  color-mix(in srgb,var(--acc) 7%,transparent),
+  color-mix(in srgb,var(--acc) 2%,transparent) 55%,transparent)}
+#grafSue .b .zz{display:block;height:14px;margin:0 auto 1px;opacity:.9;flex:0 0 auto}
+#grafSue .b .zz.vacia{opacity:0}
+#grafSue .b .zz svg{width:13px;height:13px;display:block;margin:0 auto}
+#grafSue .b .zz circle{fill:none;stroke:var(--mut);stroke-width:2;opacity:.55}
+#grafSue .b .zz .mitad{fill:var(--mut);opacity:.5}
+#grafSue .b .zz.media circle{stroke:var(--acc);opacity:.75}
+#grafSue .b .zz.media .mitad{fill:var(--acc);opacity:.75}
+#grafSue .b .zz.llena circle{fill:var(--acc);stroke:none;opacity:.9;
+ filter:drop-shadow(0 0 5px color-mix(in srgb,var(--acc) 50%,transparent))}
+#grafSue .b.edit .zz{opacity:1}
+
+.edadNota{margin:0 0 10px;padding:9px 11px;border-radius:12px;
+ background:var(--card2);border:1px solid var(--line);line-height:1.5}
+.sucio{color:var(--bad)}
+.sucio.late{animation:latebs .5s ease}
+@keyframes latebs{0%,100%{opacity:1}35%{opacity:.25}}
+.cls.hay{background:var(--acc);color:var(--bg);border-color:transparent;font-weight:700}
+
+.hands{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hand{padding:14px 12px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.hand svg{width:46px;height:46px;display:block;margin:0 auto 7px}
+.hand b{display:block;font-size:14px;font-weight:700}
+.hand span{display:block;font-size:12px;color:var(--mut);margin-top:3px;line-height:1.35}
+.hand em{display:block;font-style:normal;color:var(--acc);font-weight:750;font-size:12.5px;margin-top:5px;font-variant-numeric:tabular-nums}
+
+.pc{padding:15px 16px 17px}
+.pc .tgt{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.pc .tgt button{width:42px;height:42px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:19px;font-weight:700}
+.pc .tgt input{flex:1;min-width:0;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);text-align:center;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.pc .out{padding:13px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));font-size:14.5px;line-height:1.5;color:var(--acc);font-weight:650}
+.pc .out small{display:block;color:var(--mut);font-weight:500;font-size:12.5px;margin-top:5px}
+.inv{display:flex;gap:8px;margin-top:14px}
+.inv label{flex:1;text-align:center;font-size:11.5px;color:var(--mut)}
+.inv input{width:100%;height:38px;margin-top:5px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);text-align:center;font-size:15px;font-weight:650}

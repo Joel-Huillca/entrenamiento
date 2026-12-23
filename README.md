@@ -1,0 +1,109 @@
+# Joel Huillca · Entrenamiento
+
+Aplicación web de entrenamiento de fuerza. Un cuerpo 3D ejecuta cada ejercicio
+y marca los músculos que trabajan; alrededor de eso hay registro de series,
+proteína, agua, sueño, rachas y comparación con amigos.
+
+**En vivo:** https://joel-huillca.github.io/entrenamiento/
+
+Funciona sin cuenta, guardando todo en el navegador. Con cuenta, se sincroniza
+con Supabase y aparecen los amigos.
+
+---
+
+## Cómo correrlo
+
+No hay compilación, ni `npm install`, ni servidor. Es una página estática.
+
+```bash
+git clone https://github.com/Joel-Huillca/entrenamiento
+cd entrenamiento
+python3 -m http.server 8000
+# abrir http://localhost:8000
+```
+
+Tiene que ser por `http://`, no abriendo el archivo con doble clic: los
+módulos 3D se cargan con `fetch` y el navegador los bloquea bajo `file://`.
+
+---
+
+## Qué hay en cada archivo
+
+| Archivo | Qué es |
+|---|---|
+| `index.html` | La aplicación. Hoy contiene HTML, CSS y JavaScript juntos. |
+| `atlas.js` | Malla del atlas muscular (derivada de Z-Anatomy, CC BY-SA). 3,5 MB. |
+| `huesos.js` | Malla del esqueleto. 1,3 MB. |
+| `shannon.js`, `jackie.js`, `maniqui.js` | Los tres personajes del visor 3D. |
+| `rack.jpg` | Textura del soporte de barra. |
+| `icon-*.png` | Iconos de la aplicación y para compartir el enlace. |
+
+> **Estado:** `index.html` tiene ~15.600 líneas y está en proceso de dividirse
+> en módulos. Ver `ARQUITECTURA.md` para el plan y el porqué.
+
+---
+
+## Cómo está hecho
+
+Sin dependencias de npm. Lo único de terceros es **three.js r160** (MIT),
+incluido en el repositorio.
+
+**Dónde viven los datos.** Hay dos capas y conviene entender la diferencia:
+
+- **`localStorage`** es la fuente de verdad mientras usas la app. Todas las
+  claves van con el prefijo del perfil: `p.<perfil>.g.<clave>`. Las que son
+  del aparato y no de la cuenta (tema, nombre, burbuja) van en `gp.g.<clave>`.
+- **Supabase** es la copia. Un proceso llamado *espejo* sube lo que cambió y
+  baja lo que falta. Si no hay cuenta, esta capa no existe y la app funciona igual.
+
+**La regla de oro de la sincronización:** primero se sube, después se limpia lo
+que sobró. Nunca al revés. Si se invierte, una conexión cortada a mitad de
+camino borra un día y no lo vuelve a escribir.
+
+### Base de datos
+
+Nueve tablas en PostgreSQL, todas con RLS activo. El filtro por usuario lo
+impone Postgres, no el cliente.
+
+| Tabla | Clave primaria |
+|---|---|
+| `perfiles` | `id` |
+| `dias`, `agua`, `sueno`, `pesos` | `(usuario, fecha)` |
+| `series` | `(usuario, fecha, ejercicio)` |
+| `comida` | `(usuario, ts)` |
+| `ejercicios` | `(usuario, nombre)` |
+| `amigos` | solo por RPC, nunca REST directo |
+
+Funciones del servidor: `mi_codigo`, `mis_amigos`, `pedir_amigo`,
+`responder_amigo`, `quitar_amigo`, `borrar_mis_datos`.
+
+### Seguridad
+
+- **Ninguna contraseña pasa por este código.** Las maneja Supabase Auth.
+- La clave de Supabase que aparece en el HTML es la *publishable key*, pública
+  por diseño. Quien protege los datos es RLS, no esa clave.
+- La relación de amistad se toca solo por funciones del servidor, para que un
+  cliente manipulado no pueda escribir en la tabla que vincula a dos personas.
+
+---
+
+## Convenciones
+
+- **Español en todo:** nombres de variables, funciones, comentarios y commits.
+- **Los comentarios explican por qué, no qué.** Si un comentario repite lo que
+  dice la línea de abajo, sobra. Si explica una decisión o un error que ya se
+  cometió, se queda.
+- **Todo lo que se puede agregar se tiene que poder editar y borrar.** Sin
+  excepciones: sesión, comida, vasos de agua, entrenamientos, amigos.
+- **Nada de pago.** Si hay una opción gratis que funciona, esa es la opción.
+
+## Publicar
+
+Cualquier commit en `main` se publica solo en GitHub Pages, en un par de
+minutos. El mismo `index.html` se mantiene en paralelo como artefacto de
+Claude; los dos lados tienen que actualizarse juntos o se desincronizan.
+
+## Licencias
+
+Código propio sin licencia definida todavía.
+three.js es MIT. El atlas muscular deriva de Z-Anatomy, CC BY-SA.
