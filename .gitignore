@@ -1,3 +1,10 @@
 node_modules/
 *.tmp
 *.bak*
+
+# La llave con que se firma el APK. Si se pierde, se pierde la app en
+# Play para siempre, y si se filtra, cualquiera puede publicar updates.
+*.keystore
+*.jks
+*.p12
+twa-manifest.json

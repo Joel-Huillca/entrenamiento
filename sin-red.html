@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sin conexión · Joel Huillca</title>
+<meta name="theme-color" content="#15171D">
+<!-- Los estilos van aquí adentro a propósito: esta página aparece justo
+     cuando la red falló, así que no puede depender de bajar un CSS. -->
+<style>
+ html,body{margin:0;height:100%}
+ body{background:#15171D;color:#EEF0F5;display:grid;place-items:center;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding:24px;text-align:center;line-height:1.5}
+ .c{max-width:320px}
+ h1{font-size:20px;font-weight:650;margin:0 0 10px;letter-spacing:-.015em}
+ p{color:#98A0B0;font-size:15px;margin:0 0 22px}
+ button{width:100%;padding:14px;border-radius:12px;border:none;background:#F2A33C;
+  color:#15171D;font:650 15px/1 inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="c">
+ <h1>Sin conexión</h1>
+ <p>Lo que ya tenías guardado sigue en el teléfono. Al volver la señal se sincroniza solo.</p>
+ <button type="button" onclick="location.replace('./')">Reintentar</button>
+</div>
+</body>
+</html>

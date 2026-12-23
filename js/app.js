@@ -3222,19 +3222,30 @@ var THEMES={
   ok:"#9FC9AC",bad:"#D4A28C",glass:"rgba(7,13,9,.62)",onglass:"#E4EDE6"}],
  /* Cielo: el mismo encargo que Hierba, resuelto en claro. */
  cielo:["Cielo",{bg:"#E8F1F7",bg2:"#FFFFFF",card:"rgba(255,255,255,.82)",card2:"rgba(238,246,251,.74)",
-  line:"rgba(70,110,140,.17)",txt:"#1B2A36",mut:"#5F7585",acc:"#2F7CA6",acc2:"#5FA3C6",
+  line:"rgba(70,110,140,.17)",txt:"#1B2A36",mut:"#5F7585",acc:"#2F7CA6",acc2:"#5FA3C6",onacc:"#FFFFFF",
   ok:"#3C8F6B",bad:"#C2654A",glass:"rgba(255,255,255,.72)",onglass:"#1B2A36"}],
  rosa:["Rosa",{bg:"#FBF3F5",bg2:"#FFFFFF",card:"#FFFFFF",card2:"#F8EBEF",line:"#EEDCE3",
-  txt:"#3A2630",mut:"#8C6B78",acc:"#C2497A",acc2:"#E0789F",ok:"#4F9E6E",bad:"#C4604A",
+  txt:"#3A2630",mut:"#8C6B78",acc:"#C2497A",acc2:"#E0789F",onacc:"#FFFFFF",ok:"#4F9E6E",bad:"#C4604A",
   glass:"rgba(255,255,255,.74)",onglass:"#3A2630"}]};
+/* Las variables que un tema puede pintar. Tiene que coincidir con lo que
+   declara css/tokens.css: si se agrega una alla, se agrega aqui. */
+var THVARS=["bg","bg2","card","card2","line","txt","mut","acc","acc2","ok","bad","glass","onglass","onacc"];
 var THID=(function(){try{return LSget("g.theme")||"dia"}catch(e){return "dia"}})();
 var APPNAME=(function(){try{return LSget("g.name")||"Joel Huillca"}catch(e){return "Joel Huillca"}})();
 var heroCSS=null;
 window.applyTheme=applyTheme;
 function applyTheme(id){
  var t=THEMES[id]||THEMES.noche; THID=id;
- var r=document.documentElement.style;
- for(var k in t[1])r.setProperty("--"+k,t[1][k]);
+ var r=document.documentElement.style, v=t[1], i, k;
+ /* Se recorre la lista completa, no solo lo que trae el tema: lo que este
+    tema no define se borra del estilo en linea para que vuelva al valor por
+    defecto de tokens.css. Antes solo se escribia, nunca se borraba, asi que
+    un color del tema anterior se quedaba pegado (Hierba -> Noche dejaba el
+    verde palido de Hierba en las marcas de hecho). */
+ for(i=0;i<THVARS.length;i++){
+  k=THVARS[i];
+  if(v[k]!=null)r.setProperty("--"+k,v[k]); else r.removeProperty("--"+k);
+ }
  document.body.style.backgroundImage=t[2];
  if(!heroCSS){heroCSS=document.createElement("style");document.head.appendChild(heroCSS)}
  heroCSS.textContent=".hero{background:"+t[3]+"}";

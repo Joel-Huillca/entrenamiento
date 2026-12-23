@@ -1,0 +1,69 @@
+/* tokens.css
+   Todo el color, el ritmo y la forma de la app, en un solo archivo.
+
+   Por que existe: los temas se aplican desde JavaScript escribiendo estas
+   mismas variables sobre :root. Aqui viven los valores por defecto, para
+   que el CSS se pueda leer solo y para que no haya un parpadeo entre que
+   pinta la pagina y corre applyTheme(). Agregar un tema nuevo es agregar
+   una entrada en THEMES, no tocar seis archivos.
+
+   Este archivo va PRIMERO en la cascada. */
+
+:root{
+ /* --- superficies --- */
+ --bg:#15171D;        /* fondo de la pagina */
+ --bg2:#1B1E26;       /* fondo un paso mas claro */
+ --card:#1E222B;      /* tarjeta */
+ --card2:#262B36;     /* tarjeta anidada */
+ --line:#333948;      /* borde fino */
+ --glass:rgba(10,12,16,.68);  /* barras translucidas; antes se apuntaba a si
+                                 misma (--glass:var(--glass)), que en CSS es
+                                 invalido y dejaba la barra sin fondo hasta
+                                 que corria el tema */
+
+ /* --- texto --- */
+ --txt:#EEF0F5;       /* texto principal */
+ --mut:#98A0B0;       /* texto secundario */
+ --onglass:#EEF0F5;   /* texto encima de las barras translucidas */
+ --onacc:#15171D;     /* texto encima del acento. Cada tema lo define segun
+                         lo claro que sea su acento: con acento oscuro
+                         (Cielo, Rosa) va blanco, si no va oscuro. Estaba
+                         clavado en 35 lugares del CSS y por eso en esos dos
+                         temas los botones quedaban bajo el minimo de
+                         contraste de 4,5 */
+
+ /* --- acentos y estados --- */
+ --acc:#F2A33C;
+ --acc2:#7FD6E8;
+ --ok:#5BC98B;
+ --bad:#E8705C;
+
+ /* --- forma --- */
+ --r-sm:9px;
+ --r:12px;            /* el radio mas usado en la app */
+ --r-lg:16px;
+ --r-xl:20px;
+ --r-pill:99px;
+ --nav:76px;          /* alto de la barra de abajo */
+
+ /* --- ritmo: cuanto tarda cada cosa en moverse ---
+    Agrupados por sensacion, no por numero suelto. Cambiar --mov-medio
+    cambia el pulso de toda la app de una vez. */
+ --mov-rapido:.15s;   /* lo que responde al dedo: botones, marcar */
+ --mov-medio:.3s;     /* lo que aparece: avisos, cambios de estado */
+ --mov-lento:.5s;     /* lo que entra en escena: hojas, podio */
+ --curva:cubic-bezier(.3,1,.4,1);  /* sale rapido y frena suave */
+
+ /* --- bordes seguros del telefono ---
+    index.html pide viewport-fit=cover, asi que la app dibuja de borde a
+    borde y se tiene que hacer cargo de la zona de gestos de Android y de
+    la isla del iPhone. El respaldo de 0px es para el navegador de
+    escritorio, que no manda ningun inset. */
+ --safe-abajo:env(safe-area-inset-bottom,0px);
+ --safe-arriba:env(safe-area-inset-top,0px);
+}
+
+/* Quien pide menos movimiento recibe menos movimiento. */
+@media (prefers-reduced-motion:reduce){
+ :root{--mov-rapido:0s;--mov-medio:0s;--mov-lento:0s}
+}

@@ -100,7 +100,7 @@ html.fondo.cielo .top::before{background:rgba(236,245,251,.66)}
 .sheet .in{width:100%;background:var(--solido,var(--card));border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:16px 16px 26px;max-height:82vh;overflow:auto}
 .sheet h3{font-size:16px;margin:0 0 3px}
 .guardar{width:100%;margin-top:11px;padding:14px;border-radius:14px;border:none;
- background:var(--acc);color:#15171D;font-size:15px;font-weight:750}
+ background:var(--acc);color:var(--onacc);font-size:15px;font-weight:750}
 .carga{position:fixed;inset:0;z-index:430;display:flex;flex-direction:column;align-items:center;justify-content:center;
  background:rgba(8,8,11,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:fin .3s ease both}
 .carga[hidden]{display:none}
@@ -149,7 +149,7 @@ html.fondo.cielo .top::before{background:rgba(236,245,251,.66)}
 .sheet .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:650;margin:16px 0 7px}
 .sheet .opts{display:flex;gap:7px}
 .sheet .opts button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:12.5px;font-weight:650}
-.sheet .opts button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#15171D}
+.sheet .opts button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .sheet .opts.dos{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .sheet .opts.dos button{flex:none}
 .sheet input[type=text]{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font-size:15px;font-family:inherit}
@@ -182,7 +182,7 @@ html.fondo.cielo .top::before{background:rgba(236,245,251,.66)}
 .rcal span{font-size:9.5px;color:var(--mut);text-align:center;font-weight:700;padding-bottom:2px}
 .rtop .f.apag{filter:grayscale(1);opacity:.3}
 .rcal i{aspect-ratio:1;border-radius:7px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;color:var(--mut);font-weight:650;font-variant-numeric:tabular-nums}
-.rcal i.on{background:var(--acc);border-color:var(--acc);color:#120D04}
+.rcal i.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)D04}
 .rcal i.hoy{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--acc)}
 .rcal i.off{opacity:.3}
 /* Dos vistas del mismo calendario. Cuidado se pinta con un solo color en
@@ -194,7 +194,7 @@ html.fondo.cielo .top::before{background:rgba(236,245,251,.66)}
 .soloHoy.late{animation:soloLate .5s ease}
 @keyframes soloLate{0%,100%{background:var(--card2)}40%{background:color-mix(in srgb,var(--acc) 22%,var(--card2))}}
 .restok{width:100%;margin-top:14px;padding:13px;border-radius:13px;border:none;font-family:inherit;
- font-size:14.5px;font-weight:700;background:var(--acc);color:#15171D}
+ font-size:14.5px;font-weight:700;background:var(--acc);color:var(--onacc)}
 .restok.ya{background:var(--card2);color:var(--mut);border:1px solid var(--line)}
 .restn{margin:9px 2px 0;font-size:11.5px;line-height:1.5;color:var(--mut)}
 .sheet .opts.dias7{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
@@ -203,10 +203,10 @@ html.fondo.cielo .top::before{background:rgba(236,245,251,.66)}
 .calsw button{flex:1;padding:8px 6px;border-radius:11px;border:1px solid var(--line);
  background:var(--card2);color:var(--mut);font-size:11.5px;font-weight:650;font-family:inherit;
  -webkit-tap-highlight-color:transparent}
-.calsw button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#15171D}
+.calsw button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .rcal i.c1{background:color-mix(in srgb,var(--acc) 20%,var(--card2));border-color:color-mix(in srgb,var(--acc) 30%,var(--line))}
 .rcal i.c2{background:color-mix(in srgb,var(--acc) 48%,var(--card2));border-color:color-mix(in srgb,var(--acc) 56%,var(--line));color:var(--txt)}
-.rcal i.c3{background:var(--acc);border-color:var(--acc);color:#120D04;font-weight:750}
+.rcal i.c3{background:var(--acc);border-color:var(--acc);color:var(--onacc)D04;font-weight:750}
 .calleg{display:flex;align-items:center;gap:6px;margin:10px 2px 0;font-size:10.5px;color:var(--mut);flex-wrap:wrap}
 .calleg i{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid var(--line);background:var(--card2)}
 .hoy3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:12px 0 2px}
@@ -232,9 +232,9 @@ html.fondo.cielo .top::before{background:rgba(236,245,251,.66)}
 .chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:0 0 auto;min-width:46px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:13.5px;font-weight:650}
-.chips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#120D04}
+.chips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--onacc)D04}
 .chips button.ok{border-color:#2A5E42;color:var(--ok)}
-.chips button[aria-pressed="true"].ok{background:var(--acc);color:#120D04;border-color:var(--acc)}
+.chips button[aria-pressed="true"].ok{background:var(--acc);color:var(--onacc)D04;border-color:var(--acc)}
 .sesh{display:flex;align-items:center;gap:12px;padding:15px 16px;margin-bottom:12px}
 .sesh .ring{flex:0 0 46px;height:46px;position:relative}
 .sesh .ring svg{transform:rotate(-90deg)}
@@ -255,7 +255,7 @@ html.fondo.cielo .top::before{background:rgba(236,245,251,.66)}
 .wt .u{font-size:13px;color:var(--mut);flex:0 0 auto}
 .sets{display:flex;gap:8px;padding:0 15px 15px;flex-wrap:wrap}
 .sets button{flex:1;min-width:52px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--mut);font-size:14px;font-weight:700}
-.sets button.done{background:var(--acc);border-color:var(--acc);color:#120D04}
+.sets button.done{background:var(--acc);border-color:var(--acc);color:var(--onacc)D04}
 .up{margin:0 15px 14px;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--ok) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--ok) 42%,var(--bg));color:var(--ok);font-size:13px;font-weight:650}
 .restday{padding:26px 18px;text-align:center}
 .restday .big{font-size:30px;margin-bottom:8px}

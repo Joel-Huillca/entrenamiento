@@ -14,7 +14,7 @@
 .info{width:19px;height:19px;border-radius:50%;border:1px solid var(--line);
  background:var(--card2);color:var(--mut);font-size:11px;font-weight:800;font-family:inherit;
  line-height:1;display:inline-grid;place-items:center;vertical-align:-3px;margin-left:5px;padding:0}
-.info[aria-expanded="true"]{background:var(--acc);border-color:var(--acc);color:#15171D}
+.info[aria-expanded="true"]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .infoP{margin-top:10px;padding:12px 13px;border-radius:13px;background:var(--card2);
  border:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--mut)}
 .infoP b{color:var(--txt)}
@@ -22,7 +22,7 @@
 .infoP .ojo{display:block;margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:11.5px}
 .sueCorto{color:var(--txt)}
 .hrow button{flex:1;padding:13px 0;border-radius:13px;border:1.5px solid var(--line);background:var(--card);color:var(--txt);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
-.hrow button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#15171D}
+.hrow button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .graf{display:flex;align-items:flex-end;gap:6px;height:104px;margin-top:14px}
 .graf .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:5px}
 .graf .b i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:var(--acc);min-height:3px;transition:height .4s ease;flex:0 0 auto}
@@ -34,7 +34,7 @@
 .pesorow{display:flex;gap:9px;align-items:center;margin-top:4px}
 .pesorow input{flex:1;min-width:0;height:48px;border-radius:13px;border:1.5px solid var(--line);background:var(--bg);color:var(--txt);text-align:center;font-size:19px;font-weight:750;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
 .pesorow input::-webkit-outer-spin-button,.pesorow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.pesorow button{flex:0 0 auto;padding:0 20px;height:48px;border-radius:13px;border:none;background:var(--acc);color:#15171D;font-size:14.5px;font-weight:750}
+.pesorow button{flex:0 0 auto;padding:0 20px;height:48px;border-radius:13px;border:none;background:var(--acc);color:var(--onacc);font-size:14.5px;font-weight:750}
 .delta{margin:11px 0 0;font-size:13.5px;font-weight:650}
 .delta.sube{color:var(--ok)}
 .delta.baja{color:#5BA9DE}
@@ -46,7 +46,7 @@
  background:color-mix(in srgb,var(--acc) 10%,var(--bg));border:1px solid var(--line)}
 .amCod b{flex:1;font-size:23px;font-weight:800;letter-spacing:.16em;color:var(--txt);font-variant-numeric:tabular-nums}
 .amCod button{flex:0 0 auto;padding:9px 14px;border-radius:11px;border:none;background:var(--acc);
- color:#15171D;font-size:13px;font-weight:750}
+ color:var(--onacc);font-size:13px;font-weight:750}
 .amAdd{display:flex;gap:8px;margin-top:9px}
 .amAdd input{flex:1;min-width:0;height:46px;border-radius:12px;border:1.5px solid var(--line);
  background:var(--bg);color:var(--txt);text-align:center;font-size:17px;font-weight:750;
@@ -58,7 +58,7 @@
 .amFila{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:13px;
  background:var(--card2);border:1px solid var(--line);margin-top:7px;-webkit-tap-highlight-color:transparent}
 .amFila .av{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
- justify-content:center;background:var(--acc);color:#15171D;font-size:13.5px;font-weight:800;
+ justify-content:center;background:var(--acc);color:var(--onacc);font-size:13.5px;font-weight:800;
  background-size:cover;background-position:center}
 .amFila .av.ph{color:transparent}
 .amFila .dt{flex:1;min-width:0}
@@ -67,7 +67,7 @@
 .amFila .rch{flex:0 0 auto;font-size:15px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
 .amFila .si,.amFila .no{flex:0 0 auto;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
  background:var(--card);color:var(--txt);font-size:15px;font-weight:800;padding:0}
-.amFila .si{background:var(--acc);border-color:var(--acc);color:#15171D}
+.amFila .si{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .amFila.quita{border-color:var(--bad,#C4604A);background:color-mix(in srgb,var(--bad,#C4604A) 9%,var(--card2))}
 .amNota{font-size:12.5px;color:var(--mut);line-height:1.5;margin:10px 2px 0}
 /* El QR se dibuja en el propio telefono, no lo genera ningun servidor:
@@ -115,21 +115,21 @@ body.fullon .fabAmi,body.cufull .fabAmi{display:none}
 .amiAcc{display:flex;gap:8px;margin-top:14px}
 .amiAcc button{flex:1;padding:13px 10px;border-radius:13px;font-family:inherit;font-size:14px;
  font-weight:700;border:1px solid var(--line);background:var(--card2);color:var(--txt)}
-.amiAcc button.prim{background:var(--acc);border-color:var(--acc);color:#15171D}
+.amiAcc button.prim{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 /* El QR, grande y centrado: se muestra para que otro lo apunte, no para leerlo */
 .qrSh{text-align:center;padding:6px 0 2px}
 .qrWrap{position:relative;display:inline-block;line-height:0}
 .qrSh svg{width:216px;height:216px;background:#fff;border-radius:16px;padding:11px;box-sizing:content-box}
 .qrFoto{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
  width:54px;height:54px;border-radius:50%;border:4px solid #fff;background:var(--acc);
- background-size:cover;background-position:center;color:#15171D;font-weight:800;font-size:19px;
+ background-size:cover;background-position:center;color:var(--onacc);font-weight:800;font-size:19px;
  display:grid;place-items:center;line-height:1;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .amInvita{display:flex;align-items:center;gap:10px;padding:12px 13px;border-radius:14px;margin-bottom:12px;
  background:color-mix(in srgb,var(--acc) 15%,var(--card2));
  border:1px solid color-mix(in srgb,var(--acc) 34%,var(--line))}
 .amInvita b{font-size:14px;color:var(--txt)}
 .amInvita span{flex:1;font-size:11.5px;color:var(--mut)}
-.amInvita button{padding:9px 14px;border-radius:11px;border:none;background:var(--acc);color:#15171D;
+.amInvita button{padding:9px 14px;border-radius:11px;border:none;background:var(--acc);color:var(--onacc);
  font-family:inherit;font-weight:700;font-size:13px}
 .qrSh .cod{display:block;margin-top:12px;font-size:25px;font-weight:800;letter-spacing:.2em;color:var(--acc)}
 .qrSh p{font-size:12.5px;line-height:1.5;color:var(--mut);margin:9px 6px 0}
@@ -222,7 +222,7 @@ body.fullon .fabAmi,body.cufull .fabAmi{display:none}
 .dctl{display:flex;align-items:center;gap:2px}
 .dctl button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);
  background:var(--card);color:var(--txt);font-size:16px;font-weight:700;line-height:1;cursor:pointer}
-.dctl button:active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.dctl button:active{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .dctl i{min-width:54px;text-align:center;font-style:normal;font-size:13.5px;font-weight:750;
  color:var(--acc);font-variant-numeric:tabular-nums}
 .dclr{border:0;background:none;color:var(--mut);font-size:12px;font-weight:600;
