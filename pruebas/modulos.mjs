@@ -6,7 +6,7 @@
    daba ningun aviso, y la subida del perfil reventaba en silencio al entrar
    con cuenta. Esta revision lo habria visto en un segundo.
    Uso:  node pruebas/modulos.mjs */
-import { readFileSync, writeFileSync, unlinkSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, unlinkSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -21,6 +21,7 @@ const en = (p) => join(RAIZ, p);
 const MODULOS = ['js/app.js', 'js/nucleo/espejo.js', 'js/nucleo/almacen.js', 'js/nucleo/fechas.js',
                  'js/datos/musculos.js', 'js/datos/ejercicios.js', 'js/datos/plan.js',
                  'js/datos/alimentos.js', 'js/datos/textos.js', 'js/datos/dibujos.js',
+                 'js/motor3d/tres.js', 'js/motor3d/escena.js',
                  'js/ui/hojas.js', 'js/ui/foto.js', 'js/pwa/registro.js'];
 const CLASICOS = ['js/entrada.js', 'js/nucleo/nube.js', 'vendor/qrcode.js'];
 /* nucleo/ es la capa que se podria llevar tal cual a otro lenguaje o a otro
@@ -106,8 +107,10 @@ for (const f of MODULOS) {
     for (const bruto of m[1].split(',')) {
       const nombre = bruto.trim().split(/\s+as\s+/)[0].trim();
       if (!nombre) continue;
+      /* Vale declarado con su propio export, nombrado en un export {...}, o
+         dentro de un `export let A, B, C;` junto a otros. */
       const exporta = new RegExp(
-        'export\\s+(?:function|const|let|var|class)\\s+' + nombre + '\\b' +
+        'export\\s+(?:function|const|let|var|class)\\s+(?:[A-Za-z_$][\\w$]*\\s*(?:=[^;\\n]*)?,\\s*)*' + nombre + '\\b' +
         '|export\\s*\\{[^}]*\\b' + nombre + '\\b[^}]*\\}').test(fuente);
       if (!exporta) faltan.push(nombre + ' <- ' + desde);
     }
@@ -131,7 +134,14 @@ for (const f of MODULOS) {
     const nombres = new Set();
     for (const m of c.matchAll(/export\s*\{([^}]*)\}/g))
       for (const x of m[1].split(',')) { const n = x.trim().split(/\s+as\s+/).pop().trim(); if (n) nombres.add(n); }
-    for (const m of c.matchAll(/export\s+(?:function|const|let|var|class)\s+([A-Za-z_$][\w$]*)/g)) nombres.add(m[1]);
+    /* `export let A, B, C;` declara las tres. Antes solo se tomaba la primera
+       y la revision pedia importar cosas que si estaban exportadas. */
+    for (const m of c.matchAll(/export\s+(?:function|class)\s+([A-Za-z_$][\w$]*)/g)) nombres.add(m[1]);
+    for (const m of c.matchAll(/export\s+(?:const|let|var)\s+([^;=\n]+(?:=[^;\n]*)?)/g))
+      for (const x of m[1].split(',')) {
+        const n = x.trim().split(/[=\s]/)[0].trim();
+        if (/^[A-Za-z_$][\w$]*$/.test(n)) nombres.add(n);
+      }
     exporta.set(f, nombres);
   }
   for (const f of MODULOS) {
@@ -160,10 +170,23 @@ for (const f of MODULOS) {
     /* lo que el propio archivo declara */
     for (const m of codigo.matchAll(/\b(?:var|let|const|function|class)\s+([A-Za-z_$][\w$]*)/g)) tiene.add(m[1]);
     for (const m of codigo.matchAll(/[,({\s]([A-Z][A-Z0-9_]+)\s*=[^=]/g)) tiene.add(m[1]);
+    /* Los parametros de una funcion tambien son nombres que existen dentro, y
+       sin esto la revision acusaba a almacen.js de no importar `key` cuando
+       `key` es el parametro de sus propias funciones. */
+    for (const m of codigo.matchAll(/function[^(]*\(([^)]*)\)/g))
+      for (const x of m[1].split(',')) { const n = x.trim().split(/[=\s]/)[0].trim(); if (n) tiene.add(n); }
+    for (const m of codigo.matchAll(/\(?\s*([A-Za-z_$][\w$]*)\s*\)?\s*=>/g)) tiene.add(m[1]);
+    /* y los nombres que se sacan de un objeto al vuelo */
+    for (const m of codigo.matchAll(/(?:var|let|const)\s*\{([^}]*)\}\s*=/g))
+      for (const x of m[1].split(',')) { const n = x.trim().split(/[:=\s]/)[0].trim(); if (n) tiene.add(n); }
     /* de todo lo que exportan los demas, que usa este sin importarlo */
     const ajenos = new Set();
     for (const [otro, nombres] of exporta) if (otro !== f) for (const n of nombres) ajenos.add(n);
-    const usados = new Set([...codigo.matchAll(/\b([A-Za-z_$][\w$]*)\b/g)].map(m => m[1]));
+    /* Sin el lookbehind, `e.key` contaba como usar `key`, y la revision acusaba
+       a ui/hojas.js de no importar la luz principal de la escena 3D por leer la
+       tecla de un evento de teclado. Una propiedad no es un nombre suelto. */
+    const usados = new Set([...codigo.matchAll(/(?<![\w.$])([A-Za-z_$][\w$]*)(?![\w$])/g)]
+      .map(m => m[1]));
     const faltan = [...usados].filter(n => ajenos.has(n) && !tiene.has(n)).sort();
     r.revisa(`${f} importa las tablas de otros modulos que usa`, faltan.length === 0, faltan.join(', '));
   }
@@ -173,6 +196,31 @@ for (const f of MODULOS) {
    Estas no miran errores de sintaxis sino que la estructura siga siendo la
    que se decidio. Se revisan con busqueda de texto a proposito: si alguien
    las rompe, la prueba avisa antes de que el problema llegue a la pagina. */
+
+/* three.js se importa en UN solo archivo: js/motor3d/tres.js.
+   Esta es la regla que recomienda el libro de referencia de three.js y la
+   razon de que sea esta y no otra es que se puede comprobar con una busqueda
+   de texto, o sea que una prueba la puede vigilar. Sirve para que el dia que
+   haya que cambiar de version, o cambiar three.js por otra cosa, se sepa
+   exactamente donde mirar en vez de buscar por todo el proyecto. */
+{
+  const PUERTA = 'js/motor3d/tres.js';
+  const culpables = [];
+  const mira = (carpeta) => {
+    for (const d of readdirSync(en(carpeta), { withFileTypes: true })) {
+      const rel = carpeta + '/' + d.name;
+      if (d.isDirectory()) { mira(rel); continue; }
+      if (!d.name.endsWith('.js')) continue;
+      if (rel === PUERTA) continue;
+      const c = readFileSync(en(rel), 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ');
+      if (/libs\.module\.js/.test(c)) culpables.push(rel);
+    }
+  };
+  mira('js');
+  r.revisa(`solo ${PUERTA} importa three.js`, culpables.length === 0, culpables.join(', '));
+  r.revisa(`${PUERTA} existe`, existsSync(en(PUERTA)));
+}
 
 for (const f of SIN_DOM) {
   const c = readFileSync(en(f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ' ');
