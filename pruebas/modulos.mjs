@@ -18,11 +18,13 @@ import { informe } from './comun.mjs';
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const en = (p) => join(RAIZ, p);
 
-const MODULOS = ['js/app.js', 'js/nucleo/espejo.js', 'js/nucleo/almacen.js', 'js/nucleo/fechas.js', 'js/pwa/registro.js'];
+const MODULOS = ['js/app.js', 'js/nucleo/espejo.js', 'js/nucleo/almacen.js', 'js/nucleo/fechas.js',
+                 'js/datos/musculos.js', 'js/datos/ejercicios.js', 'js/pwa/registro.js'];
 const CLASICOS = ['js/entrada.js', 'js/nucleo/nube.js', 'vendor/qrcode.js'];
 /* nucleo/ es la capa que se podria llevar tal cual a otro lenguaje o a otro
    framework. Lo que la mantiene asi es no tocar el DOM. */
-const SIN_DOM = ['js/nucleo/espejo.js', 'js/nucleo/almacen.js', 'js/nucleo/nube.js', 'js/nucleo/fechas.js'];
+const SIN_DOM = ['js/nucleo/espejo.js', 'js/nucleo/almacen.js', 'js/nucleo/nube.js', 'js/nucleo/fechas.js',
+                 'js/datos/musculos.js', 'js/datos/ejercicios.js'];
 
 /* Cosas del lenguaje y del navegador que siempre estan. */
 const DE_SIEMPRE = new Set(['if','for','while','switch','catch','return','typeof','function','new',
@@ -82,6 +84,79 @@ for (const f of MODULOS) {
   ]);
   const faltan = [...llamadas].filter(n => !tiene.has(n) && !DE_SIEMPRE.has(n)).sort();
   r.revisa(`${f} no llama a nada que no tenga`, faltan.length === 0, faltan.join(', '));
+}
+
+/* Todo lo que un modulo importa tiene que estar de verdad exportado por el
+   archivo de donde dice que viene.
+   Por que existe: al sacar los nombres de los musculos a datos/musculos.js se
+   me quedo DORSAL sin exportar, y app.js lo usa 15 veces. La revision de "no
+   llama a nada que no tenga" no lo vio porque DORSAL no se llama, se usa como
+   dato. Esta si lo habria visto. */
+for (const f of MODULOS) {
+  const c = readFileSync(en(f), 'utf8');
+  const faltan = [];
+  for (const m of c.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g)) {
+    const desde = m[2];
+    if (!desde.startsWith('.')) continue;                 /* solo lo nuestro */
+    const ruta = join(dirname(en(f)), desde);
+    if (!existsSync(ruta)) { faltan.push(desde + ' (no existe)'); continue; }
+    const fuente = readFileSync(ruta, 'utf8');
+    for (const bruto of m[1].split(',')) {
+      const nombre = bruto.trim().split(/\s+as\s+/)[0].trim();
+      if (!nombre) continue;
+      const exporta = new RegExp(
+        'export\\s+(?:function|const|let|var|class)\\s+' + nombre + '\\b' +
+        '|export\\s*\\{[^}]*\\b' + nombre + '\\b[^}]*\\}').test(fuente);
+      if (!exporta) faltan.push(nombre + ' <- ' + desde);
+    }
+  }
+  r.revisa(`${f} importa solo cosas que existen`, faltan.length === 0, faltan.join(', '));
+}
+
+/* Y al reves: si un modulo usa un nombre que OTRO de los nuestros exporta,
+   tiene que importarlo. Mirar solo nuestros exports y no todo nombre en
+   mayusculas deja la revision sin ruido: los colores en hexadecimal, los
+   comandos de los SVG y las siglas del texto no son tablas de datos.
+   Por que existe: al mudar los catalogos se me quedo TRIL sin importar, y EJ
+   lo usa. La app reventaba al cargar y las dos revisiones anteriores no lo
+   veian, porque TRIL no se llama ni es un import inventado: simplemente
+   falta. */
+{
+  /* que exporta cada modulo nuestro */
+  const exporta = new Map();
+  for (const f of MODULOS) {
+    const c = readFileSync(en(f), 'utf8');
+    const nombres = new Set();
+    for (const m of c.matchAll(/export\s*\{([^}]*)\}/g))
+      for (const x of m[1].split(',')) { const n = x.trim().split(/\s+as\s+/).pop().trim(); if (n) nombres.add(n); }
+    for (const m of c.matchAll(/export\s+(?:function|const|let|var|class)\s+([A-Za-z_$][\w$]*)/g)) nombres.add(m[1]);
+    exporta.set(f, nombres);
+  }
+  for (const f of MODULOS) {
+    const crudo = readFileSync(en(f), 'utf8');
+    /* se quitan comentarios y textos entre comillas dobles; las simples NO,
+       porque en castellano aparecen como apostrofe y comerselas se traga
+       codigo de verdad. Eso fue justo lo que me hizo perder TRIL. */
+    const codigo = crudo.replace(/\/\*[\s\S]*?\*\//g, ' ')
+      .replace(/\/\/[^\n]*/g, ' ')
+      .replace(/"(?:[^"\\]|\\.)*"/g, ' ')
+      /* fuera las propias lineas de import: ahi los nombres aparecen porque
+         se estan importando, no porque se usen. Con `DIAS as DIAC` el nombre
+         que de verdad se usa luego es DIAC. */
+      .replace(/import[^;]*;/g, ' ');
+    const tiene = new Set();
+    for (const m of crudo.matchAll(/import\s*\{([^}]*)\}/g))
+      for (const x of m[1].split(',')) { const n = x.trim().split(/\s+as\s+/).pop().trim(); if (n) tiene.add(n); }
+    /* lo que el propio archivo declara */
+    for (const m of codigo.matchAll(/\b(?:var|let|const|function|class)\s+([A-Za-z_$][\w$]*)/g)) tiene.add(m[1]);
+    for (const m of codigo.matchAll(/[,({\s]([A-Z][A-Z0-9_]+)\s*=[^=]/g)) tiene.add(m[1]);
+    /* de todo lo que exportan los demas, que usa este sin importarlo */
+    const ajenos = new Set();
+    for (const [otro, nombres] of exporta) if (otro !== f) for (const n of nombres) ajenos.add(n);
+    const usados = new Set([...codigo.matchAll(/\b([A-Za-z_$][\w$]*)\b/g)].map(m => m[1]));
+    const faltan = [...usados].filter(n => ajenos.has(n) && !tiene.has(n)).sort();
+    r.revisa(`${f} importa las tablas de otros modulos que usa`, faltan.length === 0, faltan.join(', '));
+  }
 }
 
 /* ---- reglas de arquitectura ----
