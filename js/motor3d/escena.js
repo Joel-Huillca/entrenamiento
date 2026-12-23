@@ -16,11 +16,12 @@
    del personaje). */
 
 import { THREE } from './tres.js';
+import { JAULA } from '../nucleo/persona.js';
 import { LSget } from '../nucleo/almacen.js';
 
 /* Lo que usa el resto de la app. Todo lo demas es interno a la escena: las
    luces, las texturas y los materiales no salen de aqui. */
-export let BAR, DB, GLOW, JAULA, LATB, LIGA, LIGAP, MANI, POLE_KNEE, RACKX, RK, RKP, SILLA, _D, _E, _E2, _H, _S, _U, _V, _a, _b, _pL, _pM, _pR, _pq, _q, _sv, _v, _wq, cableTo, cam, construyeSilla, contacto, key, rackUse, ren, scene, tenderLiga;
+export let BAR, DB, GLOW, LATB, LIGA, LIGAP, MANI, POLE_KNEE, RACKX, RK, RKP, SILLA, _D, _E, _E2, _H, _S, _U, _V, _a, _b, _pL, _pM, _pR, _pq, _q, _sv, _v, _wq, cableTo, cam, construyeSilla, contacto, key, rackUse, ren, scene, tenderLiga;
 
 /* Internos de la escena. */
 let IMP, JAULA_HECHA, POLE_ARM, R_H, R_HX, R_ZB, R_ZF, SILLA_H, SILLA_HECHA, _cd, _cu, _cy, _ld, _lu, _lv, construyeJaula, contactoTex, disco, fil, floor, g, glowTex, holeTex, kc, mBar, mChrome, mCord, mDisc, mHot, mLiga, mLiga2, mPlate, mPost, mRub, mSilla, mSillaO, mSteel, pisoTex, rim, setHot;
@@ -271,8 +272,6 @@ export function construyeEscena(cv){
  }
  
  setHot=function(g,on){g.traverse(function(m){if(m.isMesh)m.material=on?mHot:(m.userData.m0||mSteel)})}
- JAULA=true;
- try{JAULA=LSget("g.jaula")!=="0"}catch(e){}
  rackUse=function(u){
   RK.visible=JAULA&&!!u;
   if(!u)return;

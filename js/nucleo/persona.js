@@ -19,6 +19,19 @@ function guardaMis(a){LSset("g.mis",JSON.stringify(a))}
 /* ---------- datos de la persona (primeros pasos) ---------- */
 var ONB=(function(){try{return JSON.parse(LSget("g.onb")||"null")||{}}catch(e){return {}}})();
 function guardaOnb(){try{LSset("g.onb",JSON.stringify(ONB))}catch(e){}}
+/* Vuelve a leer ONB del almacen (al terminar los primeros pasos, o cuando
+   baja la nube). Rellena el MISMO objeto en vez de crear uno nuevo, a
+   proposito: media app se guarda la referencia, y cambiarla las dejaria
+   mirando un objeto viejo. Ademas a una variable importada no se le puede
+   asignar desde fuera, y el error que salia era mudo. */
+function recargaOnb(){
+ var n={};
+ try{ n=JSON.parse(LSget("g.onb")||"null")||{} }catch(e){ n={} }
+ var k;
+ for(k in ONB) if(Object.prototype.hasOwnProperty.call(ONB,k)) delete ONB[k];
+ for(k in n)   if(Object.prototype.hasOwnProperty.call(n,k))   ONB[k]=n[k];
+ return ONB;
+}
 /* 1,6 a 2,2 g por kilo es el rango con respaldo para ganar musculo (Morton 2018). Usamos 1,9. */
 function metaProt(){
  var kg=Number(ONB.peso)||0;
@@ -56,6 +69,14 @@ function usuarioNom(){return LSget("g.user")||""}
    importada no se le puede asignar, y el error que sale es silencioso. */
 var LUGAR = LSget("g.lugar") || "equipo";
 var NIVEL = +(LSget("g.nivel") || 2);
+/* Si tienes jaula de potencia o solo mancuernas. Cambia los ejercicios que
+   te sirven y tambien lo que se dibuja en 3D. */
+var JAULA = (function(){ try{ return LSget("g.jaula")!=="0" }catch(e){ return true } })();
+function ponJaula(v){
+ JAULA = !!v;
+ LSset("g.jaula", JAULA ? "1" : "0");
+ return JAULA;
+}
 function ponLugar(v){
  LUGAR = (v === "casa") ? "casa" : "equipo";
  LSset("g.lugar", LUGAR);
@@ -71,5 +92,5 @@ function ponNivel(v){
  return NIVEL;
 }
 
-export { misEj, guardaMis, ONB, guardaOnb, metaProt, esMujer, edadUso, avisoEdad, nivelSugerido, usuarioNom,
-         LUGAR, NIVEL, ponLugar, ponNivel };
+export { misEj, guardaMis, ONB, guardaOnb, recargaOnb, metaProt, esMujer, edadUso, avisoEdad, nivelSugerido, usuarioNom,
+         LUGAR, NIVEL, JAULA, ponLugar, ponNivel, ponJaula };

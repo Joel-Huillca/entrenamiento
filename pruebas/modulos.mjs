@@ -216,6 +216,45 @@ for (const f of MODULOS) {
    que se decidio. Se revisan con busqueda de texto a proposito: si alguien
    las rompe, la prueba avisa antes de que el problema llegue a la pagina. */
 
+/* A una variable que viene de un import NO se le puede asignar: el modulo es
+   estricto y tira "Assignment to constant variable". El problema es que casi
+   siempre cae dentro de un try y entonces no se ve nada: la pantalla
+   simplemente no se actualiza y no hay ni un error en la consola.
+   Ya paso tres veces en esta reestructura (sueDia, ONB, selDay), asi que
+   mejor que lo vigile una prueba y no mi memoria. */
+{
+  const culpables = [];
+  const mira = (carpeta) => {
+    for (const d of readdirSync(en(carpeta), { withFileTypes: true })) {
+      const rel = carpeta + '/' + d.name;
+      if (d.isDirectory()) { mira(rel); continue; }
+      if (!d.name.endsWith('.js')) continue;
+      const crudo = readFileSync(en(rel), 'utf8');
+      const limpio = crudo
+        .replace(/"(?:[^"\\]|\\.)*"/g, '""')
+        .replace(/'(?:[^'\\]|\\.)*'/g, "''")
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/\/\/.*/g, '');
+      const traidos = new Set();
+      for (const m of crudo.matchAll(/import\s*\{([^}]*)\}\s*from/g))
+        for (const x of m[1].split(','))
+          { const n = x.trim().split(/\s+as\s+/).pop().trim(); if (n) traidos.add(n); }
+      for (const n of traidos) {
+        /* = que no sea ==, => ni parte de <= >= != ; y tambien += ++ -- */
+        /* `var _a = ...` dentro de una funcion no es asignar al import: es
+           declarar otra variable que lo tapa. Confuso de leer, pero no rompe
+           nada, asi que no cuenta aqui. */
+        const asigna = new RegExp(
+          '(?<![\\w.$])(?<!\\b(?:var|let|const)\\s)(?<!,\\s)' + n +
+          '\\s*(?:(?<![=!<>+\\-*/%])=(?![=>])|[+\\-*/%]=|\\+\\+|--)');
+        if (asigna.test(limpio)) culpables.push(rel + ' asigna a ' + n);
+      }
+    }
+  };
+  mira('js');
+  r.revisa('nadie le asigna a una variable que importo', culpables.length === 0, culpables.join(', '));
+}
+
 /* Todo avisa("x") tiene que tener alguien con escucha("x"), y al reves.
    Es el fallo silencioso tipico de este patron: alguien renombra el aviso en
    un lado, el otro lado deja de enterarse y no revienta nada, simplemente la

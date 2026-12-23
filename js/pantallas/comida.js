@@ -208,6 +208,13 @@ function marcaDieta(){
 /* ---------- guias por objetivo y por persona ---------- */
 /* GUIAS y FRASES se mudaron a datos/textos.js */
 var GSEL=LSget("g.guia")||"masa";
+/* Cambiar la guia pasa por aqui y no asignando GSEL desde fuera: a una
+   variable importada no se le puede asignar y el error es mudo. */
+function ponGuia(k){
+ if(!k)return GSEL;
+ GSEL=k; LSset("g.guia",GSEL); pintaGuia();
+ return GSEL;
+}
 function pintaGuia(){
  var ch=document.getElementById("gchips"),bx=document.getElementById("guiaBox");
  if(!ch||!bx)return;
@@ -235,7 +242,7 @@ function pintaGuia(){
  var ch=document.getElementById("gchips");
  if(ch)ch.addEventListener("click",function(e){
   var b=e.target.closest("button[data-g]");if(!b)return;
-  GSEL=b.dataset.g;LSset("g.guia",GSEL);pintaGuia();
+  ponGuia(b.dataset.g);
  });
  /* uno abierto a la vez: si no, vuelve a ser el muro de texto */
  var bx=document.getElementById("guiaBox");
@@ -277,4 +284,4 @@ renderProt();renderAgua();pintaGuia();pintaComidas();
  pinta();
 })();
 
-export { GSEL, conectaComida, pintaComido, pintaComidas, pintaGuia, renderAgua, renderProt };
+export { GSEL, ponGuia, conectaComida, pintaComido, pintaComidas, pintaGuia, renderAgua, renderProt };

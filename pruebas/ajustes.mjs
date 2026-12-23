@@ -104,6 +104,41 @@ try {
   r.revisa('vuelve el modo casa', vuelta.jaula === '0', `(${vuelta.jaula})`);
   r.revisa('vuelve la vista del calendario', vuelta.calvista === 'cuidado', `(${vuelta.calvista})`);
   r.revisa('vuelve el ultimo peso usado', vuelta.lw === '60', `(${vuelta.lw})`);
+  /* Estos dos botones estuvieron rotos y de forma muda: le asignaban a una
+     variable que venia de un import, lo que tira "Assignment to constant
+     variable". El de la jaula reventaba a la vista y no cambiaba nada; el de
+     la guia caia dentro de un try y no dejaba ni rastro. */
+  await pg.evaluate(() => { const b = document.getElementById('cogB'); if (b) b.click(); });
+  await espera(800);
+  const jaula = await pg.evaluate(() => {
+    const bs = [...document.querySelectorAll('[data-rk]')].filter(b => b.offsetParent !== null);
+    if (!bs.length) return { ok: false, por: 'no encontre los botones' };
+    const antes = bs.map(b => b.getAttribute('aria-pressed')).join(',');
+    const otro = bs.find(b => b.getAttribute('aria-pressed') !== 'true') || bs[0];
+    otro.click();
+    const despues = bs.map(b => b.getAttribute('aria-pressed')).join(',');
+    const clave = Object.keys(localStorage).find(k => k.endsWith('g.jaula'));
+    return { ok: antes !== despues, antes, despues, guardado: clave ? localStorage.getItem(clave) : null };
+  });
+  r.revisa('con jaula / solo mancuernas cambia al tocarlo', jaula.ok,
+    `${jaula.antes} -> ${jaula.despues}`);
+  r.revisa('y queda guardado', jaula.guardado === '0' || jaula.guardado === '1',
+    `(${jaula.guardado})`);
+
+  const guia = await pg.evaluate(() => {
+    const bs = [...document.querySelectorAll('[data-o]')].filter(b => b.offsetParent !== null);
+    if (!bs.length) return { salto: true };
+    const otro = bs.find(b => b.getAttribute('aria-pressed') !== 'true') || bs[0];
+    const quiero = otro.dataset.o;
+    otro.click();
+    const clave = Object.keys(localStorage).find(k => k.endsWith('g.guia'));
+    return { quiero, guardado: clave ? localStorage.getItem(clave) : null };
+  });
+  if (!guia.salto) {
+    r.revisa('elegir guia de comida queda guardado', guia.guardado === guia.quiero,
+      `pedi ${guia.quiero}, quedo ${guia.guardado}`);
+  }
+
   r.revisa('sin errores de javascript', errores.length === 0, errores.slice(0, 2).join(' | '));
 } finally {
   await nav.close();

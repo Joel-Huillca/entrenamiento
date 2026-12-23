@@ -6,7 +6,7 @@
 /* three.js vive en motor3d/tres.js, que es el unico archivo que lo importa.
    Aqui se usa a traves de ese modulo. */
 import { construyeEscena, escenaLista,
-         BAR, DB, GLOW, JAULA, LATB, LIGA, LIGAP, MANI, POLE_KNEE, RACKX, RK, RKP, SILLA, _D, _E, _E2, _H, _S, _U, _V, _a, _b, _pL, _pM, _pR, _pq, _q, _sv, _v, _wq, cableTo, cam, construyeSilla, contacto, key, rackUse, ren, scene, tenderLiga
+         BAR, DB, GLOW, LATB, LIGA, LIGAP, MANI, POLE_KNEE, RACKX, RK, RKP, SILLA, _D, _E, _E2, _H, _S, _U, _V, _a, _b, _pL, _pM, _pR, _pq, _q, _sv, _v, _wq, cableTo, cam, construyeSilla, contacto, key, rackUse, ren, scene, tenderLiga
        } from './motor3d/escena.js';
 import { THREE, GLTFLoader, MeshoptDecoder, mergeGeometries, deinterleaveGeometry,
          cargaTres, hayTres } from './motor3d/tres.js';
@@ -41,7 +41,7 @@ import * as HOJAS from './ui/hojas.js';
 import { pestanaActiva, esActiva, ponPestana } from './ui/pestanas.js';
 import { kg } from './ui/numeros.js';
 /* La pantalla de Comida. */
-import { GSEL, conectaComida, pintaComido, pintaComidas, pintaGuia, renderAgua, renderProt } from './pantallas/comida.js';
+import { GSEL, ponGuia, conectaComida, pintaComido, pintaComidas, pintaGuia, renderAgua, renderProt } from './pantallas/comida.js';
 import { AMI, cargaAmigos, pintaAmigos, pintaAmiSh, pintaQRSh, cargaQR,
          amPara } from './pantallas/amigos.js';
 import { pintaProgreso, pintaSueno, sueDia, ponSueDia, conectaSueno, pesoHist,
@@ -49,8 +49,8 @@ import { pintaProgreso, pintaSueno, sueDia, ponSueDia, conectaSueno, pesoHist,
 import { iniciales, iniDe, ponFoto } from './ui/foto.js';
 import { celebra, conSonido } from './ui/avisos.js';
 /* Quien usa la app y lo que se calcula con eso. Sin DOM. */
-import { misEj, guardaMis, ONB, guardaOnb, metaProt, esMujer, edadUso, avisoEdad, nivelSugerido, usuarioNom,
-         LUGAR, NIVEL, ponLugar, ponNivel } from './nucleo/persona.js';
+import { misEj, guardaMis, ONB, guardaOnb, recargaOnb, metaProt, esMujer, edadUso, avisoEdad, nivelSugerido, usuarioNom,
+         LUGAR, NIVEL, JAULA, ponLugar, ponNivel, ponJaula } from './nucleo/persona.js';
 import { FOOD, MEALS } from './datos/alimentos.js';
 import { INK, ILUS } from './datos/dibujos.js';
 import { GUIAS, FRASES } from './datos/textos.js';
@@ -1962,8 +1962,7 @@ function pinchZoom(host){
  pinta();
  box.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("button"); if(!b||!b.dataset.rk)return;
-  JAULA=b.dataset.rk==="1";
-  try{LSset("g.jaula",JAULA?"1":"0")}catch(err){}
+  ponJaula(b.dataset.rk==="1");
   pinta();
   if(typeof cur!=="undefined"&&cur)setEx(cur);
  });
@@ -2062,7 +2061,7 @@ function filtraNivel(){
   if(!b||!b.dataset.o)return;
   ONB.obj=b.dataset.o; guardaOnb(); pintaObj();
   if(b.dataset.o==="masa"||b.dataset.o==="peso"){
-   try{GSEL=b.dataset.o;LSset("g.guia",GSEL);pintaGuia()}catch(e2){}
+   try{ponGuia(b.dataset.o)}catch(e2){}
   }
  });
  pintaObj();
@@ -2933,7 +2932,7 @@ function pintaUsuario(){
   /* Elegir mujer deja puesta la gu\u00eda de hierro y calcio, que es la que suele
      hacer falta. Solo si no hab\u00edas elegido una a mano: tu eleccion manda. */
   try{
-   if(b.dataset.s==="m"&&!LSget("g.guia")){GSEL="minerales";LSset("g.guia",GSEL);pintaGuia()}
+   if(b.dataset.s==="m"&&!LSget("g.guia")){ponGuia("minerales")}
   }catch(e2){}
   /* Era pintaSesion, que tampoco existe: fallaba callado en cada cambio de
      genero y la sesion del dia no se repintaba. La que hace eso es esta. */
@@ -2994,7 +2993,7 @@ function pintaUsuario(){
  window.pintaDatos();
 })();
 window.__onbListo=function(){
- try{ONB=JSON.parse(LSget("g.onb")||"null")||{}}catch(e){ONB={}}
+ recargaOnb();
  pintaUsuario();pintaCuenta();
  try{renderProt()}catch(e){}
  try{window.pintaDatos&&window.pintaDatos()}catch(e){}
