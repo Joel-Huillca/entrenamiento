@@ -14,6 +14,17 @@ import { LSget, LSset, PERFILES, perfilActual } from './almacen.js';
    borrar una comida acá también la borra allá, sin inventar
    mecanismos raros.
    ============================================================ */
+/* Que foto viaja a la cuenta: la que te sacaste tu manda sobre la de Google,
+   porque si te tomaste una es la que quieres que te vean.
+   Esto estaba en app.js y se quedo alla cuando ESPEJO salio a su modulo, asi
+   que al subir el perfil reventaba por una funcion que ya no existia aqui.
+   Ahora la definicion es esta y app.js usa esta misma, para que no se vuelvan
+   a separar. Va fuera del parentesis grande porque lo que se exporta tiene
+   que estar al nivel del archivo, no dentro de una funcion. */
+export function fotoParaSubir(){
+ try{ return LSget("g.foto") || LSget("g.fotoG") || "" }catch(e){ return "" }
+}
+
 export var ESPEJO=(function(){
  var VENT=400;            /* días hacia atrás que se miran */
  var TROZO=60;            /* fechas por petición, para no armar URLs gigantes */
@@ -44,13 +55,60 @@ export var ESPEJO=(function(){
  function uno(v,lista,poro){return lista.indexOf(v)>=0?v:poro}
 
  /* ---------- lo que se manda ---------- */
+ /* Ajustes que tienen que seguir a la CUENTA y no al telefono.
+    El tema ya se subia desde hacia tiempo, pero no se bajaba nunca, asi que
+    al entrar en un navegador limpio volvia al valor por defecto aunque la
+    persona lo hubiera cambiado hacia meses. Y el resto de los ajustes ni
+    siquiera se subia.
+    La lista esta aqui escrita a mano a proposito: cuando se agregue un ajuste
+    nuevo hay que acordarse de ponerlo, y si no esta, no viaja. Eso fue
+    exactamente lo que paso con el tema. */
+ var AJUSTES=["g.theme","g.style","g.char","g.charManual","g.jaula","g.burbuja",
+              "g.calvista","g.guia","g.name","g.giro","g.giroDesde","g.giroProx"];
+ /* Familias con algo detras: el dia en que se completo cada plan de la semana
+    y el ultimo peso usado en cada ejercicio. */
+ var AJUSTES_PREF=["g.done.","g.lw."];
+
+ function esAjuste(k){
+  if(AJUSTES.indexOf(k)>=0)return true;
+  for(var i=0;i<AJUSTES_PREF.length;i++)if(k.indexOf(AJUSTES_PREF[i])===0)return true;
+  return false;
+ }
+ function recogeAjustes(){
+  var o={},i,v;
+  for(i=0;i<AJUSTES.length;i++){v=LSget(AJUSTES[i]);if(v!==null)o[AJUSTES[i]]=String(v)}
+  for(i=0;i<AJUSTES_PREF.length;i++){
+   (function(pref){
+    bases(pref).forEach(function(suf){
+     var k=pref+suf, vv=LSget(k);
+     if(vv!==null)o[k]=String(vv);
+    });
+   })(AJUSTES_PREF[i]);
+  }
+  return o;
+ }
+ /* Solo se escribe lo que de verdad cambia, porque la cuenta de cambios
+    decide si la app se repinta al entrar. Si escribiera siempre, se
+    recargaria en cada arranque sin motivo. */
+ function aplicaAjustes(a){
+  var n=0,k,v;
+  if(!a||typeof a!=="object")return 0;
+  for(k in a){
+   if(!Object.prototype.hasOwnProperty.call(a,k))continue;
+   if(!esAjuste(k))continue;        /* nada que no este en la lista de arriba */
+   v=String(a[k]);
+   if(LSget(k)!==v){LSset(k,v);n++}
+  }
+  return n;
+ }
+
  function filaPerfil(uid){
   var o=jsonDe("g.onb","{}");
   return {id:uid,
    nombre:LSget("g.user")||null,
    /* Subia solo la foto que te sacaste tu. Si entrabas con Google y no te
       habias subido ninguna, viajaba null y tus amigos te veian sin foto. */
-   foto:(function(){var f=usuarioFoto();return f?String(f).slice(0,24000):null})(),
+   foto:(function(){var f=fotoParaSubir();return f?String(f).slice(0,24000):null})(),
    sexo:uno(o.sexo,["h","m","x"],null),
    anio:dentro(o.anio,1920,2020),
    estatura:dentro(o.alt,120,230),
@@ -60,6 +118,7 @@ export var ESPEJO=(function(){
    lugar:uno(LSget("g.lugar"),["casa","equipo"],"equipo"),
    dieta:uno(LSget("g.dieta"),["normal","vegano"],"normal"),
    tema:LSget("g.theme")||"dia",
+   ajustes:recogeAjustes(),
    favoritos:(function(){try{var x=JSON.parse(LSget("g.fav")||"[]");
      return Array.isArray(x)?x.slice(0,60).map(String):[]}catch(e){return []}})(),
    equipo:(function(){try{var x=JSON.parse(LSget("g.equipo")||"null");
@@ -288,6 +347,12 @@ export var ESPEJO=(function(){
     if(P.dieta)pon("g.dieta",P.dieta);
     if(P.favoritos&&P.favoritos.length)pon("g.fav",JSON.stringify(P.favoritos));
     if(P.equipo)pon("g.equipo",JSON.stringify(P.equipo));
+    /* Los ajustes SI pisan lo que haya aqui, al reves que los datos. Esto
+       corre solo al entrar, que es justo el momento en que la persona dice
+       "esta es mi cuenta, traeme lo mio". Despues, cualquier cambio de aqui
+       sube como siempre. */
+    if(P.tema&&LSget("g.theme")!==String(P.tema)){LSset("g.theme",String(P.tema));nuevos++}
+    nuevos+=aplicaAjustes(P.ajustes);
    }
    /* racha: la unión de los dos lados */
    var h=jsonDe("g.hist","[]"),set={},i;
@@ -341,7 +406,11 @@ export var ESPEJO=(function(){
   if(!window.NUBE||!NUBE.hay())return;
   if(bajando)return;   /* esto vino de la nube: no hay que devolverlo */
   var i;
-  if(k==="g.hist"||k==="g.pesoh"||k==="g.mis"||k==="g.onb"||
+  /* Antes esta lista no incluia los ajustes, asi que cambiar el personaje o
+     el modo casa no subia nada: se quedaba en el telefono y nadie se
+     enteraba hasta cambiar de aparato. */
+  if(esAjuste(k)||
+     k==="g.hist"||k==="g.pesoh"||k==="g.mis"||k==="g.onb"||
      k==="g.user"||k==="g.foto"||k==="g.theme"||k==="g.nivel"||k==="g.lugar"||
      k==="g.dieta"||k==="g.fav"||k==="g.equipo"){
    pend[hoyISO()]=1;

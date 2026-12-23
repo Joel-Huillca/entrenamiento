@@ -1,0 +1,112 @@
+/* Prueba del viaje de ida y vuelta de los ajustes.
+   Reproduce lo que le paso a Joel: elige un tema y otras cosas, borra el
+   navegador entero como quien limpia la cache, y vuelve a entrar con la misma
+   cuenta. Lo elegido tiene que volver.
+   No toca el servidor de verdad: pone un doble de la nube que se queda con lo
+   que se sube y lo devuelve al bajar, que es justo el camino que fallaba.
+   Uso:  node pruebas/ajustes.mjs */
+import { BASE, levantaServidor, abre, entraSinCuenta, vaA, informe, espera, esperaA } from './comun.mjs';
+
+/* El doble guarda las filas en una variable de la pagina, no en el disco. */
+const DOBLE = () => {
+  window.__nube = { perfiles: [], otras: {} };
+  window.NUBE = {
+    hay: () => true,
+    uid: () => '00000000-0000-4000-8000-000000000001',
+    leer: (tabla) => Promise.resolve(tabla === 'perfiles' ? window.__nube.perfiles : (window.__nube.otras[tabla] || [])),
+    subir: (tabla, filas) => {
+      if (tabla === 'perfiles') window.__nube.perfiles = JSON.parse(JSON.stringify(filas));
+      else window.__nube.otras[tabla] = (window.__nube.otras[tabla] || []).concat(JSON.parse(JSON.stringify(filas)));
+      return Promise.resolve(true);
+    },
+    borrarDonde: () => Promise.resolve(true),
+    vaciar: () => Promise.resolve(true),
+    salir: () => Promise.resolve(true)
+  };
+};
+
+const srv = levantaServidor();
+await espera(1600);
+const { nav, pg, errores } = await abre();
+const r = informe('Ajustes');
+try {
+  await entraSinCuenta(pg);
+
+  /* 1. la persona elige sus cosas */
+  await pg.evaluate(() => {
+    const b = [...document.querySelectorAll('.cog, #cog, [aria-label*="juste"]')][0];
+    if (b) b.click();
+  });
+  await espera(900);
+  const elegido = await pg.evaluate(() => {
+    const t = [...document.querySelectorAll('#sheet [data-t]')];
+    const azul = t.find(x => /titanio|cielo|noche/i.test(x.dataset.t)) || t[1];
+    if (azul) azul.click();
+    return azul ? azul.dataset.t : null;
+  });
+  await espera(700);
+  await pg.evaluate(() => { const x = document.getElementById('sheet'); if (x) x.classList.remove('on'); });
+  r.revisa('se pudo elegir un tema', !!elegido, `(${elegido})`);
+
+  /* unos cuantos ajustes mas, directo sobre el almacen */
+  await pg.evaluate(() => {
+    const kk = Object.keys(localStorage).find(x => /^p\..*\.g\./.test(x));
+    const pre = kk.slice(0, kk.indexOf('.g.') + 1);
+    localStorage.setItem('gp.g.name', 'Mi gimnasio');
+    localStorage.setItem(pre + 'g.char', 'shannon');
+    localStorage.setItem(pre + 'g.charManual', '1');
+    localStorage.setItem(pre + 'g.jaula', '0');
+    localStorage.setItem(pre + 'g.calvista', 'cuidado');
+    localStorage.setItem(pre + 'g.lw.se', '60');
+  });
+
+  /* 2. se enchufa el doble y se sube */
+  await pg.evaluate(DOBLE);
+  await pg.evaluate(() => ESPEJO.sube(true));
+  await esperaA(pg, () => (window.__nube.perfiles[0] || {}).ajustes != null, 9000);
+  const subido = await pg.evaluate(() => window.__nube.perfiles[0] || {});
+  r.revisa('el tema viaja a la cuenta', !!subido.tema, `(${subido.tema})`);
+  const aj = subido.ajustes || {};
+  for (const k of ['g.theme', 'g.name', 'g.char', 'g.jaula', 'g.calvista', 'g.lw.se']) {
+    r.revisa(`sube el ajuste ${k}`, aj[k] != null, aj[k] != null ? `(${aj[k]})` : '(falta)');
+  }
+
+  /* 3. navegador limpio, misma cuenta */
+  const guardado = await pg.evaluate(() => JSON.stringify(window.__nube.perfiles));
+  await pg.evaluate(() => localStorage.clear());
+  await pg.reload();
+  await espera(3000);
+  await pg.evaluate(g => {
+    window.__nube = { perfiles: JSON.parse(g), otras: {} };
+    window.NUBE = {
+      hay: () => true,
+      uid: () => '00000000-0000-4000-8000-000000000001',
+      leer: (tabla) => Promise.resolve(tabla === 'perfiles' ? window.__nube.perfiles : []),
+      subir: () => Promise.resolve(true),
+      borrarDonde: () => Promise.resolve(true),
+      vaciar: () => Promise.resolve(true),
+      salir: () => Promise.resolve(true)
+    };
+  }, guardado);
+  const nuevos = await pg.evaluate(() => ESPEJO.entrada());
+  r.revisa('al entrar baja algo', Number(nuevos) > 0, `(${nuevos} cambios)`);
+
+  const vuelta = await pg.evaluate(() => {
+    const kk = Object.keys(localStorage).find(x => /^p\..*\.g\./.test(x));
+    const pre = kk ? kk.slice(0, kk.indexOf('.g.') + 1) : 'p.Joel.';
+    const g = k => localStorage.getItem('gp.' + k) ?? localStorage.getItem(pre + k);
+    return { tema: g('g.theme'), nombre: g('g.name'), char: g('g.char'),
+             jaula: g('g.jaula'), calvista: g('g.calvista'), lw: g('g.lw.se') };
+  });
+  r.revisa('vuelve el tema elegido', vuelta.tema === elegido, `(${vuelta.tema})`);
+  r.revisa('vuelve el nombre de la app', vuelta.nombre === 'Mi gimnasio', `(${vuelta.nombre})`);
+  r.revisa('vuelve el personaje', vuelta.char === 'shannon', `(${vuelta.char})`);
+  r.revisa('vuelve el modo casa', vuelta.jaula === '0', `(${vuelta.jaula})`);
+  r.revisa('vuelve la vista del calendario', vuelta.calvista === 'cuidado', `(${vuelta.calvista})`);
+  r.revisa('vuelve el ultimo peso usado', vuelta.lw === '60', `(${vuelta.lw})`);
+  r.revisa('sin errores de javascript', errores.length === 0, errores.slice(0, 2).join(' | '));
+} finally {
+  await nav.close();
+  if (srv) srv.kill();
+}
+process.exit(r.cierra() ? 0 : 1);

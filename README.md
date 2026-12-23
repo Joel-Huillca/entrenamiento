@@ -19,9 +19,21 @@ necesita para funcionar; son para no romper nada sin darse cuenta.
 ```bash
 npm install playwright        # solo la primera vez
 npx playwright install chromium
+node pruebas/modulos.mjs      # sin navegador: 9 revisiones, es la mas rapida
 node pruebas/humo.mjs         # recorre la app entera: 18 revisiones
+node pruebas/ajustes.mjs      # lo elegido vuelve al entrar en otro navegador
 node pruebas/poses.mjs        # revisa las 64 poses 3D, una por una
 ```
+
+`modulos.mjs` no abre el navegador. Revisa que cada archivo se analice bien
+segun lo que es, modulo o script clasico, y que ningun modulo llame a algo que
+no tiene. Esto ultimo sale de un error propio: al sacar ESPEJO de `app.js` a su
+archivo, una funcion que usaba se quedo en `app.js`. El archivo se analizaba
+sin problema y la subida del perfil reventaba en silencio.
+
+`ajustes.mjs` reproduce el caso de elegir un tema, borrar el navegador entero y
+volver a entrar con la misma cuenta. Pone un doble de la nube que se queda con
+lo que se sube y lo devuelve al bajar.
 
 `humo.mjs` revisa que el portal abra y cierre, que carguen el generador de QR
 y la capa de la nube, que las cinco pestañas se abran, que el visor 3D dibuje

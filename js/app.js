@@ -6,7 +6,7 @@
 import { THREE, GLTFLoader, MeshoptDecoder, mergeGeometries, deinterleaveGeometry } from '../vendor/libs.module.js';
 import { PERFILES, GLOBALES, pkey, LSget, LSset, S, guardaPerfiles,
          perfilActual, listaPerfiles, cambiaPerfil, alGuardar } from './nucleo/almacen.js';
-import { ESPEJO } from './nucleo/espejo.js';
+import { ESPEJO, fotoParaSubir } from './nucleo/espejo.js';
 
 
 (function(){
@@ -628,7 +628,9 @@ function usuarioNom(){return LSget("g.user")||""}
    la eligio a proposito; si no hay, la de Google; si tampoco, las iniciales. */
 function fotoMia(){return LSget("g.foto")||""}
 function fotoGoogle(){return LSget("g.fotoG")||""}
-function usuarioFoto(){return fotoMia()||fotoGoogle()}
+/* Una sola definicion, en nucleo/espejo.js, para que lo que se ve en
+   pantalla y lo que viaja a la cuenta no puedan decir cosas distintas. */
+function usuarioFoto(){return fotoParaSubir()}
 function iniDe(n){
  return String(n||"Invitado").trim().split(/\s+/)
   .map(function(w){return w.charAt(0)}).join("").slice(0,2).toUpperCase();
@@ -3472,7 +3474,10 @@ function pintaCuenta(){
   try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
   LSset("g.giroDesde",proximoLunes());
   pintaDesc();
-  try{renderChips();renderSess();pintaHoy()}catch(e2){try{renderChips();renderSess()}catch(e3){}}
+  /* Aqui se llamaba a pintaHoy(), que no existe en ninguna parte. Reventaba
+     siempre, el catch lo tapaba y volvia a correr las dos de antes, asi que
+     en vez de pintar de mas se pintaba dos veces por nada. */
+  try{renderChips();renderSess()}catch(e2){}
  });
  pintaDesc();
 
@@ -4368,7 +4373,9 @@ function pintaUsuario(){
   try{
    if(b.dataset.s==="m"&&!LSget("g.guia")){GSEL="minerales";LSset("g.guia",GSEL);pintaGuia()}
   }catch(e2){}
-  try{pintaSesion&&pintaSesion()}catch(e){}
+  /* Era pintaSesion, que tampoco existe: fallaba callado en cada cambio de
+     genero y la sesion del dia no se repintaba. La que hace eso es esta. */
+  try{renderSess()}catch(e){}
  });
  function liga(el,k,mn,mx){
   el.addEventListener("input",function(){
