@@ -314,7 +314,13 @@
   function lee(){
    var c=(mail.value||"").trim().toLowerCase(), p=clave.value||"";
    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)){di("Escribe un correo v\u00e1lido.");mail.focus();return null}
-   if(p.length<6){di("La contrase\u00f1a necesita al menos 6 caracteres.");clave.focus();return null}
+   /* 8 y no 6, y con letras y numeros. El minimo tiene que coincidir con el
+      que pide Supabase: si aqui se deja pasar algo que alla se rechaza, la
+      persona recibe un error en ingles del servidor en vez de este aviso. */
+   if(p.length<8){di("La contrase\u00f1a necesita al menos 8 caracteres.");clave.focus();return null}
+   if(!(/[a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1]/i.test(p)&&/[0-9]/.test(p))){
+    di("La contrase\u00f1a necesita al menos una letra y un n\u00famero.");clave.focus();return null
+   }
    di(""); return {c:c,p:p};
   }
   function adentro(correo){

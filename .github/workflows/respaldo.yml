@@ -11,7 +11,9 @@
 #
 # TRES SECRETOS hacen falta, en Settings > Secrets and variables > Actions:
 #   SUPABASE_URL          https://mnhygtipqbvkjzmgwksz.supabase.co
-#   SUPABASE_SERVICE_KEY  la clave service_role del panel de Supabase
+#   SUPABASE_SERVICE_KEY  la clave secreta del panel de Supabase, la que empieza
+#                         con sb_secret_ (Settings > API Keys > Claves secretas).
+#                         El nombre viejo era service_role; Supabase lo retira en 2027.
 #   RESPALDO_CLAVE        una contrasena larga que inventes tu, para cifrar
 #
 # PARA ABRIR UN RESPALDO, una vez bajado el archivo .enc:

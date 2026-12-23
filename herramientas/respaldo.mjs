@@ -33,6 +33,18 @@ if (!URL_BASE || !CLAVE) {
   process.exit(1);
 }
 
+/* Como se manda la clave. Supabase tiene dos formatos y no se mandan igual:
+   - las nuevas, que empiezan con sb_secret_, van solo en apikey
+   - las viejas service_role son un JWT (empiezan con eyJ) y ademas se
+     aceptan como Bearer
+   Mandar una clave nueva como Bearer puede hacer que la rechacen, asi que se
+   decide mirando el formato. Las viejas se retiran a principios de 2027. */
+function cabecerasClave() {
+  const h = { apikey: CLAVE };
+  if (CLAVE.startsWith('eyJ')) h.Authorization = `Bearer ${CLAVE}`;
+  return h;
+}
+
 /* El orden importa para restaurar: primero las tablas de las que dependen
    las otras. perfiles va antes que todo lo que apunta a un usuario. */
 const TABLAS = ['perfiles', 'dias', 'series', 'comida', 'agua', 'sueno', 'pesos', 'ejercicios', 'amigos'];
@@ -44,8 +56,7 @@ async function trae(tabla) {
   for (;;) {
     const r = await fetch(`${URL_BASE}/rest/v1/${tabla}?select=*`, {
       headers: {
-        apikey: CLAVE,
-        Authorization: `Bearer ${CLAVE}`,
+        ...cabecerasClave(),
         Range: `${desde}-${desde + 999}`,
         Prefer: 'count=exact'
       }

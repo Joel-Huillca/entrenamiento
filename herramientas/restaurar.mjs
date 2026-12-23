@@ -27,6 +27,18 @@ if (!URL_BASE || !CLAVE || !archivo) {
   process.exit(1);
 }
 
+/* Como se manda la clave. Supabase tiene dos formatos y no se mandan igual:
+   - las nuevas, que empiezan con sb_secret_, van solo en apikey
+   - las viejas service_role son un JWT (empiezan con eyJ) y ademas se
+     aceptan como Bearer
+   Mandar una clave nueva como Bearer puede hacer que la rechacen, asi que se
+   decide mirando el formato. Las viejas se retiran a principios de 2027. */
+function cabecerasClave() {
+  const h = { apikey: CLAVE };
+  if (CLAVE.startsWith('eyJ')) h.Authorization = `Bearer ${CLAVE}`;
+  return h;
+}
+
 const datos = JSON.parse(readFileSync(archivo, 'utf8'));
 console.log('Respaldo tomado el', datos.tomado_en, 'desde', datos.origen);
 if (!ESCRIBIR) console.log('\n--- SIMULACION: no se va a escribir nada. Agrega --escribir para hacerlo de verdad ---\n');
@@ -43,8 +55,7 @@ for (const [tabla, filas] of Object.entries(datos.tablas)) {
     const r = await fetch(`${URL_BASE}/rest/v1/${tabla}`, {
       method: 'POST',
       headers: {
-        apikey: CLAVE,
-        Authorization: `Bearer ${CLAVE}`,
+        ...cabecerasClave(),
         'Content-Type': 'application/json',
         Prefer: 'resolution=merge-duplicates,return=minimal'
       },

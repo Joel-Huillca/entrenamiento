@@ -84,6 +84,40 @@ try {
   const e2 = await pg2.evaluate(() => [...document.querySelectorAll('[id^=gs]')]
     .filter(x => x.getBoundingClientRect().width > 0).map(x => x.id));
   r.revisa('sin cuenta si pregunta', e2.includes('gs2'), `(${e2.join(', ')})`);
+
+  /* La contrasena se valida en dos sitios: aqui y en Supabase (Authentication >
+     Sign In / Providers > Email). Los dos tienen que pedir lo mismo. Si aqui se
+     deja pasar algo que alla se rechaza, la persona recibe un error en ingles
+     del servidor en vez del aviso en espanol. Supabase hoy pide 8 caracteres
+     con letras y digitos; esta prueba vigila que este lado no se afloje. */
+  const casos = [
+    { clave: 'abc1234',   pasa: false, por: '7 caracteres' },
+    { clave: 'abcdefgh',  pasa: false, por: 'sin numero' },
+    { clave: '12345678',  pasa: false, por: 'sin letra' },
+    { clave: 'abcd1234',  pasa: true,  por: '8 con letra y numero' }
+  ];
+  const ctx3 = await nav.newContext({ viewport: { width: 360, height: 740 } });
+  /* se corta la red a Supabase: solo interesa que el aviso salga o no salga,
+     no que la cuenta exista */
+  await ctx3.route('**mnhygtipqbvkjzmgwksz.supabase.co/**', r3 => r3.abort());
+  const pg3 = await ctx3.newPage();
+  await pg3.goto(BASE);
+  await espera(3000);
+  await pg3.evaluate(() => { const b = document.getElementById('gCorreo'); if (b) b.click(); });
+  await espera(800);
+  for (const c of casos) {
+    const aviso = await pg3.evaluate(cl => {
+      document.getElementById('gMail').value = 'prueba@ejemplo.cl';
+      document.getElementById('gClave').value = cl;
+      document.getElementById('gMailErr').textContent = '';
+      document.getElementById('gMailOk').click();
+      return (document.getElementById('gMailErr').textContent || '').trim();
+    }, c.clave);
+    const rechazada = /contrase/i.test(aviso);
+    r.revisa(`contrasena ${c.pasa ? 'aceptada' : 'rechazada'}: ${c.por}`,
+      rechazada === !c.pasa, aviso ? `aviso: ${aviso}` : 'sin aviso');
+    await espera(250);
+  }
   r.revisa('sin errores de javascript', errores.length === 0, errores.slice(0, 2).join(' | '));
 } finally {
   await nav.close();
