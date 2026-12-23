@@ -1383,6 +1383,18 @@ function a3pick(e){ if(!A3.ready)return;
  var nom=a3nom(hit[0].object.name);
  A3.marca(a3key(hit[0].object.name));
  if(A3.onName)A3.onName(nom);
+ /* Tocar el modelo encendia el musculo pero abajo seguia marcado otro chip,
+    asi que la ficha de texto no correspondia con lo que estaba encendido. */
+ try{
+  var kk=a3key(hit[0].object.name).replace(/(l|r)$/,""),g;
+  for(g in A3DE){
+   if(A3DE[g].some(function(n){return a3key(n)===kk})){
+    var bs=document.querySelectorAll("#mchips button"),i;
+    for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].dataset.k===g?"true":"false");
+    break;
+   }
+  }
+ }catch(e){}
 }
 /* enciende el músculo tocado, los dos lados, con un brillo que sube y baja */
 A3.marca=function(k){
@@ -1560,6 +1572,38 @@ function dirOf(p,a,side){return p.plane==="f"
  ? new THREE.Vector3(Math.cos(a*RAD)*side,Math.sin(a*RAD),0)
  : new THREE.Vector3(0,Math.sin(a*RAD),Math.cos(a*RAD))}
 var POLE_ARM=new THREE.Vector3(0.2,-1,-0.25), POLE_KNEE=new THREE.Vector3(0,0,1);
+/* Puesta la pierna, el pie se quedaba con la orientacion que le tocara por
+   herencia del hueso de arriba. En cuanto la rodilla se doblaba mucho la
+   punta se metia hacia dentro o se clavaba en el suelo, y una rodilla no se
+   articula asi. Un tobillo de verdad compensa y mantiene la planta plana.
+   El recorrido del tobillo son unos 20 grados de dorsiflexion y 40 de
+   flexion plantar, asi que la correccion se queda dentro de eso: si hiciera
+   falta mas, el pie se queda como pueda, que es lo que pasa de verdad.
+   El eje local del pie no apunta igual en todos los esqueletos, asi que en
+   vez de adivinar el signo se prueba y se comprueba si quedo mas plano. */
+function nivelaPie(fn,tn){
+ var F=BONE[fn], T=BONE[tn]; if(!F||!T)return;
+ var _a=new THREE.Vector3(), _b=new THREE.Vector3();
+ function incl(){
+  F.getWorldPosition(_a); T.getWorldPosition(_b);
+  var dx=_b.x-_a.x, dy=_b.y-_a.y, dz=_b.z-_a.z;
+  var L=Math.sqrt(dx*dx+dz*dz);
+  return (L<0.001)?0:Math.atan2(dy,L);
+ }
+ var e0=incl();
+ var corr=Math.max(-40*RAD,Math.min(20*RAD,-e0));
+ if(Math.abs(corr)<0.5*RAD)return;
+ F.rotation.x+=corr; MODEL.updateMatrixWorld(true);
+ if(Math.abs(incl())>Math.abs(e0)){
+  F.rotation.x-=2*corr; MODEL.updateMatrixWorld(true);
+  if(Math.abs(incl())>Math.abs(e0)){F.rotation.x+=corr; MODEL.updateMatrixWorld(true)}
+ }
+}
+function nivelaPies(modo){
+ if(!modo||modo==="no")return;
+ if(modo==="amb"||modo==="L")nivelaPie("LeftFoot","LeftToeBase");
+ if(modo==="amb"||modo==="R")nivelaPie("RightFoot","RightToeBase");
+}
 function V3(x,y,z){return new THREE.Vector3(x,y,z)}
 function pose(p){
  if(!MODEL)return;
@@ -1620,13 +1664,22 @@ function pose(p){
      necesita poder mover un pie sin mover el otro. */
   var fyL=(p.fyL!=null)?p.fyL:p.fy, fyR=(p.fyR!=null)?p.fyR:p.fy;
   var fzL=(p.fzL!=null)?p.fzL:(p.fz||0), fzR=(p.fzR!=null)?p.fzR:(p.fz||0);
-  ik2("LeftUpLeg","LeftLeg","LeftFoot",V3(ox+(p.fx||12),fyL,fzL*fz),POLE_KNEE,FLEX_MAX.pierna);
-  ik2("RightUpLeg","RightLeg","RightFoot",V3(ox-(p.fx||12),fyR,fzR*fz),POLE_KNEE,FLEX_MAX.pierna);
+  /* La rodilla apuntaba siempre hacia +Z. De pie eso es "hacia adelante" y
+     esta bien, pero tendido el cuerpo va a lo largo de ese mismo eje, asi
+     que la rodilla terminaba apuntando hacia los pies: una rodilla no se
+     dobla en esa direccion. Tumbado tiene que apuntar hacia arriba. */
+  var PK=p.polek?V3(p.polek[0],p.polek[1],p.polek[2]):POLE_KNEE;
+  ik2("LeftUpLeg","LeftLeg","LeftFoot",V3(ox+(p.fx||12),fyL,fzL*fz),PK,FLEX_MAX.pierna);
+  ik2("RightUpLeg","RightLeg","RightFoot",V3(ox-(p.fx||12),fyR,fzR*fz),PK,FLEX_MAX.pierna);
  }else if(r==="stand"){
   if(p.flz)FL.z+=p.flz; if(p.frz)FR.z+=p.frz;
   ik2("LeftUpLeg","LeftLeg","LeftFoot",FL,POLE_KNEE,FLEX_MAX.pierna);
   ik2("RightUpLeg","RightLeg","RightFoot",FR,POLE_KNEE,FLEX_MAX.pierna);
  }
+ /* De pie la planta va plana por defecto; tumbado o boca abajo solo donde
+    la pose lo pida, porque en una plancha la punta va clavada en el suelo
+    a proposito y nivelarla seria estropearla. */
+ if(!p.pf)nivelaPies(p.plano||((r==="stand")?"amb":"no"));
  /* Una elevacion de talones no se puede hacer subiendo la cadera: la
     cinematica inversa devuelve los pies a su sitio y el cuerpo vuelve abajo.
     Lo que pasa de verdad es que el tobillo gira y el cuerpo sube apoyado en
@@ -2184,8 +2237,8 @@ var CASA=[
      una pierna es lo contrario: el pie que trabaja NO se mueve del suelo, la
      otra pierna se estira en el aire, y lo que sube es la cadera hasta dejar
      hombro, cadera y rodilla en linea recta. */
-  a:{hx:23,hy:6,hz:-54,fx:12,fy:11,fz:-44,fyL:11,fzL:-44,fyR:11,fzR:-44,hipW:0,ln:0,ep:[.9,0,.2]},
-  b:{hx:23,hy:6,hz:-54,fx:12,fy:11,fz:-44,fyL:11,fzL:-44,fyR:60,fzR:-14,tilt:-26,ln:-11,ep:[.9,0,.2]}},
+  a:{hx:23,hy:6,hz:-54,fx:12,fy:11,fz:-44,fyL:11,fzL:-44,fyR:11,fzR:-44,polek:[0,1,0],plano:"amb",ln:0,ep:[.9,0,.2]},
+  b:{hx:23,hy:6,hz:-54,fx:12,fy:11,fz:-44,fyL:11,fzL:-44,fyR:60,fzR:-14,tilt:-26,ln:-11,polek:[0,1,0],plano:"L",ep:[.9,0,.2]}},
  {id:"h_tijera",n:"Saltos de tijera",niv:2,e:"piso",m:["hombro","gemelo","cuadriceps"],
   p:DLAT.concat(GEM),s:CUAD.concat(GMED,SOL),t:"Clásico calentamiento. Sube el pulso rápido.",
   a:{hx:18,hy:74,hz:4,fx:11,fy:2,fz:0,ep:[.2,-1,-.2]},b:{hx:40,hy:196,hz:6,fx:30,fy:3,fz:0,ep:[.5,-.6,0]}},
@@ -2828,11 +2881,37 @@ function anLight(box,keys,latir){
    if(latir){void e[j].offsetWidth;e[j].classList.add("recien")}
   }});
 }
+/* El atlas 3D de la pestana Cuerpo se veia todo blanco por mucho que se
+   tocara un musculo. No lo rompio ningun cambio reciente: nunca estuvo
+   conectado. Los chips encendian la figura plana (anStage) y nadie le decia
+   nada al modelo 3D, porque cada uno nombra los musculos a su manera: los
+   chips usan nombres cortos (pecho, gluteo) y el atlas usa los nombres
+   anatomicos de sus mallas. Esto es el puente que faltaba entre los dos. */
+var A3DE={
+ hombro:DANT.concat(DLAT,DPOS),
+ pecho:PEC,
+ dorsal:DORSAL.concat(TMAY,TMEN,ROMB),
+ trapecio:TRAPS.concat(TRAPM,TRAPI),
+ biceps:BIC.concat(BRAQ,BRQR),
+ triceps:TRI.concat(ANC),
+ abdomen:ABS.concat(OBL,TRANS),
+ gluteo:GMAX.concat(GMED),
+ cuadriceps:CUAD,
+ isquios:ISQ,
+ gemelo:GEM.concat(SOL)
+};
+function a3deChip(k){
+ try{
+  if(typeof A3==="undefined"||!A3.ready||!A3DE[k])return;
+  A3.sel=null;            /* el grupo entero, no una sola malla */
+  A3.setEx(A3DE[k],[]);
+ }catch(e){}
+}
 function showMus(k){
  var m=MB[k]||XMUS[k]; if(!m)return;
  var all=mchips.querySelectorAll("button");
  for(var i=0;i<all.length;i++)all[i].setAttribute("aria-pressed",all[i].dataset.k===k?"true":"false");
- CURM=k; anLight("anStage",[k],true);
+ CURM=k; anLight("anStage",[k],true); a3deChip(k);
  document.getElementById("anTag").textContent=m.n.split(" (")[0];
  document.getElementById("anSub").textContent=m.w;
  minfo.innerHTML='<p>'+m.d+'</p>'
@@ -3226,7 +3305,10 @@ function a3cuerpo(){
     sb.textContent = ej.length ? ("Lo entrenas con: "+ej.join(" · ")) : "Toca otro músculo para verlo encendido";
    }
   };
-  A3.setEx([],[]); setTimeout(function(){A3.resize();A3.draw()},30);
+  /* Antes esto apagaba todo al entrar, asi que la pestana siempre arrancaba
+     en blanco aunque hubiera un musculo elegido abajo. */
+  if(typeof CURM!=="undefined"&&CURM&&A3DE&&A3DE[CURM])a3deChip(CURM); else A3.setEx([],[]);
+  setTimeout(function(){A3.resize();A3.draw()},30);
  }
  if(!A3.ready)A3.load(function(){var l=document.getElementById("a3load");if(l)l.remove();pegar()});
  else pegar();
