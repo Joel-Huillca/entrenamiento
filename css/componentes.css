@@ -188,3 +188,21 @@ body.fullon .fabAmi,body.cufull .fabAmi{display:none}
 .cls.listo{background:var(--ok);color:#15171D;border-color:transparent;font-weight:700;
  animation:destGuard .45s ease}
 @keyframes destGuard{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}
+
+/* ---- QR con marco de mira de escaner ----
+   Los modulos del QR no se tocan nunca: recolorearlos o taparlos es lo que
+   hace que despues no se lea. El marco va por fuera. */
+.qrWrap.qrGym{position:relative;padding:14px}
+.qrWrap.qrGym .esq{position:absolute;width:22px;height:22px;pointer-events:none;
+ border:3px solid var(--acc);border-radius:3px}
+.qrWrap.qrGym .e1{top:0;left:0;border-right:none;border-bottom:none;border-top-left-radius:9px}
+.qrWrap.qrGym .e2{top:0;right:0;border-left:none;border-bottom:none;border-top-right-radius:9px}
+.qrWrap.qrGym .e3{bottom:0;left:0;border-right:none;border-top:none;border-bottom-left-radius:9px}
+.qrWrap.qrGym .e4{bottom:0;right:0;border-left:none;border-top:none;border-bottom-right-radius:9px}
+
+/* la nota sobre que tan fresco es el dato de otro: presente, no protagonista */
+.semPie.flojo{opacity:.72;font-size:11.5px;margin-top:6px}
+
+/* salir de la burbuja desde la burbuja misma */
+.quitaBur{display:block;width:100%;margin:14px 0 2px;padding:9px;background:none;border:none;
+ color:var(--mut);font:600 12px/1 inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}

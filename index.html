@@ -2751,9 +2751,48 @@ window.NUBE=(function(){
  }
 
  /* ---- navegación entre pasos ---- */
- var ORD=["gs1","gs1b","gs2","gs3","gs4","gs5"],pila=["gs1"],D={};
+ /* gs0 ("buscando tus datos") faltaba en esta lista, asi que D["gs0"] era
+    undefined y ve("gs0") reventaba. El error quedaba tragado por un catch y
+    la ejecucion caia al cuestionario: por eso, aunque la espera estaba
+    escrita, en la practica nunca llego a verse y las preguntas seguian
+    apareciendo al entrar con Google. */
+ var ORD=["gs0","gs1","gs1b","gs2","gs3","gs4","gs5"],pila=["gs1"],D={};
  ORD.forEach(function(id){D[id]=document.getElementById(id)});
  var barW=document.getElementById("gBarW"),bar=document.getElementById("gBar"),back=document.getElementById("gBack");
+ /* ---- la espera antes de preguntar ----
+    Los primeros pasos se mostraban por tres caminos distintos y ninguno
+    miraba si la persona ya tenia cuenta. Resultado: al entrar con Google
+    aparecian "hombre o mujer" y "tu peso" un par de segundos y despues se
+    iban solos, porque los datos venian bajando de la nube por detras.
+    Preguntarle a alguien lo que ya respondio es el peor primer segundo
+    posible para una app, asi que ahora hay una sola puerta y espera.
+
+    La sesion de Supabase se guarda en localStorage bajo "nube.sesion", sin
+    prefijo de perfil, asi que se puede mirar de inmediato: antes incluso de
+    que el cliente de la nube este listo ya sabemos si hay cuenta. */
+ function hayCuentaGuardada(){
+  try{
+   var s=JSON.parse(localStorage.getItem("nube.sesion")||"null");
+   return !!(s&&s.access_token);
+  }catch(e){return false}
+ }
+ var esperaNube=null;
+ function vePasos(){
+  if(get("g.onb")){cerrar();return}
+  if(!hayCuentaGuardada()){ve("gs2");return}
+  /* hay cuenta: los datos estan en camino */
+  ve("gs0");
+  if(esperaNube)return;
+  var t0=Date.now();
+  esperaNube=setInterval(function(){
+   if(get("g.onb")){clearInterval(esperaNube);esperaNube=null;cerrar();return}
+   if(Date.now()-t0>9000){
+    /* se acabo la paciencia: o es cuenta nueva de verdad, o la nube no
+       responde. En los dos casos lo correcto es preguntar. */
+    clearInterval(esperaNube);esperaNube=null;ve("gs2");
+   }
+  },250);
+ }
  function ve(id){
   var ant=pila[pila.length-1];
   if(ant!==id){D[ant].classList.remove("on");D[id].classList.add("on");pila.push(id)}
@@ -2812,27 +2851,11 @@ window.NUBE=(function(){
    /* perfil nuevo: los primeros pasos se hacen sobre ese cajón */
    try{sessionStorage.setItem("reentrar","0")}catch(e){}
   }
-  /* Con sesion abierta, el perfil viene de la nube un instante despues. Si se
-     pregunta el genero y el peso de inmediato, la persona ve las preguntas y
-     luego desaparecen solas: parece que la app se olvido de quien es. Se
-     espera a que baje, con tope de 8 s, y recien ahi se decide. */
-  try{
-   if(window.NUBE&&NUBE.hay&&NUBE.hay()){
-    ve("gs0");
-    var t0=Date.now();
-    (function espera(){
-     if(get("g.onb")){cerrar();return}
-     if(Date.now()-t0>8000){ve("gs2");return}
-     setTimeout(espera,250);
-    })();
-    return;
-   }
-  }catch(e){}
-  ve("gs2");
+  vePasos();
  }
  document.getElementById("gSinCuenta").addEventListener("click",function(){
   if(reentra||get("g.onb")){cerrar();return}
-  ve("gs2");
+  vePasos();
  });
  document.getElementById("gCorreo").addEventListener("click",function(){ve("gs1b")});
  /* ---- cuenta de verdad: correo y contrasena contra la nube ---- */

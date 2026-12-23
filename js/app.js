@@ -3631,6 +3631,9 @@ function pintaCuenta(){
    try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
   });
   pintaBur();
+  /* la burbuja tambien se puede apagar desde ella misma, asi que hace falta
+     poder repintar este ajuste desde fuera de este bloque */
+  window.__pintaBurOpts=pintaBur;
  }
 
  var cb=document.getElementById("claveBox");
@@ -3879,7 +3882,14 @@ function pintaQRSh(){
  var ini=nom?nom.split(/\s+/).slice(0,2).map(function(x){return x.charAt(0)}).join("").toUpperCase():"";
  var medio='<span class="qrFoto"'+(foto?(' style="background-image:url(\''+String(foto).replace(/['\\]/g,"")+'\')"'):'')
    +'>'+(foto?'':ini)+'</span>';
- b.innerHTML=(svg?('<div class="qrWrap">'+svg+medio+'</div>'):'<p>No se pudo dibujar el QR.</p>')
+ /* El QR clasico es un cuadrado negro sobre blanco y punto. Las cuatro
+    esquinas en angulo son las de una mira de escaner, que es justo lo que la
+    persona del otro lado va a hacer, y de paso el codigo deja de parecer una
+    factura. El QR en si no se toca: recolorear o tapar sus modulos es lo que
+    hace que despues no se lea. */
+ b.innerHTML=(svg?('<div class="qrWrap qrGym">'
+    +'<i class="esq e1"></i><i class="esq e2"></i><i class="esq e3"></i><i class="esq e4"></i>'
+    +svg+medio+'</div>'):'<p>No se pudo dibujar el QR.</p>')
   +'<b class="cod">'+cod+'</b>'
   +'<p>Quien escanee este c\u00f3digo entra a tu lista de amigos. Tambi\u00e9n puedes mandarle el enlace.</p>'
   +'<div id="qrCam" hidden style="margin-top:12px"></div>';
@@ -4095,7 +4105,17 @@ function pintaResumenAmigos(){
  var piden=(AMI.lista||[]).filter(function(x){return x.estado==="pendiente"&&x.dir==="suya"}).length;
 
  /* mis dias salen de aca, que es lo fresco; los de ellos, de lo que subieron */
- var gente=[{id:yo,n:"T\u00fa",yo:true,f:usuarioFoto(),d:Number(sem[yo])||0}];
+ /* Mis dias salen del telefono, no del servidor: lo mio ya lo se, y si
+    todavia no termino de subir, el servidor me mostraria menos de lo que hice.
+    Los de ellos solo pueden venir del servidor. */
+ var misDias=(function(){
+  try{
+   var lunX=lunesDe(new Date()), n=0;
+   hist().forEach(function(f){if(f>=isoDe(lunX))n++});
+   return n;
+  }catch(e){return Number(sem[yo])||0}
+ })();
+ var gente=[{id:yo,n:"T\u00fa",yo:true,f:usuarioFoto(),d:misDias}];
  amigos.forEach(function(a){
   gente.push({id:a.id,n:a.nombre||"Amigo",yo:false,f:a.foto||"",d:Number(sem[a.id])||0});
  });
@@ -4148,6 +4168,11 @@ function pintaResumenAmigos(){
    : ("Te "+(dif===1?"falta 1 d\u00eda":"faltan "+dif+" d\u00edas")+" para alcanzar a "+delante.n+".");
  }
  h+='<p class="semPie">'+pie+'</p>';
+ /* Un numero ajeno nunca esta tan fresco como el propio: llega cuando ESA
+    persona abre su app. Decirlo evita que un cero desactualizado se lea como
+    "no ha entrenado", que no es lo mismo y ademas es injusto con el otro. */
+ if(amigos.length)
+  h+='<p class="semPie flojo">Los d\u00edas de cada uno se actualizan cuando esa persona abre su app. Si reci\u00e9n entren\u00f3, puede tardar un rato en aparecer.</p>';
  h+='<div class="amAdd"><button type="button" id="abreBur" style="flex:1">'
   +(piden?("Ver qui\u00e9n te busca ("+piden+")"):"Abrir amigos")+'</button></div>';
  r.innerHTML=h;
@@ -4163,6 +4188,18 @@ function pintaResumenAmigos(){
  });
  if(AMI.lista===null&&!AMI.cargando)cargaAmigos();
 }
+/* Tiene que salir pase lo que pase, tambien cuando todavia no hay cuenta:
+   esa es justo la persona que entrena sola y no quiere la invitacion. */
+var QUITA_BUR='<button type="button" class="quitaBur" id="quitaBur">no uso esto, ocultar la burbuja</button>';
+function enganchaQuitaBur(){
+ var qb=document.getElementById("quitaBur"); if(!qb)return;
+ qb.addEventListener("click",function(){
+  LSset("g.burbuja","0");
+  var sh=document.getElementById("shAmi"); if(sh)sh.classList.remove("on");
+  if(window.__pintaBurOpts)window.__pintaBurOpts();
+  else{var f=document.getElementById("fabAmi"); if(f)f.hidden=true}
+ });
+}
 function pintaAmigos(){
  try{pintaResumenAmigos()}catch(e){}
  var b=document.getElementById("amiShBox"); if(!b)return;
@@ -4176,10 +4213,12 @@ function pintaAmigos(){
    try{sessionStorage.setItem("reentrar","1")}catch(e){}
    location.reload();
   });
+  b.insertAdjacentHTML("beforeend",QUITA_BUR); enganchaQuitaBur();
   return;
  }
  if(AMI.lista===null){
-  b.innerHTML='<p class="amNota" style="margin-top:0">'+(AMI.cargando?"Buscando\u2026":"\u2014")+'</p>';
+  b.innerHTML='<p class="amNota" style="margin-top:0">'+(AMI.cargando?"Buscando\u2026":"\u2014")+'</p>'+QUITA_BUR;
+  enganchaQuitaBur();
   if(!AMI.cargando)cargaAmigos();
   return;
  }
@@ -4243,7 +4282,13 @@ function pintaAmigos(){
  /* Antes aqui iba un "todavia no sigues a nadie". Con la tabla de la semana
     siempre a la vista, su pie ya dice lo mismo y mejor: dos avisos seguidos
     diciendo que estas solo era insistir. */
+ /* El ajuste para quitar la burbuja estaba en Ajustes, correcto y rotulado,
+    pero al final de una hoja larga: existia sin que nadie lo encontrara.
+    Aqui, al pie de la propia burbuja, es donde la persona esta justo cuando
+    piensa "esto no lo uso". Discreto a proposito, no un boton grande. */
+ h+=QUITA_BUR;
  b.innerHTML=h;
+ enganchaQuitaBur();
  try{pintaAvatares(b)}catch(e){}   /* las fotos, solo si cargan */
  try{if(window.pintaFab)window.pintaFab()}catch(e){}
 
