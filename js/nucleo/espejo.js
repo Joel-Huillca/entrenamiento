@@ -4,6 +4,7 @@
    no amarrarse a ella. Sin sesion no hace absolutamente nada y la app sigue
    funcionando entera y sin internet. */
 import { LSget, LSset, PERFILES, perfilActual } from './almacen.js';
+import { today, dayAgo } from './fechas.js';
 
 /* ============================================================
    ESPEJO — lo que anotas aquí sube a tu cuenta, y al entrar en
@@ -32,8 +33,13 @@ export var ESPEJO=(function(){
  var estado={ultima:0,error:"",subiendo:false};
 
  function esFecha(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)}
- function limite(){return new Date(Date.now()-VENT*86400000).toISOString().slice(0,10)}
- function hoyISO(){return new Date().toISOString().slice(0,10)}
+ /* Estas dos usaban toISOString(), que da la fecha de Greenwich y no la de
+    la persona. Para quien vive al este, hoyISO() devolvia la fecha de ayer
+    durante las primeras horas del dia (en Tokio hasta las 9 de la manana),
+    asi que lo que se guardaba con la fecha local de hoy quedaba marcado como
+    pendiente con la de ayer y no se subia nunca. */
+ function limite(){return dayAgo(VENT)}
+ function hoyISO(){return today()}
 
  /* todas las llaves del cajón del perfil activo que empiezan con algo */
  function bases(pref){

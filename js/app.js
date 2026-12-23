@@ -7,6 +7,12 @@ import { THREE, GLTFLoader, MeshoptDecoder, mergeGeometries, deinterleaveGeometr
 import { PERFILES, GLOBALES, pkey, LSget, LSset, S, guardaPerfiles,
          perfilActual, listaPerfiles, cambiaPerfil, alGuardar } from './nucleo/almacen.js';
 import { ESPEJO, fotoParaSubir } from './nucleo/espejo.js';
+/* Todas las fechas salen de aqui. Habia cuatro conversiones distintas
+   repartidas por el proyecto y una usaba UTC, que corre el dia para
+   quien vive al este de Greenwich. Ver nucleo/fechas.js. */
+import { DIAS as DIAC, MESES as MESC, isoDe, today, dayAgo, lunesDe,
+         weekStart, thisWeek, proximoLunes, diaMes, diaNom, fechaHoy
+       } from './nucleo/fechas.js';
 
 
 (function(){
@@ -1726,10 +1732,6 @@ var MB={};MUS.forEach(function(m){MB[m.k]=m});
 /* ---------- almacenamiento ---------- */
 /* todo lo que se guarda pasa por el perfil activo */
 /* S viene de nucleo/almacen.js */
-function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
-function dayAgo(n){var d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
-function weekStart(){var d=new Date(),g=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-g);return d.getTime()}
-function thisWeek(ts){return ts&&Number(ts)>=weekStart()}
 
 var DKEY=["lun","mar","mie","jue","vie","sab","dom"],DNAME={lun:"Lun",mar:"Mar",mie:"Mié",jue:"Jue",vie:"Vie",sab:"Sáb",dom:"Dom"};
 var SESS={
@@ -2070,18 +2072,6 @@ var DKEY7=["lun","mar","mie","jue","vie","sab","dom"];
    Se puede cambiar cuando quieras, pero el cambio entra el lunes siguiente.
    Si entrara al instante, a mitad de semana el plan se correria debajo de lo
    que ya anotaste y los dias dejarian de cuadrar. */
-function proximoLunes(){
- var d=new Date(); d.setHours(0,0,0,0);
- d.setDate(d.getDate()+((8-(d.getDay()||7))%7||7));
- return d.toISOString().slice(0,10);
-}
-function diaMes(iso){
- try{
-  var d=new Date(iso+"T00:00:00");
-  var M=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-  return d.getDate()+" "+M[d.getMonth()];
- }catch(e){return "que viene"}
-}
 /* ---- cuantos dias descansas ----
    Antes la semana traia dos descansos fijos para todo el mundo y lo unico
    que se podia mover era DONDE caian. Pero cuanto descanso necesita alguien
@@ -2172,9 +2162,6 @@ function plan(d){
 }
 var todayKey=(function(){var m={1:"lun",2:"mar",3:"mie",4:"jue",5:"vie",6:"sab",0:"dom"};return m[new Date().getDay()]})();
 var selDay=todayKey;
-var MESC=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-var DIAC=["dom","lun","mar","mié","jue","vie","sáb"];
-function fechaHoy(){var d=new Date();return DIAC[d.getDay()]+" "+d.getDate()+" "+MESC[d.getMonth()]}
 function subHoy(){
  if(selDay===todayKey)return fechaHoy()+" · "+(LUGAR==="casa"?"En casa":"Con equipo");
  var s=plan(selDay);return DNAME[selDay]+" · "+s.t;
@@ -3806,15 +3793,6 @@ function amPara(){
    Se reinicia cada lunes a proposito: estar abajo nunca es permanente,
    que es justo lo que hace que la gente abandone estas listas. Y se
    muestran tres, no diez: listas cortas presionan menos. */
-function lunesDe(d){
- var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
- var dia=(x.getDay()+6)%7;           /* lunes = 0 */
- x.setDate(x.getDate()-dia);
- return x;
-}
-function isoDe(d){
- return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-}
 function cargaSemana(){
  if(!(window.NUBE&&NUBE.hay()))return Promise.resolve(null);
  var lun=lunesDe(new Date()), ant=new Date(lun); ant.setDate(ant.getDate()-7);
@@ -4848,10 +4826,6 @@ function pintaComido(){
    se tiene que poder cambiar y borrar, y eso vale para cualquier dia, no
    solo para hoy. */
 var DIA_K=null;
-function diaNom(k){
- var p=String(k).split("-"), d=new Date(+p[0],(+p[1])-1,+p[2]);
- return DIAC[d.getDay()]+" "+d.getDate()+" "+MESC[d.getMonth()];
-}
 function diaLog(k){try{return JSON.parse(S.g("g.plog."+k)||"[]")||[]}catch(e){return []}}
 function diaGuardaLog(k,l){
  S.s("g.plog."+k,JSON.stringify(l));

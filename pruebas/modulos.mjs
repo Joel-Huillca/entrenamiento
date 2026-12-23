@@ -18,11 +18,11 @@ import { informe } from './comun.mjs';
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const en = (p) => join(RAIZ, p);
 
-const MODULOS = ['js/app.js', 'js/nucleo/espejo.js', 'js/nucleo/almacen.js', 'js/pwa/registro.js'];
+const MODULOS = ['js/app.js', 'js/nucleo/espejo.js', 'js/nucleo/almacen.js', 'js/nucleo/fechas.js', 'js/pwa/registro.js'];
 const CLASICOS = ['js/entrada.js', 'js/nucleo/nube.js', 'vendor/qrcode.js'];
 /* nucleo/ es la capa que se podria llevar tal cual a otro lenguaje o a otro
    framework. Lo que la mantiene asi es no tocar el DOM. */
-const SIN_DOM = ['js/nucleo/espejo.js', 'js/nucleo/almacen.js', 'js/nucleo/nube.js'];
+const SIN_DOM = ['js/nucleo/espejo.js', 'js/nucleo/almacen.js', 'js/nucleo/nube.js', 'js/nucleo/fechas.js'];
 
 /* Cosas del lenguaje y del navegador que siempre estan. */
 const DE_SIEMPRE = new Set(['if','for','while','switch','catch','return','typeof','function','new',
