@@ -25,6 +25,31 @@ try {
   const qrLlega = await pg.evaluate(() => window.cargaQR ? window.cargaQR() : null);
   r.revisa('el generador de QR llega cuando se pide', qrLlega === true, String(qrLlega));
 
+  /* three.js son 203 KB comprimidos, cerca de la mitad de todo lo que habia
+     que bajar antes de poder tocar la app, y solo hacen falta en Mover y en
+     Cuerpo. Al arrancar NO tiene que estar, y tampoco puede haber ni un
+     contexto WebGL abierto: crearlo cuesta cientos de milisegundos en un
+     telefono y antes pasaba aunque entraras solo a ver que comiste. */
+  const alArrancar = await pg.evaluate(() => {
+    const nav = performance.getEntriesByType('navigation')[0] || {};
+    const libs = performance.getEntriesByType('resource')
+      .find(e => e.name.indexOf('libs.module.js') > -1);
+    return {
+      gl: window.__gl || 0,
+      usable: Math.round(nav.domContentLoadedEventEnd || 0),
+      tresEmpezo: libs ? Math.round(libs.startTime) : null
+    };
+  });
+  /* Lo que importa no es que three.js no llegue nunca, sino que no este en el
+     camino critico: se pide recien cuando la app ya es usable, en segundo
+     plano, para que al tocar Mover normalmente ya este. */
+  r.revisa('three.js no esta en el camino critico',
+    alArrancar.tresEmpezo === null || alArrancar.tresEmpezo >= alArrancar.usable,
+    `empieza en ${alArrancar.tresEmpezo} ms, usable en ${alArrancar.usable} ms`);
+  r.revisa('no se abre ningun contexto WebGL al abrir', alArrancar.gl === 0, String(alArrancar.gl));
+  const tresLlega = await pg.evaluate(() => window.cargaTres ? window.cargaTres() : null);
+  r.revisa('three.js llega cuando se pide', tresLlega === true, String(tresLlega));
+
   await entraSinCuenta(pg, false);
   r.revisa('los primeros pasos cierran el portal',
     await esperaA(pg, () => getComputedStyle(document.querySelector('.gate')).display === 'none'));

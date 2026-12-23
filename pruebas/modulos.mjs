@@ -34,7 +34,7 @@ const DE_SIEMPRE = new Set(['if','for','while','switch','catch','return','typeof
   'setTimeout','clearTimeout','setInterval','clearInterval','requestAnimationFrame','cancelAnimationFrame',
   'fetch','alert','confirm','prompt','atob','btoa','console','structuredClone','queueMicrotask','URL',
   'Image','Blob','FileReader','FormData','Headers','Request','Response','Intl','Symbol','WeakMap','Proxy',
-  'getComputedStyle','matchMedia','performance','crypto','TextEncoder','TextDecoder','AbortController',
+  'getComputedStyle','matchMedia','performance','crypto','requestIdleCallback','TextEncoder','TextDecoder','AbortController',
   'AudioContext','webkitAudioContext','BarcodeDetector','DecompressionStream','CompressionStream',
   'ResizeObserver','IntersectionObserver','MutationObserver','Uint8Array','Uint8ClampedArray','Float32Array',
   'Int32Array','ArrayBuffer','DataView','addEventListener','removeEventListener','dispatchEvent',

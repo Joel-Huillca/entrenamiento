@@ -31,6 +31,16 @@ export async function abre({ ancho = 360, alto = 740 } = {}) {
   /* Las pruebas no tocan el servidor de verdad: cortamos la nube en seco para
      que lo que falle sea la app y no la conexion de quien esta probando. */
   await ctx.route('**mnhygtipqbvkjzmgwksz.supabase.co/**', r => r.abort());
+  /* Sonda: cuenta los contextos WebGL que se abren y si three.js llego. Se
+     instala antes de que corra nada de la pagina. */
+  await ctx.addInitScript(() => {
+    window.__gl = 0;
+    const orig = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (t, ...r) {
+      if (String(t).indexOf('webgl') === 0) window.__gl++;
+      return orig.call(this, t, ...r);
+    };
+  });
   const pg = await ctx.newPage();
   const errores = [], fallidas = [];
   pg.on('pageerror', e => errores.push(String(e)));
