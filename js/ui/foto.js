@@ -12,6 +12,10 @@ export function iniciales(nombre, siNoHay) {
   return n.split(/\s+/).map(w => w.charAt(0)).join('').slice(0, 2).toUpperCase();
 }
 
+/* Las iniciales con el respaldo que usa esta app cuando no hay nombre.
+   Existe para no repetir ese "IN" en cada sitio que las pide. */
+export function iniDe(n) { return iniciales(n, 'IN'); }
+
 /* Pone la foto de fondo del elemento, o deja las iniciales si no hay foto o
    si no carga.
 

@@ -22,7 +22,7 @@ const MODULOS = ['js/app.js', 'js/nucleo/espejo.js', 'js/nucleo/almacen.js', 'js
                  'js/datos/musculos.js', 'js/datos/ejercicios.js', 'js/datos/plan.js',
                  'js/datos/alimentos.js', 'js/datos/textos.js', 'js/datos/dibujos.js',
                  'js/motor3d/tres.js', 'js/motor3d/escena.js',
-                 'js/ui/hojas.js', 'js/ui/foto.js', 'js/ui/avisos.js', 'js/ui/pestanas.js', 'js/ui/numeros.js', 'js/pantallas/comida.js', 'js/pantallas/progreso.js', 'js/pwa/registro.js'];
+                 'js/ui/hojas.js', 'js/ui/foto.js', 'js/ui/avisos.js', 'js/ui/pestanas.js', 'js/ui/numeros.js', 'js/pantallas/comida.js', 'js/pantallas/progreso.js', 'js/pantallas/amigos.js', 'js/pwa/registro.js'];
 const CLASICOS = ['js/entrada.js', 'js/nucleo/nube.js', 'vendor/qrcode.js'];
 /* nucleo/ es la capa que se podria llevar tal cual a otro lenguaje o a otro
    framework. Lo que la mantiene asi es no tocar el DOM. */
