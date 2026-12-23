@@ -2604,15 +2604,7 @@ function renderRacha(){
   var dd=e.target.closest("i[data-dia]");
   if(dd){
    var k=dd.dataset.dia;
-   try{
-    sueDia=k; pintaSueno();
-    var sh=document.getElementById("shRacha"); if(sh)sh.classList.remove("on");
-    go("prog");
-    setTimeout(function(){
-     var g=document.getElementById("grafSue");
-     if(g&&g.scrollIntoView)g.scrollIntoView({block:"center",behavior:"smooth"});
-    },260);
-   }catch(e2){}
+   try{ sueDia=k; pintaSueno(); abreDia(k); }catch(e2){}
    return;
   }
   var b=e.target.closest("button[data-mes]");if(!b||b.disabled)return;
@@ -5069,6 +5061,79 @@ function pintaComido(){
  }
  box.innerHTML=h;
 }
+/* ---- corregir un dia pasado ----
+   El calendario solo llevaba al grafico de sueno, asi que de un dia viejo se
+   podia arreglar el sueno y nada mas: el agua y la comida quedaban como
+   hubieran quedado. La regla de esta app es que todo lo que se puede anotar
+   se tiene que poder cambiar y borrar, y eso vale para cualquier dia, no
+   solo para hoy. */
+var DIA_K=null;
+function diaNom(k){
+ var p=String(k).split("-"), d=new Date(+p[0],(+p[1])-1,+p[2]);
+ return DIAC[d.getDay()]+" "+d.getDate()+" "+MESC[d.getMonth()];
+}
+function diaLog(k){try{return JSON.parse(S.g("g.plog."+k)||"[]")||[]}catch(e){return []}}
+function diaGuardaLog(k,l){
+ S.s("g.plog."+k,JSON.stringify(l));
+ S.s("g.p."+k,String(l.reduce(function(a,r){return a+(Number(r[1])||0)},0)));
+}
+function pintaDia(){
+ if(!DIA_K)return;
+ var t=document.getElementById("shDiaT"); if(t)t.textContent=diaNom(DIA_K);
+ var sb=document.getElementById("shDiaS");
+ if(sb)sb.textContent=(DIA_K===today())?"Hoy. Lo que cambies aquí se ve en el resto de la app."
+                                       :"Corrige lo que quedó mal anotado ese día.";
+ var ag=Number(S.g("g.agua."+DIA_K)||0), su=Number(S.g("g.sue."+DIA_K)||0);
+ var ea=document.getElementById("dAgua"); if(ea)ea.textContent=ag+" de 8";
+ var es=document.getElementById("dSue");  if(es)es.textContent=(Math.round(su*2)/2)+" h";
+ var l=diaLog(DIA_K);
+ var pr=l.reduce(function(a,r){return a+(Number(r[1])||0)},0);
+ var ep=document.getElementById("dProt"); if(ep)ep.textContent=pr?("\u00b7 "+pr+" g"):"";
+ var box=document.getElementById("dComida"); if(!box)return;
+ if(!l.length){box.innerHTML='<p class="nada" style="margin:2px">Ese d\u00eda no anotaste comida.</p>';return}
+ var h="",i;
+ for(i=0;i<l.length;i++){
+  var d2=new Date(l[i][2]||0), hh=l[i][2]?(("0"+d2.getHours()).slice(-2)+":"+("0"+d2.getMinutes()).slice(-2)):"";
+  h+='<div class="cmrow"><b>'+l[i][0]+'</b><span>'+l[i][1]+' g</span><em>'+hh+'</em>'
+   +'<button type="button" data-dq="'+i+'" aria-label="Quitar">&#10005;</button></div>';
+ }
+ box.innerHTML=h;
+}
+function abreDia(k){
+ DIA_K=k; pintaDia();
+ var sh=document.getElementById("shDia"); if(sh)sh.classList.add("on");
+}
+(function(){
+ var sh=document.getElementById("shDia"); if(!sh)return;
+ function refresca(){
+  try{renderRacha()}catch(e){}
+  try{pintaSueno()}catch(e){}
+  if(DIA_K===today()){
+   try{renderAgua()}catch(e){}
+   try{renderProt()}catch(e){}
+   try{pintaComido()}catch(e){}
+  }
+ }
+ sh.addEventListener("click",function(e){
+  if(e.target===sh||(e.target.id==="dX")){sh.classList.remove("on");return}
+  var b=e.target.closest&&e.target.closest("button");
+  if(!b||!DIA_K)return;
+  if(b.dataset.d){
+   var paso=parseFloat(b.dataset.v)||0;
+   if(b.dataset.d==="agua")S.s("g.agua."+DIA_K,String(Math.max(0,Math.min(20,Number(S.g("g.agua."+DIA_K)||0)+paso))));
+   else S.s("g.sue."+DIA_K,String(Math.max(0,Math.min(14,Number(S.g("g.sue."+DIA_K)||0)+paso))));
+   pintaDia(); refresca(); return;
+  }
+  if(b.dataset.clr){
+   S.s((b.dataset.clr==="agua"?"g.agua.":"g.sue.")+DIA_K,"0");
+   pintaDia(); refresca(); return;
+  }
+  if(b.dataset.dq!=null){
+   var l=diaLog(DIA_K); l.splice(Number(b.dataset.dq),1);
+   diaGuardaLog(DIA_K,l); pintaDia(); refresca(); return;
+  }
+ });
+})();
 function renderAgua(){
  var n=Number(S.g(aKey())||0),h="",i;
  for(i=1;i<=8;i++)h+='<button type="button" class="'+(i<=n?"on":"")+'" data-v="'+i+'" aria-label="Vaso '+i+'"></button>';

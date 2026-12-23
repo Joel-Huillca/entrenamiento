@@ -3082,6 +3082,24 @@ window.NUBE=(function(){
   <div class="fsub" id="fSub"></div>
  </div>
 </div>
+<div class="sheet" id="shDia"><div class="in">
+ <h3 id="shDiaT">Ese día</h3>
+ <p class="dsub" id="shDiaS"></p>
+ <div class="derow">
+  <span class="dico">💧</span><b>Agua</b>
+  <span class="dctl"><button type="button" data-d="agua" data-v="-1" aria-label="Un vaso menos">−</button><i id="dAgua">0 de 8</i><button type="button" data-d="agua" data-v="1" aria-label="Un vaso más">+</button></span>
+  <button class="dclr" type="button" data-clr="agua">Quitar</button>
+ </div>
+ <div class="derow">
+  <span class="dico">😴</span><b>Sueño</b>
+  <span class="dctl"><button type="button" data-d="sue" data-v="-0.5" aria-label="Media hora menos">−</button><i id="dSue">0 h</i><button type="button" data-d="sue" data-v="0.5" aria-label="Media hora más">+</button></span>
+  <button class="dclr" type="button" data-clr="sue">Quitar</button>
+ </div>
+ <div class="lab">Comida de ese día <span id="dProt"></span></div>
+ <div class="cmlist" id="dComida"></div>
+ <button class="cls" type="button" id="dX">Cerrar</button>
+</div></div>
+
 <div class="sheet" id="shComido"><div class="in">
  <h3>Lo que sumaste hoy</h3>
  <div class="cmlist" id="comidoBox"></div>

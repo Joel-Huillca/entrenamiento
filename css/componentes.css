@@ -206,3 +206,20 @@ body.fullon .fabAmi,body.cufull .fabAmi{display:none}
 /* salir de la burbuja desde la burbuja misma */
 .quitaBur{display:block;width:100%;margin:14px 0 2px;padding:9px;background:none;border:none;
  color:var(--mut);font:600 12px/1 inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* ---- hoja para corregir un dia del calendario ---- */
+.dsub{margin:0 0 12px;font-size:12.5px;color:var(--mut)}
+.derow{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;
+ background:var(--card2);border:1px solid var(--line);margin-bottom:8px}
+.derow .dico{font-size:17px;line-height:1}
+.derow b{flex:1;font-size:14px;font-weight:650}
+.dctl{display:flex;align-items:center;gap:2px}
+.dctl button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);
+ background:var(--card);color:var(--txt);font-size:16px;font-weight:700;line-height:1;cursor:pointer}
+.dctl button:active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.dctl i{min-width:54px;text-align:center;font-style:normal;font-size:13.5px;font-weight:750;
+ color:var(--acc);font-variant-numeric:tabular-nums}
+.dclr{border:0;background:none;color:var(--mut);font-size:12px;font-weight:600;
+ padding:6px 2px;cursor:pointer;text-decoration:underline}
+.dclr:active{color:var(--acc)}
+#dProt{color:var(--acc);font-weight:750;letter-spacing:0;text-transform:none}
