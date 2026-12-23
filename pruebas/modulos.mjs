@@ -275,7 +275,13 @@ for (const f of MODULOS) {
       for (const x of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)/g)) ex.add(x[1]);
     exporta2.set(f, ex);
     /* solo lo declarado en la raiz del archivo, sin indentar */
-    for (const m of limpio.matchAll(/^(?:export\s+)?(?:var|let|const|function)\s+([A-Za-z_$][\w$]*)/gm)) {
+    /* Sin ^: `window.A3=null;var A3={...}` declara A3 aunque no empiece la
+       linea, y asi se escapaba de esta revision. */
+    /* Solo lo declarado en la raiz del archivo, o sea en lineas sin sangrar:
+       lo de dentro de una funcion es local y no cuenta. Se admite algo antes
+       en la misma linea, porque `window.A3=null;var A3={...}` declara A3 y asi
+       se escapaba de esta revision. */
+    for (const m of limpio.matchAll(/^(?![ \t])(?:[^\n;]*;\s*)*(?:export\s+)?(?:var|let|const|function)\s+([A-Za-z_$][\w$]*)/gm)) {
       if (!declara.has(m[1])) declara.set(m[1], []);
       declara.get(m[1]).push(f);
     }

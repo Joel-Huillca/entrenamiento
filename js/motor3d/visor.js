@@ -194,7 +194,10 @@ function b64buf(t){var bin=atob(t),u8=new Uint8Array(bin.length);
 /* Los nombres de musculo y J() se mudaron a datos/musculos.js */
 
 /* ================= Atlas anatómico 3D ================= */
-window.A3=window.A3||null;var A3={ready:false,busy:false,host:null,ren:null,sc:null,cam:null,grp:null,M:[],
+/* El atlas 3D. Se exporta para que las pantallas lo importen, y ademas se
+   deja en window porque pruebas/humo.mjs lo mira desde el navegador, donde
+   no se puede importar nada. */
+export var A3={ready:false,busy:false,host:null,ren:null,sc:null,cam:null,grp:null,M:[],
         yaw:0,pitch:0,dist:3.2,cy:0,lastP:null,need:false};
 var A3MAT={},A3LIT={p:new Set(),s:new Set()};
 function a3key(s){return String(s||"").replace(/[^a-z0-9]/gi,"").toLowerCase().replace(/\d+$/,"")}
