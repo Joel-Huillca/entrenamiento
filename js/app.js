@@ -456,12 +456,44 @@ var MANI=new THREE.Group();
   t.rotation.x=Math.PI/2;t.position.set(sg*13,0,-3);MANI.add(t)});
  var g=new THREE.Mesh(new THREE.BoxGeometry(4,4,4),mBar);g.position.y=3.6;MANI.add(g)})();
 MANI.visible=false; IMP.add(MANI);
-/* ---- ligas elásticas ---- */
-var mLiga=new THREE.MeshStandardMaterial({color:0x2E7D5B,roughness:.75,metalness:0});
-var mLiga2=new THREE.MeshStandardMaterial({color:0x8E3B4E,roughness:.78,metalness:0});
-var LIGA=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,1,10),mLiga);
+/* ---- silla ----
+   Cuatro ejercicios de casa se hacen con una silla y no habia ninguna: la
+   persona veia a alguien sentandose en el aire. Una silla de verdad no hace
+   falta, basta con que se entienda donde esta el apoyo y a que altura. Un
+   asiento normal queda a unos 45 del suelo, que es justo bajo la rodilla de
+   este modelo (la rodilla le da 50), asi que la altura sale sola. */
+var mSilla=new THREE.MeshStandardMaterial({color:0x9A7A58,roughness:.86,metalness:0});
+var mSillaO=new THREE.MeshStandardMaterial({color:0x7E6145,roughness:.9,metalness:0});
+var SILLA=new THREE.Group(); SILLA.visible=false; scene.add(SILLA);
+var SILLA_H=45;
+(function(){
+ function pz(x,y,z,w,h,d,m){var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  b.position.set(x,y,z);b.castShadow=true;b.receiveShadow=true;SILLA.add(b);return b}
+ pz(0,SILLA_H,0,42,4.5,42,mSilla);                       /* asiento */
+ [[-17.5,-17.5],[17.5,-17.5],[-17.5,17.5],[17.5,17.5]].forEach(function(q){
+  pz(q[0],SILLA_H/2,q[1],4,SILLA_H,4,mSillaO);           /* patas */
+ });
+ SILLA.userData.resp=pz(0,SILLA_H+23,-19,42,42,3.5,mSilla);  /* respaldo */
+})();
+/* El respaldo va siempre al lado contrario del cuerpo, para que nunca quede
+   atravesado entre la persona y el asiento. */
+function ponSilla(p){
+ var z=(p&&p.silla!=null)?p.silla:null;
+ if(z===null){SILLA.visible=false;return}
+ SILLA.visible=true;
+ SILLA.position.set(MODEL?MODEL.position.x:0,0,z);
+ var r=SILLA.userData.resp;
+ if(r){r.position.z=(z<0?-19:19); r.visible=true}
+}
+/* ---- ligas elásticas ----
+   Eran de un verde y un vino muy apagados y bastante finas, asi que contra la
+   ropa clara del modelo casi no se distinguian. Una liga de verdad es de
+   colores fuertes justamente para que se vea, asi que estas tambien. */
+var mLiga=new THREE.MeshStandardMaterial({color:0x17A66B,roughness:.62,metalness:0});
+var mLiga2=new THREE.MeshStandardMaterial({color:0xD93B6A,roughness:.62,metalness:0});
+var LIGA=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.1,1,12),mLiga);
 LIGA.visible=false; LIGA.castShadow=true; IMP.add(LIGA);
-var LIGAP=new THREE.Mesh(new THREE.TorusGeometry(1,0.11,8,28),mLiga2);
+var LIGAP=new THREE.Mesh(new THREE.TorusGeometry(1,0.17,10,32),mLiga2);
 LIGAP.visible=false; LIGAP.castShadow=true; IMP.add(LIGAP);
 var _lu=new THREE.Vector3(0,1,0),_ld=new THREE.Vector3(),_lv=new THREE.Vector3();
 function tenderLiga(a,b){
@@ -473,13 +505,17 @@ function tenderLiga(a,b){
  LIGA.quaternion.setFromUnitVectors(_lu,_lv);
 }
 function aroLiga(){
+ /* Estaba a la altura de la cintura. En una abduccion de cadera la liga va
+    justo POR ENCIMA DE LA RODILLA: ahi es donde hace resistencia y es como
+    se ensena en cualquier sitio. Tomando rodilla y cadera, un poco sobre la
+    rodilla cae donde corresponde. */
  var A=BONE.LeftLeg||BONE.LeftUpLeg, B=BONE.RightLeg||BONE.RightUpLeg;
  if(!A||!B){LIGAP.visible=false;return}
  var a=new THREE.Vector3(),b=new THREE.Vector3();
  A.getWorldPosition(a); B.getWorldPosition(b);
  var sep=a.distanceTo(b), r=Math.max(7,sep*0.62+5);
  LIGAP.visible=true;
- LIGAP.position.copy(a).add(b).multiplyScalar(.5); LIGAP.position.y+=6;
+ LIGAP.position.copy(a).add(b).multiplyScalar(.5); LIGAP.position.y+=3;
  LIGAP.scale.set(r,r*0.55,r);
  LIGAP.rotation.set(Math.PI/2,0,0);
 }
@@ -1560,6 +1596,22 @@ function pose(p){
  if(p.sy&&BONE.LeftShoulder&&BONE.RightShoulder){
   BONE.LeftShoulder.rotation.z-=p.sy*RAD;BONE.RightShoulder.rotation.z+=p.sy*RAD}
  if(p.dy&&BONE.Hips)BONE.Hips.position.y-=p.dy/(MODEL.scale.y||1);
+ /* Un puente de gluteo sube la cadera dejando quietos los hombros y los pies.
+    Con dy no se puede: dy corre la cadera a lo largo del cuerpo, y tendido
+    eso es horizontal, no hacia arriba. Esto la sube hacia arriba de verdad,
+    en el mundo, y como va ANTES de la cinematica los pies y las manos se
+    quedan donde estan y son las piernas y los brazos los que se acomodan,
+    que es justo lo que hace el cuerpo. La extension de cadera da unos 20 o
+    30 grados, asi que el tope de 26 deja el recorrido entero sin pasarse. */
+ if(p.hipW&&BONE.Hips&&BONE.Hips.parent){
+  var _pq=new THREE.Quaternion(), _ps=new THREE.Vector3();
+  BONE.Hips.parent.getWorldQuaternion(_pq); _pq.invert();
+  BONE.Hips.parent.getWorldScale(_ps);
+  var _hd=new THREE.Vector3(0,Math.max(-26,Math.min(26,p.hipW)),0).applyQuaternion(_pq);
+  BONE.Hips.position.x+=_hd.x/(_ps.x||1);
+  BONE.Hips.position.y+=_hd.y/(_ps.y||1);
+  BONE.Hips.position.z+=_hd.z/(_ps.z||1);
+ }
  MODEL.updateMatrixWorld(true);
  if(p.fy!=null){
   /* Antes los dos pies iban al mismo sitio, asi que una marcha levantaba las
@@ -1623,11 +1675,14 @@ function pose(p){
  }
  MODEL.updateMatrixWorld(true);
  placeImp(p);
- try{if(window.__probe){var o={},ns=["Hips","LeftArm","LeftForeArm","LeftHand","LeftUpLeg","LeftLeg","LeftFoot"];
+ ponSilla(p);
+ try{if(window.__probe){var o={},ns=["Hips","LeftArm","LeftForeArm","LeftHand","LeftUpLeg","LeftLeg","LeftFoot","RightFoot","RightLeg","Spine2","Head"];
   ns.forEach(function(n){var v=new THREE.Vector3();if(BONE[n]){BONE[n].getWorldPosition(v);
    o[n]=[Math.round(v.x),Math.round(v.y),Math.round(v.z)]}else o[n]="FALTA"});
   o.suela=(function(){var x=suelaReal();return x===null?null:+x.toFixed(2)})();
   o.posY=+MODEL.position.y.toFixed(2);
+  var _fr=new THREE.Vector3(0,0,1).applyQuaternion(MODEL.quaternion);
+  o.pecho=[+_fr.x.toFixed(2),+_fr.y.toFixed(2),+_fr.z.toFixed(2)];
   o.scale=+(MODEL.scale.y.toFixed(3));o.target=[Math.round(p.hx),Math.round(p.hy),Math.round(p.hz)];
   var bb=new THREE.Box3().setFromObject(MODEL);o.bbox=[Math.round(bb.min.y),Math.round(bb.max.y)];
   window.__probe=o}}catch(e){window.__probe={err:String(e)}}
@@ -2089,7 +2144,7 @@ var CASA=[
  // ---- nivel 1: nunca ha entrenado ----
  {id:"h_sentsilla",n:"Sentadilla a la silla",niv:1,e:"piso",m:["cuadriceps","gluteo"],
   p:CUAD.concat(GMAX),s:ADU.concat(ERE),t:"Siéntate y levántate sin impulso. La silla te marca hasta dónde bajar.",
-  a:{hx:16,hy:120,hz:34,dy:0,ep:[.3,-1,-.3]},b:{hx:16,hy:104,hz:40,dy:40,ep:[.3,-1,-.3]}},
+  a:{hx:16,hy:120,hz:34,dy:0,silla:-17,ep:[.3,-1,-.3]},b:{hx:16,hy:104,hz:40,dy:44,silla:-17,ep:[.3,-1,-.3]}},
  {id:"h_flexpared",n:"Flexiones en la pared",niv:1,e:"piso",m:["pecho","triceps"],
   p:PECS.concat(TRI),s:DANT.concat(SERR),t:"De pie frente a la pared, manos a la altura del pecho.",
   a:{hx:26,hy:140,hz:44,ep:[.6,-.4,.3]},b:{hx:24,hy:140,hz:26,ep:[.8,-.3,.1]}},
@@ -2111,16 +2166,26 @@ var CASA=[
   a:{hx:18,hy:128,hz:40,dy:0,ep:[.3,-1,-.2]},b:{hx:18,hy:112,hz:46,dy:44,ep:[.3,-1,-.2]}},
  {id:"h_flexsilla",n:"Flexiones inclinadas en silla",niv:2,e:"piso",m:["pecho","triceps"],
   p:PECS.concat(TRI),s:DANT.concat(SERR,TRANS),t:"Manos en el borde de la silla. Más fácil que en el suelo.",root:"prone",
-  a:{hx:24,hy:45,hz:-84,tilt:26,ep:[.7,0,.5]},b:{hx:24,hy:45,hz:-84,tilt:17,ep:[.9,0,.3]}},
+  a:{hx:24,hy:45,hz:-84,tilt:26,silla:88,ep:[.7,0,.5]},b:{hx:24,hy:45,hz:-84,tilt:17,silla:88,ep:[.9,0,.3]}},
  {id:"h_fondossilla",n:"Fondos en silla",niv:2,e:"piso",m:["triceps","hombro"],
   p:TRI,s:DANT.concat(PECS),t:"Espalda a la silla, manos en el borde. Baja doblando el codo.",
-  a:{hx:22,hy:56,hz:-20,dy:0,ep:[.2,-1,-.5]},b:{hx:22,hy:76,hz:-22,dy:26,ep:[.2,-1,-.6]}},
+  /* Las manos SUBIAN de 56 a 76 mientras el cuerpo bajaba. En un fondo las
+     manos no se mueven: estan apoyadas en el borde del asiento todo el rato
+     y lo unico que baja es el cuerpo. Quedan a 47, la altura del asiento. */
+  a:{hx:22,hy:47,hz:-27,fx:12,fy:11,fz:54,dy:30,silla:-31,ep:[.2,-1,-.5]},
+  b:{hx:22,hy:47,hz:-27,fx:12,fy:11,fz:54,dy:52,silla:-31,ep:[.2,-1,-.6]}},
  {id:"h_zanclibre",n:"Zancadas sin peso",niv:2,e:"piso",m:["cuadriceps","gluteo"],
   p:CUAD.concat(GMAX),s:ISQ.concat(ADU,GMED),t:"Paso largo, rodilla de atrás casi al suelo.",
   a:{hx:16,hy:74,hz:6,dy:0,flz:0,frz:0,ep:[.2,-1,-.2]},b:{hx:16,hy:60,hz:6,dy:28,flz:36,frz:-32,ep:[.2,-1,-.2]}},
  {id:"h_puente1",n:"Puente a una pierna",niv:2,e:"piso",m:["gluteo","isquios"],
   p:GMAX,s:ISQ.concat(ERE,TRANS),t:"Una pierna estirada, empuja con el talón de la otra.",root:"lie",
-  a:{hx:23,hy:5,hz:-54,fx:12,fy:5,fz:-44,ln:0,ep:[.9,0,.2]},b:{hx:23,hy:5,hz:-54,fx:16,fy:26,fz:-30,ln:-44,ep:[.9,0,.2]}},
+  /* Estaba al reves: arriba levantaba los DOS pies y estiraba las dos
+     rodillas, o sea se iba de espaldas con las piernas al aire. Un puente a
+     una pierna es lo contrario: el pie que trabaja NO se mueve del suelo, la
+     otra pierna se estira en el aire, y lo que sube es la cadera hasta dejar
+     hombro, cadera y rodilla en linea recta. */
+  a:{hx:23,hy:6,hz:-54,fx:12,fy:11,fz:-44,fyL:11,fzL:-44,fyR:11,fzR:-44,hipW:0,ln:0,ep:[.9,0,.2]},
+  b:{hx:23,hy:6,hz:-54,fx:12,fy:11,fz:-44,fyL:11,fzL:-44,fyR:60,fzR:-14,tilt:-26,ln:-11,ep:[.9,0,.2]}},
  {id:"h_tijera",n:"Saltos de tijera",niv:2,e:"piso",m:["hombro","gemelo","cuadriceps"],
   p:DLAT.concat(GEM),s:CUAD.concat(GMED,SOL),t:"Clásico calentamiento. Sube el pulso rápido.",
   a:{hx:18,hy:74,hz:4,fx:11,fy:2,fz:0,ep:[.2,-1,-.2]},b:{hx:40,hy:196,hz:6,fx:30,fy:3,fz:0,ep:[.5,-.6,0]}},
@@ -2139,7 +2204,10 @@ var CASA=[
   a:{hx:7,hy:7,hz:-88,tilt:13,ep:[.35,0,.6]},b:{hx:7,hy:7,hz:-88,tilt:4,ep:[.5,0,.35]}},
  {id:"h_bulgara",n:"Sentadilla búlgara en silla",niv:3,e:"piso",m:["cuadriceps","gluteo"],
   p:CUAD.concat(GMAX),s:ISQ.concat(ADU,GMED),t:"Pie de atrás sobre la silla. Brutal con una sola pierna.",
-  a:{hx:16,hy:76,hz:8,dy:0,flz:30,frz:-34,ep:[.2,-1,-.2]},b:{hx:16,hy:60,hz:8,dy:36,flz:32,frz:-36,ep:[.2,-1,-.2]}},
+  /* El pie de atras tiene que ir SOBRE la silla, que es lo que hace dura a
+     la bulgara. Antes los dos pies estaban en el suelo y era una zancada. */
+  a:{hx:16,hy:76,hz:8,dy:0,fx:12,fy:12,fyL:12,fzL:26,fyR:48,fzR:-36,silla:-42,ep:[.2,-1,-.2]},
+  b:{hx:16,hy:60,hz:8,dy:34,fx:12,fy:12,fyL:12,fzL:26,fyR:48,fzR:-36,silla:-42,ep:[.2,-1,-.2]}},
  {id:"h_burpee",n:"Burpee",niv:3,e:"piso",m:["cuadriceps","pecho","abdomen"],
   p:CUAD.concat(PECS),s:TRI.concat(GMAX,ABS,DANT),t:"Bajas, plancha, flexión, saltas. El más completo que hay.",
   a:{hx:22,hy:70,hz:30,dy:34,ep:[.3,-1,-.2]},b:{hx:34,hy:198,hz:8,dy:0,ep:[.5,-.7,0]}},
@@ -5424,14 +5492,20 @@ renderChips();renderSess();renderProt();calcPlates();showMus("hombro");setEx(EX[
 document.getElementById("tSub").textContent=subHoy();
 var RM=false;try{RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
 if(RM){playing=false;playB.innerHTML="&#9654;";frame(1)}
-var DUR=1700,HOLD=420,CYC=2*(DUR+HOLD),last=0;
+/* El movimiento se veia duro por tres cosas a la vez: iba a 29 cuadros por
+   segundo, cada repeticion duraba 1,7 segundos y la curva de velocidad era
+   cuadratica, que frena y acelera de golpe en el medio. Ahora va a unos 45
+   cuadros, la repeticion dura 2,2 segundos -mas cerca de una repeticion de
+   verdad- y la curva es de seno, que entra y sale suave. Asi la articulacion
+   se alcanza a ver doblarse en vez de pasar de una punta a la otra. */
+var DUR=2200,HOLD=520,CYC=2*(DUR+HOLD),last=0;
 (function loop(){
  requestAnimationFrame(loop);
  if(!playing||cur.hold||curTab!=="mover")return;
- var nw=Date.now();if(nw-last<34)return;last=nw;
+ var nw=Date.now();if(nw-last<22)return;last=nw;
  var ms=nw%CYC,t;
  if(ms<HOLD)t=0;else if(ms<HOLD+DUR)t=(ms-HOLD)/DUR;else if(ms<2*HOLD+DUR)t=1;else t=1-(ms-2*HOLD-DUR)/DUR;
- frame(t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2);
+ frame(0.5-0.5*Math.cos(Math.PI*t));
 })();
 
 /* ---------- arranque de la nube ----------
