@@ -23,6 +23,7 @@ import { kg } from '../ui/numeros.js';
 import { esActiva } from '../ui/pestanas.js';
 import { DIETA, ponGuia, pintaGuia, renderProt } from './comida.js';
 import * as HOJAS from '../ui/hojas.js';
+import { queOfrecer, pideInstalar, alPoderInstalar } from '../pwa/instalar.js';
 
 var APPNAME=(function(){try{return LSget("g.name")||"Joel Huillca"}catch(e){return "Joel Huillca"}})();
 function applyName(n){
@@ -544,3 +545,42 @@ window.__onbListo=function(){
 };
 pintaUsuario();pintaCuenta();
 
+
+/* ---------- tener la app a mano ----------
+   El cartel que Chrome sacaba solo esta apagado (entrada.js), asi que la
+   oferta vive aqui. Tres casos: el navegador deja instalar de una y basta un
+   boton; es un iPhone y hay que explicar los pasos porque Safari no ofrece
+   nada; o ya esta instalada y no se muestra nada. */
+function pintaInstalar(){
+ var lab=document.getElementById("insLab"), b=document.getElementById("insB"), n=document.getElementById("insN");
+ if(!lab||!b||!n)return;
+ var que=queOfrecer();
+ lab.hidden=(que==="no"); b.hidden=(que!=="boton"); n.hidden=(que==="no");
+ if(que==="boton"){
+  n.textContent="Queda como una app más, con su icono, y abre sin la barra del navegador. Sigue siendo la misma, no ocupa casi nada.";
+ }else if(que==="pasos"){
+  n.textContent="Toca Compartir abajo en Safari y elige Agregar a inicio. Queda con su icono y abre sin la barra del navegador.";
+ }
+}
+(function(){
+ var b=document.getElementById("insB");
+ if(b)b.addEventListener("click",function(){
+  b.disabled=true;
+  pideInstalar().then(function(r){
+   b.disabled=false;
+   var n=document.getElementById("insN");
+   if(r==="si"){ pintaInstalar(); return }
+   /* El evento del navegador sirve una sola vez. Si dijo que no, el boton ya
+      no hace nada: en vez de dejarlo ahi mintiendo, se esconde y se dice por
+      donde se puede. Si el navegador vuelve a ofrecerlo, alPoderInstalar lo
+      trae de vuelta solo. */
+   b.hidden=true;
+   if(n)n.textContent=(r==="no")
+    ? "Lo dejamos así. Si cambias de idea, está en el menú de tu navegador, en \u201cInstalar app\u201d."
+    : "Tu navegador no deja instalarla desde aquí ahora. Prueba desde su propio menú.";
+  });
+ });
+ pintaInstalar();
+ /* el navegador puede decir "ya se puede" despues de que esto se dibujo */
+ alPoderInstalar(pintaInstalar);
+})();

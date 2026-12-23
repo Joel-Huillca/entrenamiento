@@ -156,6 +156,41 @@ try {
     metaAntes !== metaDespues && /180/.test(metaDespues),
     `${metaAntes} -> ${metaDespues}`);
 
+  /* Chrome sacaba su propio cartel pidiendo instalar, encima de la app y
+     apenas entrabas. Ese cartel esta apagado (entrada.js) y la oferta vive
+     aqui, en Ajustes. Se prueba con un evento de mentira porque el de verdad
+     solo lo manda el navegador cuando le parece. */
+  await pg.evaluate(() => { const b = document.getElementById('cogB'); if (b) b.click(); });
+  await espera(800);
+  const antesDelAviso = await pg.evaluate(() => {
+    const l = document.getElementById('insLab'), b = document.getElementById('insB');
+    return !!(l && l.hidden && b && b.hidden);
+  });
+  r.revisa('no ofrece instalar si el navegador no dijo que se puede', antesDelAviso);
+
+  const ofrece = await pg.evaluate(() => {
+    const ev = new Event('beforeinstallprompt');
+    ev.prompt = () => {};
+    ev.userChoice = Promise.resolve({ outcome: 'dismissed' });
+    window.dispatchEvent(ev);
+    const l = document.getElementById('insLab'), b = document.getElementById('insB');
+    return { lab: !!(l && !l.hidden), bot: !!(b && !b.hidden) };
+  });
+  r.revisa('ofrece instalar cuando el navegador avisa', ofrece.lab && ofrece.bot,
+    JSON.stringify(ofrece));
+
+  const trasDecirNo = await pg.evaluate(async () => {
+    document.getElementById('insB').click();
+    await new Promise((x) => setTimeout(x, 400));
+    const b = document.getElementById('insB'), n = document.getElementById('insN');
+    return { oculto: !!(b && b.hidden), nota: (n && n.textContent) || '' };
+  });
+  /* el evento del navegador sirve una sola vez: si queda el boton, la segunda
+     vez no hace nada y parece que la app se colgo */
+  r.revisa('si dices que no, el boton no se queda sin servir',
+    trasDecirNo.oculto && /men\u00fa|menu/i.test(trasDecirNo.nota),
+    trasDecirNo.nota.slice(0, 50));
+
   r.revisa('sin errores de javascript', errores.length === 0, errores.slice(0, 2).join(' | '));
 } finally {
   await nav.close();

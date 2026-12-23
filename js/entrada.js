@@ -1,4 +1,23 @@
 /* ---------- entrada: Google + primeros pasos (independiente del motor 3D) ---------- */
+
+/* Se atrapa aqui y no en un modulo porque este archivo corre mientras se lee
+   la pagina y los modulos corren despues, cuando el evento ya paso.
+   preventDefault() quita el cartelito que Chrome saca solo encima de la app
+   apenas entras; la oferta de instalar queda en Ajustes, que es donde la vas
+   a buscar cuando ya decidiste. js/pwa/instalar.js recoge esto. */
+(function(){
+ try{
+  window.__instalar=null;
+  window.addEventListener("beforeinstallprompt",function(e){
+   try{e.preventDefault()}catch(x){}
+   window.__instalar=e;
+   /* por si Ajustes ya se dibujo sin la fila */
+   try{window.dispatchEvent(new Event("instalable"))}catch(x){}
+  });
+  window.addEventListener("appinstalled",function(){ window.__instalar=null });
+ }catch(e){}
+})();
+
 (function(){
  var CID="613560987421-e1j1dp3hb5ighmng0jo42rdcahpdrkf8.apps.googleusercontent.com";
  function LS(k){try{return localStorage.getItem(k)}catch(e){return null}}
