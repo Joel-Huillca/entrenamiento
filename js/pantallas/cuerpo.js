@@ -115,6 +115,14 @@ function pinchZoom(host){
    la persona toca, porque si ya esta tocando ya entendio la invitacion. */
 function barrido(){
  if(!window.A3||!A3.ready||!A3.escaner)return;
+ /* Se espera a que el cuerpo termine de fundirse. Si arrancara antes, la
+    fundida por tandas estaria escondiendo mallas mientras el escaner las
+    enciende, y ademas el escaner correria con 1281 llamadas de dibujo. */
+ if(A3._fundiendo||!A3.fusiones.length){
+  if(barrido.intentos===undefined)barrido.intentos=0;
+  if(barrido.intentos++<40){setTimeout(barrido,120);return}
+ }
+ barrido.intentos=0;
  var w=document.querySelector(".a3wrap.a3cu");
  if(w){
   w.classList.add("escaneando");

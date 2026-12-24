@@ -59,7 +59,11 @@ try {
   r.revisa('el cartel del visor invita a tocar', /toca/i.test(inicio.nombre), inicio.nombre);
 
   /* ---- 2. el barrido de entrada ---- */
-  r.revisa('al entrar pasa el escaner', (await pg.evaluate(() => window.__barrido)) > 0);
+  /* el escaner arranca cuando el cuerpo termina de fundirse, asi que se
+     espera a que pase y a que termine, en vez de dormir un rato fijo */
+  r.revisa('al entrar pasa el escaner',
+    await esperaA(pg, () => window.__barrido > 0, 12000));
+  r.revisa('y termina solo', await esperaA(pg, () => !window.A3._esc, 9000));
   r.revisa('el escaner termina y no se queda puesto',
     !(await pg.evaluate(() => !!window.A3._esc || !!document.querySelector('.a3wrap.a3cu.escaneando'))));
   r.revisa('al terminar no deja musculos encendidos',

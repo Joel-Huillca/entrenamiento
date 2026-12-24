@@ -248,6 +248,12 @@ A3.init=function(host){
  A3MAT.escD=new THREE.MeshStandardMaterial({color:0x8FD4E8,roughness:.5,emissive:0x123a48,emissiveIntensity:1});
  A3MAT.sel =new THREE.MeshStandardMaterial({color:0xF2A33C,roughness:.32,metalness:.05,
    emissive:0xF2A33C,emissiveIntensity:.55});
+ /* Los encendidos se dibujan encima de la malla fundida, que ocupa el mismo
+    sitio. Un pelo de adelanto evita que peleen por el mismo pixel. */
+ [A3MAT.pri,A3MAT.sec,A3MAT.sel,A3MAT.esc,A3MAT.escD].forEach(function(mm){
+  mm.polygonOffset=true; mm.polygonOffsetFactor=-1; mm.polygonOffsetUnits=-1;
+ });
+
  a3drag(A3.ren.domElement);
 };
 A3.load=function(done){
@@ -280,73 +286,140 @@ A3.setEx=function(p,s){A3LIT.p=a3set(p);A3LIT.s=a3set(s);A3.apply();A3.draw()};
    Los músculos apagados se funden en una sola malla y quedan ~20 llamadas. */
 A3.fusiones=[];
 A3.desfusiona=function(){
+ A3._fundiendo=0;                 /* si habia una fundida por tandas, se corta */
  var fs=A3.fusiones||[],i;
  for(i=0;i<fs.length;i++){A3.sc.remove(fs[i]);if(fs[i].geometry)fs[i].geometry.dispose()}
  A3.fusiones=[];
  A3.sc.traverse(function(o){
-  if(o.isMesh&&o.__visPrev!==undefined){o.visible=o.__visPrev;o.__visPrev=undefined}
+  if(o.isMesh&&o.__visPrev!==undefined){o.visible=o.__visPrev;o.__visPrev=undefined;o.__enFus=0}
  });
 };
+/* Prepara UNA geometria para la fundida: copia, la lleva a coordenadas del
+   mundo y le quita lo que no se usa. Es la parte cara (medimos ~400 ms entre
+   las 706), y por eso esta aparte: asi se puede hacer por tandas. */
+function preparaGeo(o){
+ var g=o.geometry.clone();
+ try{deinterleaveGeometry(g)}catch(e2){}    /* meshopt entrelaza los atributos */
+ g.applyMatrix4(o.matrixWorld);
+ /* el lado derecho del cuerpo son copias en espejo: al fusionarlas quedan
+    del revés y se ven oscuras, así que hay que dar vuelta los triángulos */
+ if(o.matrixWorld.determinant()<0){
+  var ix=g.getIndex();
+  if(ix){var ar=ix.array,q;for(q=0;q+2<ar.length;q+=3){var tmp=ar[q];ar[q]=ar[q+2];ar[q+2]=tmp}ix.needsUpdate=true}
+  else{var po=g.getAttribute("position"),no=g.getAttribute("normal"),pa=po.array,na=no&&no.array,q2,c;
+   for(q2=0;q2+8<pa.length;q2+=9)for(c=0;c<3;c++){
+    var t1=pa[q2+c];pa[q2+c]=pa[q2+6+c];pa[q2+6+c]=t1;
+    if(na){var t2=na[q2+c];na[q2+c]=na[q2+6+c];na[q2+6+c]=t2}
+   }
+   po.needsUpdate=true;if(no)no.needsUpdate=true}
+ }
+ for(var at in g.attributes)if(at!=="position"&&at!=="normal")g.deleteAttribute(at);
+ g.morphAttributes={};
+ return g;
+}
+/* Agrupa por material las mallas que pueden fundirse. */
+function gruposFundibles(){
+ var grupos=[],idx=[];
+ A3.sc.updateMatrixWorld(true);
+ A3.sc.traverse(function(o){
+  if(!o.isMesh||o.__fus||!o.visible)return;
+  var m=o.material;
+  if(m!==A3MAT.mus&&m!==A3MAT.hue)return;      /* los encendidos siguen sueltos */
+  var k=idx.indexOf(m);
+  if(k<0){k=idx.length;idx.push(m);grupos.push([])}
+  grupos[k].push(o);
+ });
+ return {grupos:grupos,mats:idx};
+}
+function cierraGrupo(lista,mat,geos){
+ var un=mergeGeometries(geos,false),j;
+ for(j=0;j<geos.length;j++)geos[j].dispose();
+ if(!un)return;
+ /* __enFus dice que esta malla ya esta dentro de la fundida: esconderla no
+    hace desaparecer nada. Los grupos de menos de 8 no se funden, y a esos
+    no se les puede tocar la visibilidad. */
+ for(j=0;j<lista.length;j++){lista[j].__visPrev=lista[j].visible;lista[j].visible=false;lista[j].__enFus=1}
+ var f=new THREE.Mesh(un,mat);
+ f.__fus=true;f.frustumCulled=false;
+ A3.sc.add(f);A3.fusiones.push(f);
+}
 A3.fusiona=function(){
  if(!A3.ready)return;
  try{
   A3.desfusiona();
-  A3.sc.updateMatrixWorld(true);
-  var grupos=[],idx=[],i;
-  A3.sc.traverse(function(o){
-   if(!o.isMesh||o.__fus||!o.visible)return;
-   var m=o.material;
-   if(m!==A3MAT.mus&&m!==A3MAT.hue)return;      /* los encendidos siguen sueltos */
-   var k=idx.indexOf(m);
-   if(k<0){k=idx.length;idx.push(m);grupos.push([])}
-   grupos[k].push(o);
-  });
-  for(i=0;i<grupos.length;i++){
-   var lista=grupos[i];
+  var g=gruposFundibles(),i,j,geos;
+  for(i=0;i<g.grupos.length;i++){
+   var lista=g.grupos[i];
    if(lista.length<8)continue;
-   var geos=[],j;
-   for(j=0;j<lista.length;j++){
-    var g=lista[j].geometry.clone();
-    try{deinterleaveGeometry(g)}catch(e2){}    /* meshopt entrelaza los atributos */
-    g.applyMatrix4(lista[j].matrixWorld);
-    /* el lado derecho del cuerpo son copias en espejo: al fusionarlas quedan
-       del revés y se ven oscuras, así que hay que dar vuelta los triángulos */
-    if(lista[j].matrixWorld.determinant()<0){
-     var ix=g.getIndex();
-     if(ix){var ar=ix.array,q;for(q=0;q+2<ar.length;q+=3){var tmp=ar[q];ar[q]=ar[q+2];ar[q+2]=tmp}ix.needsUpdate=true}
-     else{var po=g.getAttribute("position"),no=g.getAttribute("normal"),pa=po.array,na=no&&no.array,q2,c;
-      for(q2=0;q2+8<pa.length;q2+=9)for(c=0;c<3;c++){
-       var t1=pa[q2+c];pa[q2+c]=pa[q2+6+c];pa[q2+6+c]=t1;
-       if(na){var t2=na[q2+c];na[q2+c]=na[q2+6+c];na[q2+6+c]=t2}
-      }
-      po.needsUpdate=true;if(no)no.needsUpdate=true}
-    }
-    for(var at in g.attributes)if(at!=="position"&&at!=="normal")g.deleteAttribute(at);
-    g.morphAttributes={};
-    geos.push(g);
-   }
-   var un=mergeGeometries(geos,false);
-   for(j=0;j<geos.length;j++)geos[j].dispose();
-   if(!un)continue;
-   for(j=0;j<lista.length;j++){lista[j].__visPrev=lista[j].visible;lista[j].visible=false}
-   var f=new THREE.Mesh(un,idx[i]);
-   f.__fus=true;f.frustumCulled=false;
-   A3.sc.add(f);A3.fusiones.push(f);
+   geos=[];
+   for(j=0;j<lista.length;j++)geos.push(preparaGeo(lista[j]));
+   cierraGrupo(lista,g.mats[i],geos);
   }
  }catch(err){ try{A3.desfusiona()}catch(e3){} }
 };
-/* se hace después de pintar, para que el toque se sienta instantáneo */
+/* La misma fundida, pero por tandas de 10 ms para no congelar la pantalla.
+   Medido: preparar las geometrias cuesta ~400 ms y mezclarlas ~110. De un
+   tiron eran ~500 ms de pantalla quieta al abrir el visor; asi lo unico que
+   queda de un tiron es la mezcla. */
+A3.fusionaSuave=function(){
+ if(!A3.ready||A3._fundiendo)return;
+ /* La bandera se enciende DESPUES de desfusionar: desfusiona la apaga a
+    proposito (asi corta una fundida a medias), y encenderla antes dejaba la
+    fundida muerta al nacer, sin ruido ninguno. */
+ try{ A3.desfusiona() }catch(e){ return }
+ A3._fundiendo=1;
+ var g,i=0,j=0,geos=[];
+ try{ g=gruposFundibles() }catch(e2){ A3._fundiendo=0; return }
+ function tanda(){
+  if(!A3._fundiendo)return;              /* alguien pidio parar */
+  var hasta=performance.now()+10;
+  try{
+   while(i<g.grupos.length){
+    var lista=g.grupos[i];
+    if(lista.length<8){i++;j=0;geos=[];continue}
+    while(j<lista.length){
+     geos.push(preparaGeo(lista[j])); j++;
+     if(performance.now()>hasta)return void requestAnimationFrame(tanda);
+    }
+    cierraGrupo(lista,g.mats[i],geos);
+    geos=[]; i++; j=0;
+    return void requestAnimationFrame(tanda);   /* mezclar ya fue bastante */
+   }
+  }catch(e3){ try{A3.desfusiona()}catch(e4){} }
+  A3._fundiendo=0;
+  A3.draw();
+ }
+ requestAnimationFrame(tanda);
+};/* se hace después de pintar, para que el toque se sienta instantáneo */
 var _fusT=0;
 A3.fusionaLuego=function(){
  clearTimeout(_fusT);
- _fusT=setTimeout(function(){A3.fusiona();A3.draw()},40);
+ _fusT=setTimeout(function(){A3.fusionaSuave()},40);
 };
+/* Encender musculos ya NO vuelve a fundir. Fundir las 706 mallas cuesta ~540
+   ms medidos, y se hacia en cada toque: eso era medio segundo de pantalla
+   congelada cada vez que tocabas un musculo.
+   La malla fundida ya contiene el cuerpo entero, asi que basta con soltar
+   encima las encendidas: se dibujan a la misma profundidad y, al ir despues,
+   ganan. El polygonOffset de sus materiales las adelanta un pelo para que no
+   peleen con la fundida en las curvas. */
 A3.apply=function(){ if(!A3.ready)return;
- var sel=A3.sel;
- for(var i=0;i<A3.M.length;i++){var k=a3key(A3.M[i].name);
-  if(sel&&k.replace(/(l|r)$/,'')===sel){A3.M[i].material=A3MAT.sel;continue}
-  A3.M[i].material=A3LIT.p.has(k)?A3MAT.pri:(A3LIT.s.has(k)?A3MAT.sec:A3MAT.mus)}
- A3.fusionaLuego()};
+ var sel=A3.sel,i,m,k,mat;
+ if(!A3.fusiones.length&&!A3._fusPedida){
+  /* la primera vez se funde todo el cuerpo neutro, y en diferido: fundir aqui
+     mismo frenaria el primer cuadro del visor */
+  A3._fusPedida=1;
+  for(i=0;i<A3.M.length;i++)A3.M[i].material=A3MAT.mus;
+  A3.fusionaLuego();
+ }
+ for(i=0;i<A3.M.length;i++){
+  m=A3.M[i]; k=a3key(m.name); mat=null;
+  if(sel&&k.replace(/(l|r)$/,'')===sel)mat=A3MAT.sel;
+  else if(A3LIT.p.has(k))mat=A3MAT.pri;
+  else if(A3LIT.s.has(k))mat=A3MAT.sec;
+  if(mat){m.material=mat;m.visible=true}
+  else{m.material=A3MAT.mus;m.visible=!m.__enFus}
+ }};
 A3.resize=function(){ if(!A3.ren)return;
  /* Se mide la caja donde ESTA el lienzo, no la del init. Como el mismo visor
     se usa en las dos pantallas, medir siempre #a3host dejaba a Cuerpo con el
@@ -440,12 +513,13 @@ A3.escaner=function(ms){
  gr.position.set(ox,yTop,0);
  A3.sc.add(gr);
 
- /* El cuerpo se queda FUNDIDO y solo se sueltan las mallas de la onda.
-    A3.fusiona deja fuera de la fusion a las que no llevan el material neutro,
-    asi que basta con encenderlas y hacerlas visibles: se dibujan encima de la
-    fusion, a la misma profundidad, y ganan. Desfundir las 706 para animarlas
-    costaba 1281 llamadas de dibujo por cuadro y medimos 2 fps. Asi son ~60. */
- if(!A3.fusiones.length){try{A3.fusiona()}catch(e){}}
+ /* El cuerpo se queda FUNDIDO y solo se sueltan las mallas de la onda: se
+    dibujan encima de la fundida, a la misma profundidad, y ganan. Desfundir
+    las 706 para animarlas costaba 1281 llamadas de dibujo por cuadro y
+    medimos 2 fps. Asi son ~60.
+    Aqui NO se fuerza la fundida: quien llama espera a que termine la que va
+    por tandas. Forzarla era medio segundo de pantalla quieta justo antes de
+    una animacion, que es el peor momento posible. */
  var banda=alto*.05, estela=alto*.2, dur=ms||2600, t0=performance.now();
  gr.position.set(ox,yIni,0);
  var vivas=[], cuadro=0;

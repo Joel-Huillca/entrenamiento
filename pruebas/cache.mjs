@@ -34,7 +34,19 @@ try {
 
   writeFileSync(RUTA, original.replace(/VERSION = '[^']*'/, "VERSION = 'PRUEBA-NUEVA'"));
   await espera(400);
-  await pg.reload(); await espera(3500);
+  /* El worker responde de la cache si la red tarda mas de 2,5 s, que es lo
+     correcto para quien va sin señal pero hace mentir a esta prueba cuando la
+     maquina va cargada. Se cronometra la recarga: si tardo tanto que el
+     worker pudo haber agotado su espera, se dice en vez de dar por fallado
+     algo que no fallo. */
+  const tInicio = Date.now();
+  await pg.reload();
+  const carga = Date.now() - tInicio;
+  await espera(3500);
+  if (carga > 2000) {
+    r.revisa('la maquina da abasto para esta medicion', false,
+      `la recarga tardo ${carga} ms: esta revision no es concluyente`);
+  }
   const trasUna = await pg.evaluate(() => {
     const b = document.getElementById('cogB'); if (b) b.click();
     return new Promise((ok) => setTimeout(() => ok((document.getElementById('verN') || {}).textContent || ''), 700));
