@@ -24,6 +24,7 @@ import { esActiva } from '../ui/pestanas.js';
 import { DIETA, ponGuia, pintaGuia, renderProt } from './comida.js';
 import * as HOJAS from '../ui/hojas.js';
 import { vigila } from '../ui/notas.js';
+import { VERSION } from '../version.js';
 import { queOfrecer, pideInstalar, alPoderInstalar, marca } from '../pwa/instalar.js';
 
 var APPNAME=(function(){try{return LSget("g.name")||"Joel Huillca"}catch(e){return "Joel Huillca"}})();
@@ -665,3 +666,10 @@ function pintaInstalar(){
    vigila el bloque entero en vez de llamar a recortar despues de cada
    repintado, que es lo que se olvida al agregar un ajuste nuevo. */
 try{ vigila(document.getElementById("sheet")); }catch(e){}
+
+/* Que version estas viendo. Cuando algo parece no arreglado, lo primero es
+   saber si el telefono muestra lo nuevo o algo guardado de antes. */
+try{
+ var vn=document.getElementById("verN");
+ if(vn)vn.textContent="Versi\u00f3n "+VERSION;
+}catch(e){}

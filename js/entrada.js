@@ -1,5 +1,23 @@
 /* ---------- entrada: Google + primeros pasos (independiente del motor 3D) ---------- */
 
+/* El ancho de la barra de desplazamiento, en una variable.
+   La cabecera tiene que llegar de borde a borde de la pantalla aunque el
+   contenido vaya en una columna angosta. Para eso hace falta 100vw, pero vw
+   cuenta la barra de desplazamiento del escritorio y la banda se pasaba unos
+   pixeles, apareciendo una barra horizontal. Midiendola se puede restar.
+   En telefono y tablet da 0 y no cambia nada. */
+(function(){
+ function mide(){
+  try{
+   var b=Math.max(0,(window.innerWidth||0)-(document.documentElement.clientWidth||0));
+   document.documentElement.style.setProperty("--barra",b+"px");
+  }catch(e){}
+ }
+ mide();
+ try{window.addEventListener("resize",mide)}catch(e){}
+})();
+
+
 /* Se atrapa aqui y no en un modulo porque este archivo corre mientras se lee
    la pagina y los modulos corren despues, cuando el evento ya paso.
    preventDefault() quita el cartelito que Chrome saca solo encima de la app

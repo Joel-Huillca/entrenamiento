@@ -59,6 +59,48 @@ try {
   /* Un numero de reglas muy bajo significa que algo se vacio. */
   r.revisa('hay una cantidad razonable de reglas', v.reglas > 400, String(v.reglas));
 
+  /* La cabecera, en TODOS los temas y en las tres pantallas. Se arreglo una
+     vez mirando solo el tema rosa y en los demas seguia mal: el rosa es el
+     unico sin fondo animado, y los que lo tienen pintaban un segundo fondo
+     sobre .top, que si queda encerrado en el margen de la columna.
+     Se compara el color del pixel del borde con el del centro de la banda:
+     si hay hueco, el borde muestra el fondo de la pagina y no coinciden. */
+  {
+    const TEMAS = ['noche', 'dia', 'titanio', 'aurora', 'lino', 'cielo', 'rosa'];
+    const malos = [];
+    for (const [an, al, eti] of [[390, 844, 'telefono'], [820, 1180, 'tablet'], [1440, 900, 'computador']]) {
+      const pg2 = await (await nav.newContext({ viewport: { width: an, height: al } })).newPage();
+      await entraSinCuenta(pg2);
+      await espera(2500);
+      for (const tema of TEMAS) {
+        await pg2.evaluate((x) => window.applyTheme(x), tema);
+        await espera(500);
+        const y = await pg2.evaluate(() => {
+          const r2 = document.querySelector('.top').getBoundingClientRect();
+          return Math.round(r2.top + r2.height * 0.4);
+        });
+        /* Un pixel de cada borde y uno del centro, a la misma altura. El
+           degradado de la cabecera va de arriba abajo, asi que a lo ancho el
+           color tiene que ser el mismo. Si hay hueco, el borde muestra el
+           fondo de la pagina y el png sale distinto. Se comparan los bytes
+           del png de 1x1, que para un color plano es exacto. */
+        const px = async (x) => (await pg2.screenshot({
+          clip: { x, y: Math.max(0, y), width: 1, height: 1 }
+        })).toString('base64');
+        const izq = await px(0);
+        const cen = await px(Math.round(an / 2));
+        const der = await px(an - 1);
+        if (izq !== cen) malos.push(`${eti}/${tema}: hueco a la izquierda`);
+        if (der !== cen) malos.push(`${eti}/${tema}: hueco a la derecha`);
+        const ancho = await pg2.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+        if (ancho) malos.push(`${eti}/${tema}: barra horizontal`);
+      }
+      await pg2.close();
+    }
+    r.revisa('la cabecera llega a los bordes en todos los temas y pantallas',
+      malos.length === 0, malos.slice(0, 3).join(' | '));
+  }
+
   /* La banda de la cabecera tiene que llegar al borde de la pantalla. La
      columna tiene margen interno y la banda vive dentro, asi que sin
      corregirlo quedaban 14 px de fondo pelado a cada lado del titulo y la

@@ -11,7 +11,7 @@ html.fondo .amAdd input{background:var(--card2);border-color:var(--line)}
 html.fondo .wt input:focus,html.fondo .pc .tgt input:focus{border-color:var(--acc)}
 html.fondo.hierba{--solido:#121A15}
 html.fondo.hierba .nav{background:rgba(9,15,11,.84)}
-html.fondo.hierba .top{background:rgba(10,17,12,.70)}
+html.fondo.hierba .top::before{background:rgba(10,17,12,.70)}
 html.fondo.hierba .sheet{background:rgba(4,8,5,.70)}
 html.fondo.hierba .fiesta{background:rgba(5,10,7,.95)}
 html.fondo.hierba .top .brand .cog{background:rgba(20,30,24,.8)}
@@ -19,7 +19,7 @@ html.fondo.hierba .top .brand .cog{background:rgba(20,30,24,.8)}
    texto negro quedaria sobre negro. */
 html.fondo.cielo{--solido:#EAF2F8}
 html.fondo.cielo .nav{background:rgba(240,247,252,.88)}
-html.fondo.cielo .top{background:rgba(238,246,251,.74)}
+html.fondo.cielo .top::before{background:rgba(238,246,251,.74)}
 html.fondo.cielo .sheet{background:rgba(27,42,54,.42)}
 html.fondo.cielo .fiesta{background:rgba(226,239,248,.95)}
 html.fondo.cielo .top .brand .cog{background:rgba(255,255,255,.80)}
@@ -69,7 +69,13 @@ html.fondo .sheet .in{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.fondo .fiesta{background:rgba(6,6,9,.95)}
 html.fondo .wrap{position:relative;z-index:1}
 html.fondo .nav{background:rgba(12,12,18,.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-html.fondo .top{background:rgba(12,12,18,.7);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+/* El tinte va en la capa de atras (::before) y no en .top. En .top queda
+   encerrado en el margen interno de la columna y dejaba 14 px de fondo pelado
+   a cada lado del titulo. La capa de atras se sale de ese margen y llega al
+   borde de la pantalla. Pasaba en todos los temas con fondo animado; el rosa
+   no lleva fondo animado y por eso era el unico que se veia bien. */
+html.fondo .top{background:none}
+html.fondo .top::before{background:rgba(12,12,18,.7);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 html.fondo .card,html.fondo .pane .card{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .gate{position:fixed;inset:0;z-index:300;background:#08080B;overflow-y:auto;
  display:flex;align-items:center;justify-content:center;

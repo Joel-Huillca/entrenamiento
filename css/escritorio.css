@@ -31,6 +31,17 @@
   .top .brand .cog { right: calc(50% - var(--col) / 2 + 14px); }
   .fabAmi { right: calc(50% - var(--col) / 2 + 14px); }
 
+  /* La cabecera llega de borde a borde aunque el contenido vaya en columna:
+     es la base de arriba de la app, no una tarjeta. Se resta el ancho de la
+     barra de desplazamiento, que vw si cuenta, para no provocar una barra
+     horizontal. entrada.js la mide y la deja en --barra. */
+  .top::before{
+    left: 50%;
+    right: auto;
+    width: calc(100vw - var(--barra, 0px));
+    transform: translateX(-50%);
+  }
+
   /* La barra de abajo deja de ser un borde y pasa a ser una pastilla
      centrada sobre la columna. Separada del fondo para que se lea como parte
      de la app y no como parte del navegador. */

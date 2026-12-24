@@ -16,7 +16,7 @@
    app: si la llevara, arreglar una coma del CSS costaria 6,4 MB de datos
    moviles a cada persona. */
 
-var V = 'v1';
+var V = 'v2';
 var C_APP = 'app-' + V;        /* html, css, js: se renueva en cada version */
 var C_MODELO = 'modelos-v1';   /* modelos y three.js: casi nunca cambian */
 var C_FUENTE = 'fuentes-v1';   /* tipografias: un ano */
@@ -77,8 +77,18 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  /* El resto del codigo: pinta de la cache y actualiza por detras. */
-  e.respondWith(cacheYActualiza(req, C_APP));
+  /* El resto del codigo (css y js): primero la red, con un limite de espera.
+
+     Antes se pintaba de la cache y se actualizaba por detras. Eso se ve muy
+     rapido, pero tiene un precio que en esta app se noto: cada arreglo
+     llegaba una apertura TARDE. Abrias, veias lo viejo, y recien al volver a
+     abrir aparecia lo nuevo. Por eso un arreglo de CSS podia parecer que no
+     funcionaba, o que funcionaba solo en una parte.
+
+     Los modelos 3D, que son los 6,4 MB, siguen con cache-first en su propia
+     cache: esto solo afecta a css y js, que pesan poco. Si la red tarda mas
+     de lo permitido o no hay, responde la cache igual que antes. */
+  e.respondWith(redConLimite(req, C_APP, 2500));
 });
 
 function primeroCache(req, nombre) {
@@ -106,6 +116,32 @@ function primeroRed(req) {
         .then(function (h) { return h || c.match('./index.html'); })
         .then(function (h) { return h || c.match('./sin-red.html'); })
         .then(function (h) { return h || new Response('Sin conexion', { status: 503 }); });
+    });
+  });
+}
+
+/* Pide a la red y, si tarda demasiado o falla, responde con lo guardado.
+   El limite existe para que con mala senal la app siga abriendo rapido. */
+function redConLimite(req, nombre, ms) {
+  return caches.open(nombre).then(function (c) {
+    return new Promise(function (listo) {
+      var dado = false;
+      function da(r) { if (!dado && r) { dado = true; listo(r); } }
+      var t = setTimeout(function () {
+        if (dado) return;
+        c.match(req).then(da);
+      }, ms);
+      fetch(req).then(function (res) {
+        clearTimeout(t);
+        if (res && res.ok) { try { c.put(req, res.clone()); } catch (err) {} }
+        da(res);
+      }).catch(function () {
+        clearTimeout(t);
+        /* sin red: lo guardado, y si tampoco hay, que el fallo se vea */
+        c.match(req).then(function (h) {
+          da(h || new Response('', { status: 504, statusText: 'sin red' }));
+        });
+      });
     });
   });
 }
