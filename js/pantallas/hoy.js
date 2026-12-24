@@ -42,10 +42,10 @@ setInterval(function(){
 
 /* ---------- pestaña Hoy ---------- */
 var chips=document.getElementById("dayChips"),sessBox=document.getElementById("sessBox");
-/* El descanso largo caia siempre en jueves para todo el mundo, y eso no
-   tiene por que calzar con la semana de nadie: hay quien libra el lunes y
-   quien trabaja el sabado. GIRO corre el plan entero para que el descanso
-   caiga donde la persona pueda. El orden no cambia, solo se desplaza. */
+/* El descanso caia siempre en jueves para todo el mundo, y eso no tiene por
+   que calzar con la semana de nadie: hay quien libra el lunes y quien
+   trabaja el sabado. Ahora los dias de descanso se eligen uno por uno en
+   Ajustes y la semana se arma alrededor de ellos. */
 /* DKEY era el mismo arreglo que DKEY con otro nombre: ahora se usa DKEY */
 /* ---- el dia de descanso ----
    Se puede cambiar cuando quieras, pero el cambio entra el lunes siguiente.

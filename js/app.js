@@ -25,7 +25,7 @@ import { EST, EJ, PORMUS, EX, EXBY, CASA, EQ_NOM } from './datos/ejercicios.js';
 /* Como se reparte la semana. Dato puro. */
 import { DKEY, DNAME, NM, SESS, APOSE, RESTS, INC, SEMANAS } from './datos/plan.js';
 /* Como se reparte tu semana: dias, descansos y lo anotado en cada uno. */
-import { DESC, DESCMIN, DESCMAX, DESCREC, GIRO, selDay, todayKey, ponSelDay, ponDesc,
+import { DESC, DESCMIN, DESCMAX, DESCREC, selDay, todayKey, ponSelDay, ponDesc,
          plan, subHoy, semanaActual, cuantasPesas, nadaAnotadoEstaSemana,
          cuidadoDe, hayCuidado } from './nucleo/semana.js';
 

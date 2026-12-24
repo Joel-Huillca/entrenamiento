@@ -10,7 +10,7 @@
 import { LSget, LSset, PERFILES, perfilActual } from '../nucleo/almacen.js';
 import { ONB, guardaOnb, recargaOnb, metaProt, avisoEdad, usuarioNom,
          LUGAR, NIVEL } from '../nucleo/persona.js';
-import { DESC, DESCMIN, DESCMAX, GIRO, ponDesc, cuantasPesas,
+import { DESC, DESDIAS, DESCMIN, DESCMAX, ponDesc, ponDescDias, repartidos, cuantasPesas,
          nadaAnotadoEstaSemana } from '../nucleo/semana.js';
 import { DKEY } from '../datos/plan.js';
 import { diaMes, proximoLunes } from '../nucleo/fechas.js';
@@ -129,6 +129,143 @@ var _auroRaf=0;
 /* se declara como funcion y no como objeto: al arrancar, el tema se aplica
    antes de llegar a esta linea, y un objeto no estaria listo todavia */
 
+
+/* ---------- los dias de descanso ----------
+   Vive fuera de pintaCuenta a proposito: aqui se engancha una sola vez y se
+   expone pinta() para que quien repinte la pantalla lo llame sin volver a
+   enganchar nada. */
+var DESCANSOS=(function(){
+ /* ---- cuantos dias descansas ----
+    La cantidad de descanso no la puede fijar la app por la persona. Aqui se
+    elige, con la recomendacion al lado para que la eleccion sea informada y
+    no a ojo: lo habitual son 2, el tope son 5 porque con 6 ya no se llega a
+    las dos sesiones de fuerza por semana que recomiendan las guias. */
+ var nOps=document.getElementById("ndescOpts"), nNota=document.getElementById("ndescNota");
+ function pintaNDesc(){
+  var pend=LSget("g.descDiasProx");
+  var efectivos=(pend?String(pend).split(","):DESDIAS);
+  var efectivo=efectivos.length;
+  if(nOps)nOps.querySelectorAll("button").forEach(function(x){
+   x.setAttribute("aria-pressed",Number(x.dataset.n)===efectivo?"true":"false")});
+  if(!nNota)return;
+  var pesas=cuantasPesas(efectivo);
+  nNota.textContent="Con "+efectivo+(efectivo===1?" descanso":" descansos")
+   +" te quedan "+pesas+(pesas===1?" día":" días")+" de pesas. "
+   +"Lo habitual son 2. El Colegio Americano de Medicina del Deporte recomienda "
+   +"entrenar cada grupo muscular 2 o 3 días por semana dejando al menos 48 horas "
+   +"entre sesiones del mismo grupo, y por eso el tope aquí son 5: con 6 o 7 "
+   +"descansos ya no caben las dos sesiones de fuerza que recomiendan.";
+ }
+ if(nOps)nOps.addEventListener("click",function(e){
+  var x=e.target.closest&&e.target.closest("button"); if(!x||!x.dataset.n)return;
+  var n=Number(x.dataset.n);
+  if(n<DESCMIN||n>DESCMAX)return;
+  try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e3){}
+  /* Cambiar la cantidad vuelve a colocar los dias en el reparto por defecto,
+     que es el que deja las pesas mas separadas. Desde ahi se mueven a mano. */
+  var l=repartidos(n);
+  cola=l.slice();
+  guardaDias(l);
+ });
+ pintaNDesc();
+
+ /* ---- que dias descansas ----
+    Se eligen los dias, no un desplazamiento. Siempre hay exactamente tantos
+    marcados como descansos elegiste: si tocas uno nuevo estando llenos, se
+    apaga el que llevaba mas tiempo puesto, asi nunca quedan ni de mas ni de
+    menos y no hay que acordarse de apagar antes de encender. */
+ var dOps=document.getElementById("descOpts"), dNota=document.getElementById("descNota");
+ var DLARGO={lun:"lunes",mar:"martes",mie:"mi\u00e9rcoles",jue:"jueves",vie:"viernes",sab:"s\u00e1bado",dom:"domingo"};
+ /* lo elegido en el orden en que se fue tocando, para saber a quien le toca salir */
+ var cola=DESDIAS.slice();
+
+ function listaBonita(l){
+  var n=l.map(function(k){return DLARGO[k]});
+  if(n.length===1)return n[0];
+  return n.slice(0,-1).join(", ")+" y "+n[n.length-1];
+ }
+
+ /* Juntos o separados: las guias piden dejar al menos un dia entre sesiones
+    del mismo grupo muscular y no mas de tres. Como el plan rota los grupos,
+    entrenar dos dias seguidos no es problema; lo que si lo es son los huecos
+    largos. Esto mide el hueco mas grande sin pesas. */
+ function huecoMayor(dias){
+  var fuera={},i,seg=0,peor=0;
+  for(i=0;i<dias.length;i++)fuera[dias[i]]=true;
+  /* dos vueltas, porque la semana se repite y el hueco puede cruzar el domingo */
+  for(i=0;i<14;i++){
+   if(fuera[DKEY[i%7]]){seg++; if(seg>peor)peor=seg}
+   else seg=0;
+  }
+  return Math.min(peor,dias.length);
+ }
+
+ function pintaDesc(){
+  var pend=LSget("g.descDiasProx"), desde=LSget("g.descDesde");
+  var efectivos=(pend?String(pend).split(","):DESDIAS);
+  var puesto={},i;
+  for(i=0;i<efectivos.length;i++)puesto[efectivos[i]]=true;
+  if(dOps)dOps.querySelectorAll("button").forEach(function(x){
+   x.setAttribute("aria-pressed",puesto[x.dataset.d]?"true":"false")});
+  if(!dNota)return;
+  var hueco=huecoMayor(efectivos);
+  var base="Toca otro d\u00eda para moverlo; el que llevaba m\u00e1s tiempo puesto se apaga solo. Para descansar menos d\u00edas, baja el n\u00famero de arriba. Cumplir el descanso tambi\u00e9n suma a tu racha.";
+  /* Solo se avisa cuando pasa de verdad, no por costumbre. */
+  if(hueco>=3)base="Te quedan "+hueco+" d\u00edas seguidos sin pesas. Las gu\u00edas de entrenamiento piden no dejar m\u00e1s de tres d\u00edas entre sesiones del mismo grupo muscular, as\u00ed que convi\u00e9ne separarlos. "+base;
+  if(pend){
+   dNota.innerHTML='<b>Queda tomado para '+listaBonita(efectivos)+'.</b> '
+    +'Entra el lunes '+diaMes(desde)+', no hoy: as\u00ed no se te mueve lo que ya '
+    +'anotaste esta semana. Hasta entonces descansas '+listaBonita(DESDIAS)+'. '+base;
+  }else{
+   dNota.textContent="Descansas "+listaBonita(efectivos)+". "+base;
+  }
+ }
+
+ /* Guarda los dias: al tiro si no hay nada anotado esta semana, y el lunes si
+    ya anotaste, para no moverte lo que ya hiciste. */
+ function guardaDias(l){
+  if(nadaAnotadoEstaSemana()){
+   LSset("g.descDias",l.join(","));
+   LSset("g.descDiasProx","");LSset("g.descDesde","");
+   ponDescDias(l);
+  }else{
+   LSset("g.descDiasProx",l.join(","));
+   LSset("g.descDesde",proximoLunes());
+  }
+  pintaNDesc(); pintaDesc();
+  avisa("plan");
+ }
+
+ if(dOps)dOps.addEventListener("click",function(e){
+  var x=e.target.closest&&e.target.closest("button"); if(!x||!x.dataset.d)return;
+  var k=x.dataset.d, pend=LSget("g.descDiasProx");
+  var l=(pend?String(pend).split(","):DESDIAS).slice();
+  var cuantos=l.length, i=l.indexOf(k);
+  if(i>=0){
+   /* Ya descansas ese dia. No se apaga: siempre tienen que quedar tantos
+      marcados como descansos elegiste arriba, o el de arriba y el de abajo
+      dirian cosas distintas. Para tener menos se baja la cantidad. */
+   return;
+  }else{
+   l.push(k);
+   /* si ya estaban llenos, sale el que llevaba mas tiempo puesto */
+   if(l.length>cuantos){
+    var fuera=null,j;
+    for(j=0;j<cola.length&&fuera===null;j++)if(l.indexOf(cola[j])>=0&&cola[j]!==k)fuera=cola[j];
+    if(fuera===null)fuera=l[0];
+    l.splice(l.indexOf(fuera),1);
+    cola=cola.filter(function(d){return d!==fuera});
+   }
+   cola.push(k);
+  }
+  l.sort(function(a,b){return DKEY.indexOf(a)-DKEY.indexOf(b)});
+  try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e2){}
+  guardaDias(l);
+ });
+ pintaNDesc(); pintaDesc();
+ return { pinta:function(){ pintaNDesc(); pintaDesc(); } };
+})();
+
 function pintaCuenta(){
  var box=document.getElementById("cuentaBox");if(!box)return;
  var n=usuarioNom(),f=fotoParaSubir(), ini=iniDe(n);
@@ -161,95 +298,11 @@ function pintaCuenta(){
     esta es ademas la unica forma de arreglarla sin perder la cuenta, mientras
     la sesion siga viva. En las cuentas de Google no se muestra: ahi no hay
     contrasena que cambiar, la guarda Google. */
- /* ---- cuantos dias descansas ----
-    La cantidad de descanso no la puede fijar la app por la persona. Aqui se
-    elige, con la recomendacion al lado para que la eleccion sea informada y
-    no a ojo: lo habitual son 2, el tope son 5 porque con 6 ya no se llega a
-    las dos sesiones de fuerza por semana que recomiendan las guias. */
- var nOps=document.getElementById("ndescOpts"), nNota=document.getElementById("ndescNota");
- function pintaNDesc(){
-  var pend=LSget("g.descProx"), desde=LSget("g.descDesde");
-  var efectivo=(pend!==null&&pend!=="")?Number(pend):DESC;
-  if(nOps)nOps.querySelectorAll("button").forEach(function(x){
-   x.setAttribute("aria-pressed",Number(x.dataset.n)===efectivo?"true":"false")});
-  if(!nNota)return;
-  var pesas=cuantasPesas(efectivo);
-  var reco="Lo habitual son 2. Las guías de entrenamiento recomiendan dos días de "
-   +"descanso a la semana y dejar 48 horas entre sesiones del mismo grupo muscular. "
-   +"Con 6 o 7 ya no alcanzas las dos sesiones de fuerza por semana que recomiendan, "
-   +"por eso el tope son 5.";
-  var cuerpo="Con "+efectivo+(efectivo===1?" descanso":" descansos")
-   +" te quedan "+pesas+(pesas===1?" día":" días")+" de pesas. ";
-  if(pend!==null&&pend!==""&&Number(pend)!==DESC){
-   nNota.innerHTML='<b>Queda tomado en '+efectivo+'.</b> Entra el lunes '+diaMes(desde)
-    +', no hoy: así no se te mueve lo que ya anotaste esta semana, y tu racha no se '
-    +'toca. Hasta entonces sigues con '+DESC+'. '+cuerpo+reco;
-  }else{
-   nNota.textContent=cuerpo+reco;
-  }
- }
- if(nOps)nOps.addEventListener("click",function(e){
-  var x=e.target.closest&&e.target.closest("button"); if(!x||!x.dataset.n)return;
-  var n=Number(x.dataset.n);
-  if(n<DESCMIN||n>DESCMAX)return;
-  try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e3){}
-  /* Si todavia no anotaste nada esta semana no hay nada que descuadrar, asi
-     que entra al tiro. Es el caso de quien recien empieza. Si ya anotaste,
-     entra el lunes y lo de esta semana se respeta entero. */
-  if(nadaAnotadoEstaSemana()){
-   LSset("g.descansos",String(n));
-   LSset("g.descProx","");LSset("g.descDesde","");
-   ponDesc(n);
-  }else{
-   LSset("g.descProx",String(n));
-   LSset("g.descDesde",proximoLunes());
-  }
-  pintaNDesc(); pintaDesc();
-  avisa("plan");
- });
- pintaNDesc();
-
- /* ---- donde cae el descanso ----
-    El plan tiene cuatro dias de pesas, uno de movimiento libre y dos de
-    descanso. Lo que se elige aqui es donde cae el descanso largo; el resto
-    del plan se corre con el, manteniendo el mismo orden. */
- var dOps=document.getElementById("descOpts"), dNota=document.getElementById("descNota");
- var DLARGO=["lunes","martes","mi\u00e9rcoles","jueves","viernes","s\u00e1bado","domingo"];
- function pintaDesc(){
-  var pend=LSget("g.giroProx"), desde=LSget("g.giroDesde");
-  var efectivo=(pend!==null&&pend!=="")?Number(pend):GIRO;
-  var cae=DKEY[(3+efectivo)%7];
-  if(dOps)dOps.querySelectorAll("button").forEach(function(x){
-   x.setAttribute("aria-pressed",x.dataset.d===cae?"true":"false")});
-  if(!dNota)return;
-  var base="El plan se corre contigo: pesas, tir\u00f3n, piernas, descanso, y as\u00ed. "
-   +"Cumplir el descanso tambi\u00e9n suma a tu racha.";
-  if(pend!==null&&pend!==""&&Number(pend)!==GIRO){
-   dNota.innerHTML='<b>Queda tomado para el '+DLARGO[DKEY.indexOf(cae)]+'.</b> '
-    +'Entra el lunes '+diaMes(desde)+', no hoy: as\u00ed no se te mueve lo que ya '
-    +'anotaste esta semana. Tu descanso sigue siendo el '
-    +DLARGO[(3+GIRO)%7]+' hasta entonces. '+base;
-  }else{
-   dNota.textContent="Tu descanso largo cae el "+DLARGO[DKEY.indexOf(cae)]+". "+base;
-  }
- }
- if(dOps)dOps.addEventListener("click",function(e){
-  var x=e.target.closest&&e.target.closest("button"); if(!x||!x.dataset.d)return;
-  /* Antes el plan se corria al instante. Si estabas a mitad de semana y ya
-     habias entrenado el martes, de pronto el martes mostraba otra sesion y lo
-     anotado dejaba de cuadrar. Ahora el cambio queda tomado y entra el lunes:
-     la semana en curso se respeta. */
-  var nuevo=((DKEY.indexOf(x.dataset.d)-3)%7+7)%7;
-  LSset("g.giroProx",String(nuevo));
-  try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
-  LSset("g.giroDesde",proximoLunes());
-  pintaDesc();
-  /* Aqui se llamaba a pintaHoy(), que no existe en ninguna parte. Reventaba
-     siempre, el catch lo tapaba y volvia a correr las dos de antes, asi que
-     en vez de pintar de mas se pintaba dos veces por nada. */
-  avisa("plan");
- });
- pintaDesc();
+ /* Los descansos se enganchan una sola vez, fuera de aqui: pintaCuenta se
+    llama cinco veces y cada llamada volvia a enganchar los mismos botones.
+    Con el selector viejo no se notaba porque poner el mismo valor dos veces
+    da igual; con botones que alternan, el segundo toque deshacia al primero. */
+ try{DESCANSOS.pinta()}catch(e){}
 
  /* ---- tu foto de perfil ----
     Sube una del telefono: tuya, tu gato, lo que sea. Se recorta cuadrada y
