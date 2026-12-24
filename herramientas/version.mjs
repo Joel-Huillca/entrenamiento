@@ -7,14 +7,20 @@
    que alguien se acuerde.
 
    El formato es FECHA.N: 2026-12-24.3 es la tercera version de ese dia. Si
-   es otro dia, vuelve a 1. Cada version publicada ademas lleva su etiqueta
-   en git (v2026-12-24.3), asi que del numero que ve una persona se llega al
-   commit exacto sin adivinar.
+   es otro dia, vuelve a 1.
 
-   Uso:  node herramientas/version.mjs            sube el numero
-         node herramientas/version.mjs --ver      solo lo muestra
+   Del numero que ve una persona se llega al commit exacto por el historial de
+   este mismo archivo: cada version es un commit que lo toca. Lo imprime
+   --historial. (Se probo con etiquetas de git, pero el proxy por el que
+   empujamos devuelve 403 al subir refs de etiqueta, asi que quedarian solo en
+   la maquina y mentirian.)
+
+   Uso:  node herramientas/version.mjs             sube el numero
+         node herramientas/version.mjs --ver       solo lo muestra
+         node herramientas/version.mjs --historial que version trajo cada commit
 */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -32,6 +38,17 @@ const actual = hallado[1];
 
 if (process.argv.includes('--ver')) {
   console.log(actual);
+  process.exit(0);
+}
+
+if (process.argv.includes('--historial')) {
+  const git = (...a) => execFileSync('git', a, { cwd: RAIZ, encoding: 'utf8' }).trim();
+  for (const linea of git('log', '--format=%h\t%ad\t%s', '--date=short', '--', 'js/version.js').split('\n')) {
+    const [sha, fecha, asunto] = linea.split('\t');
+    let v = '?';
+    try { v = (git('show', `${sha}:js/version.js`).match(RE) || [])[1] || '?'; } catch (e) {}
+    console.log(`${v.padEnd(14)} ${sha}  ${fecha}  ${asunto}`);
+  }
   process.exit(0);
 }
 
