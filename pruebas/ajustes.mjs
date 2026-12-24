@@ -222,6 +222,61 @@ try {
     !trasDesinstalar.verde && /^Instalar/.test(trasDesinstalar.texto), trasDesinstalar.texto);
 
 
+  /* Las explicaciones largas se guardan detras de un "ver mas". Dos lineas
+     alcanzan para lo importante, que siempre va primero, y asi la pantalla de
+     ajustes no es un muro de texto donde no encuentras los botones. Lo que
+     cabe en dos lineas no se toca y no le sale ningun boton. */
+  await espera(800);
+  const notas = await pg.evaluate(() => {
+    const l = [...document.querySelectorAll('#sheet p.n')].filter((n) => n.textContent.trim());
+    return {
+      total: l.length,
+      cortas: l.filter((n) => n.classList.contains('corta')).length,
+      /* ninguna recortada puede tener menos texto del que cabe */
+      malRecortada: l.filter((n) => {
+        if (!n.classList.contains('corta')) return false;
+        const alto = parseFloat(getComputedStyle(n).lineHeight) || 18;
+        return n.scrollHeight <= alto * 2 + 3;
+      }).length,
+      botones: [...document.querySelectorAll('#sheet button.mas')].filter((b) => !b.hidden).length
+    };
+  });
+  r.revisa('las notas largas se recortan a dos lineas',
+    notas.cortas > 0 && notas.cortas < notas.total && notas.botones === notas.cortas,
+    `${notas.cortas} de ${notas.total} recortadas, ${notas.botones} botones`);
+  r.revisa('no se recorta lo que si cabe', notas.malRecortada === 0, String(notas.malRecortada));
+
+  const abre = await pg.evaluate(() => {
+    const b = [...document.querySelectorAll('#sheet button.mas')].find((x) => !x.hidden);
+    const n = b.previousElementSibling;
+    const antes = n.getBoundingClientRect().height;
+    b.click();
+    return { creció: n.getBoundingClientRect().height > antes, texto: b.textContent.trim() };
+  });
+  r.revisa('el boton abre la nota entera', abre.creció && /menos/i.test(abre.texto), abre.texto);
+
+  /* La burbuja es un ajuste de encender y apagar: un boton chico con un punto
+     basta. Antes eran dos botones grandes que competian con los ajustes que
+     si importan. Y estaba dentro de pintaCuenta, que se llama varias veces,
+     asi que se enganchaba un oyente por llamada y los toques se anulaban. */
+  const bur1 = await pg.evaluate(() => {
+    const b = document.getElementById('burB');
+    const r2 = b.getBoundingClientRect();
+    return { on: b.classList.contains('on'), ancho: r2.width, alto: r2.height,
+             fab: (document.getElementById('fabAmi') || {}).hidden };
+  });
+  const bur2 = await pg.evaluate(() => {
+    document.getElementById('burB').click();
+    const b = document.getElementById('burB');
+    return { on: b.classList.contains('on'), texto: b.textContent.trim(),
+             fab: (document.getElementById('fabAmi') || {}).hidden };
+  });
+  r.revisa('el control de la burbuja es chico', bur1.ancho < 200 && bur1.alto <= 44,
+    `${Math.round(bur1.ancho)}x${Math.round(bur1.alto)}`);
+  r.revisa('la burbuja se apaga y se enciende de verdad',
+    bur2.on !== bur1.on && bur2.fab !== bur1.fab, `${bur1.on} -> ${bur2.on}`);
+  r.revisa('el boton dice lo que va a hacer', /Mostrar|Ocultar/.test(bur2.texto), bur2.texto);
+
   r.revisa('sin errores de javascript', errores.length === 0, errores.slice(0, 2).join(' | '));
 } finally {
   await nav.close();

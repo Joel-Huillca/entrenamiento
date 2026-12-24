@@ -301,7 +301,7 @@
  </div>
  <p class="n" id="ndescNota"></p>
 
- <div class="lab">Tu d&iacute;a de descanso</div>
+ <div class="lab">Tus d&iacute;as de descanso</div>
  <div class="opts dias7" id="descOpts">
   <button type="button" data-d="lun">L</button><button type="button" data-d="mar">M</button>
   <button type="button" data-d="mie">M</button><button type="button" data-d="jue">J</button>
@@ -310,12 +310,12 @@
  </div>
  <p class="n" id="descNota"></p>
 
- <div class="lab">Burbuja de amigos</div>
- <div class="opts" id="burOpts">
-  <button type="button" data-b="1" aria-pressed="true">Mostrarla</button>
-  <button type="button" data-b="0" aria-pressed="false">Ocultarla</button>
- </div>
- <p class="n">Es el bot&oacute;n redondo de abajo. Si entrenas solo y no la quieres, ap&aacute;gala: todo lo dem&aacute;s sigue igual.</p>
+ <!-- Un solo boton chico: encender y apagar la misma cosa no necesita dos
+      botones grandes compitiendo con los ajustes que si importan. -->
+ <button class="chico" type="button" id="burB" aria-pressed="true">
+  <span class="punto" aria-hidden="true"></span><span id="burT">Ocultar burbuja</span>
+ </button>
+ <p class="n">El bot&oacute;n redondo de abajo a la derecha.</p>
 
  <div class="lab">Tu cuenta</div>
  <div class="cuenta" id="cuentaBox"></div>

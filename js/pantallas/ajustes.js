@@ -23,6 +23,7 @@ import { kg } from '../ui/numeros.js';
 import { esActiva } from '../ui/pestanas.js';
 import { DIETA, ponGuia, pintaGuia, renderProt } from './comida.js';
 import * as HOJAS from '../ui/hojas.js';
+import { vigila } from '../ui/notas.js';
 import { queOfrecer, pideInstalar, alPoderInstalar, marca } from '../pwa/instalar.js';
 
 var APPNAME=(function(){try{return LSget("g.name")||"Joel Huillca"}catch(e){return "Joel Huillca"}})();
@@ -266,6 +267,35 @@ var DESCANSOS=(function(){
  return { pinta:function(){ pintaNDesc(); pintaDesc(); } };
 })();
 
+
+/* ---------- la burbuja de amigos ---------- */
+(function(){
+ /* ---- la burbuja de amigos se puede apagar ----
+    Hay gente que entrena sola y no quiere una invitaci\u00f3n permanente en
+    pantalla. Sale encendida siempre la primera vez; apagarla es decisi\u00f3n suya. */
+ var bo=document.getElementById("burB");
+ if(bo){
+  var bt=document.getElementById("burT");
+  function pintaBur(){
+   var on=LSget("g.burbuja")!=="0";
+   /* El boton dice lo que VA A HACER, no como esta: "Ocultar burbuja" cuando
+      se ve. El punto de al lado es el que dice como esta. */
+   bo.setAttribute("aria-pressed",on?"true":"false");
+   bo.classList.toggle("on",on);
+   if(bt)bt.textContent=on?"Ocultar burbuja":"Mostrar burbuja";
+   var f=document.getElementById("fabAmi"); if(f)f.hidden=!on;
+  }
+  bo.addEventListener("click",function(){
+   LSset("g.burbuja",LSget("g.burbuja")==="0"?"1":"0"); pintaBur();
+   try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
+  });
+  pintaBur();
+  /* la burbuja tambien se puede apagar desde ella misma, asi que hace falta
+     poder repintar este ajuste desde fuera de este bloque */
+  window.__pintaBurOpts=pintaBur;
+ }
+})();
+
 function pintaCuenta(){
  var box=document.getElementById("cuentaBox");if(!box)return;
  var n=usuarioNom(),f=fotoParaSubir(), ini=iniDe(n);
@@ -393,27 +423,10 @@ function pintaCuenta(){
   }else{tb.innerHTML=""}
  }
 
- /* ---- la burbuja de amigos se puede apagar ----
-    Hay gente que entrena sola y no quiere una invitaci\u00f3n permanente en
-    pantalla. Sale encendida siempre la primera vez; apagarla es decisi\u00f3n suya. */
- var bo=document.getElementById("burOpts");
- if(bo){
-  function pintaBur(){
-   var on=LSget("g.burbuja")!=="0";
-   bo.querySelectorAll("button").forEach(function(x){
-    x.setAttribute("aria-pressed",(x.dataset.b==="1")===on?"true":"false")});
-   var f=document.getElementById("fabAmi"); if(f)f.hidden=!on;
-  }
-  bo.addEventListener("click",function(e){
-   var x=e.target.closest&&e.target.closest("button"); if(!x||!x.dataset.b)return;
-   LSset("g.burbuja",x.dataset.b); pintaBur();
-   try{window.__destelloGuardado&&window.__destelloGuardado()}catch(e){}
-  });
-  pintaBur();
-  /* la burbuja tambien se puede apagar desde ella misma, asi que hace falta
-     poder repintar este ajuste desde fuera de este bloque */
-  window.__pintaBurOpts=pintaBur;
- }
+ /* La burbuja se engancha una sola vez, fuera de aqui: pintaCuenta se llama
+    varias veces y cada llamada enganchaba otro oyente, asi que los toques
+    se anulaban entre si y el boton no hacia nada. */
+ try{window.__pintaBurOpts&&window.__pintaBurOpts()}catch(e){}
 
  var cb=document.getElementById("claveBox");
  if(cb){
@@ -647,3 +660,8 @@ function pintaInstalar(){
  /* el navegador puede decir "ya se puede" despues de que esto se dibujo */
  alPoderInstalar(pintaInstalar);
 })();
+
+/* Las notas largas de esta pantalla se guardan detras de un "ver mas". Se
+   vigila el bloque entero en vez de llamar a recortar despues de cada
+   repintado, que es lo que se olvida al agregar un ajuste nuevo. */
+try{ vigila(document.getElementById("sheet")); }catch(e){}
