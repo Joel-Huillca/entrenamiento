@@ -67,3 +67,70 @@
    ir al lado, que es la unica pestaña donde el espacio sobrante sirve para
    algo. Se probo con grid y el visor se encogia en vez de crecer, asi que
    queda pendiente hacerlo bien en vez de dejarlo a medias. */
+
+/* ---------- las dos pantallas con 3D, en monitor ----------
+   Es la unica parte donde el espacio que sobra en un monitor sirve para algo:
+   el visor puede ser grande y la lista quedar al lado, sin scroll. El resto de
+   la app sigue en 600 px, porque una linea de texto de mil pixeles no se lee.
+
+   El intento anterior fallo porque el visor se encogia en vez de crecer: con
+   flex:1 dentro de una caja sin alto definido no hay de donde sacar altura.
+   Aqui se le da un alto explicito y deja de pasar.
+
+   Nada de transform para centrar: dentro de estas pantallas hay cosas con
+   position:fixed (la pantalla completa del visor) y un transform en un padre
+   las dejaria pegadas al padre en vez de a la ventana. Se centra con margen. */
+@media (min-width: 1100px) {
+  :root { --ancho3d: min(1060px, calc(100vw - var(--barra, 0px) - 56px)); }
+
+  /* Con #p-mover.pane.on, no #p-mover.on: cuerpo.css ya declara
+     #p-mover.pane.on{display:flex} y gana por tener una clase mas. */
+  #p-cuerpo.pane.on, #p-mover.pane.on {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    width: var(--ancho3d);
+    margin-left: calc((var(--col) - var(--ancho3d)) / 2);
+    flex-direction: initial;
+  }
+
+  /* El visor se queda a la izquierda y pegado arriba mientras la lista de al
+     lado se desplaza. Abarca todas las filas para tener contra que pegarse. */
+  #p-cuerpo.pane.on > .anatbox,
+  #p-mover.pane.on > .stage {
+    grid-column: 1;
+    grid-row: 1 / span 99;
+    position: sticky;
+    top: 74px;
+    align-self: start;
+    margin-top: 0;
+  }
+  #p-cuerpo.pane.on > *:not(.anatbox),
+  #p-mover.pane.on > *:not(.stage) { grid-column: 2; }
+
+  /* El alto explicito que faltaba. 66vh deja ver la cabecera y la barra. */
+  #p-cuerpo.pane.on .anatbox .a3wrap { height: min(66vh, 620px); }
+  #p-mover.pane.on .stage .hero { height: min(66vh, 620px); }
+  #p-mover.pane.on .stage .a3wrap { min-height: min(66vh, 620px); }
+
+  /* En pantalla completa manda la pantalla completa: la rejilla se desarma
+     para que el visor ocupe todo y no quede encajonado en su columna. */
+  body.cufull #p-cuerpo.pane.on, body.fullon #p-mover.pane.on {
+    display: block; width: auto; margin-left: 0;
+  }
+  body.cufull #p-cuerpo.pane.on .anatbox,
+  body.fullon #p-mover.pane.on .stage { position: static; }
+}
+
+/* Los chips de musculo son un carrusel horizontal porque en un telefono no
+   caben. En la columna de al lado si caben: que se envuelvan y se vean todos
+   de una, en vez de esconder la mitad detras de un gesto que en monitor
+   nadie hace. */
+@media (min-width: 1100px) {
+  #p-cuerpo.pane.on > .chips {
+    flex-wrap: wrap;
+    overflow: visible;
+    row-gap: 7px;
+  }
+}

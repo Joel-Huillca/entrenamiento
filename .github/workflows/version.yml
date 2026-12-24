@@ -1,0 +1,59 @@
+# Vigila que el numero de version suba cuando cambia el codigo.
+#
+# Por que existe: ese numero es lo unico que le dice a una persona que version
+# de la app esta viendo. Si alguien cambia codigo y se olvida de subirlo, el
+# telefono muestra el numero de ayer y no hay forma de distinguir "no llego el
+# cambio" de "el cambio no arreglaba nada". Eso ya nos costo una tarde.
+#
+# No publica ni toca nada: solo falla y avisa.
+
+name: La version sube con el codigo
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  revisa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Mirar que cambio en este push
+        run: |
+          set -eu
+          ANTES="${{ github.event.before }}"
+          # En el primer push de una rama no hay "antes": no hay nada que comparar.
+          if [ -z "$ANTES" ] || [ "$ANTES" = "0000000000000000000000000000000000000000" ]; then
+            echo "Primer push de la rama: no hay con que comparar."
+            exit 0
+          fi
+
+          CAMBIOS=$(git diff --name-only "$ANTES" "${{ github.sha }}")
+          echo "Archivos tocados:"; echo "$CAMBIOS" | sed 's/^/  /'
+
+          # Solo importa el codigo que de verdad ve la persona. Las pruebas,
+          # las herramientas y los textos de apoyo no cambian lo que se abre
+          # en el telefono, asi que no obligan a subir la version.
+          CODIGO=$(echo "$CAMBIOS" | grep -E '^(js/|css/|index\.html$|sw\.js$|manifest\.webmanifest$)' | grep -v '^js/version\.js$' || true)
+
+          if [ -z "$CODIGO" ]; then
+            echo "Este push no cambia la app. No hace falta subir la version."
+            exit 0
+          fi
+
+          if echo "$CAMBIOS" | grep -q '^js/version\.js$'; then
+            echo "La version subio junto con el codigo. Bien."
+            exit 0
+          fi
+
+          echo ""
+          echo "ERROR: cambio codigo de la app y js/version.js no se movio."
+          echo "Quien abra la app vera el numero de antes y no sabra si le llego el cambio."
+          echo "Arreglo:  node herramientas/version.mjs   y vuelve a commitear."
+          exit 1
