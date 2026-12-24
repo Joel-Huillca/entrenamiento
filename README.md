@@ -1,5 +1,10 @@
 # Joel Huillca · Entrenamiento
 
+> **¿Vas a mantener esto?** Parte por [MANUAL.md](MANUAL.md): está
+> escrito para quien llega sin saber nada. Levantar el proyecto, cómo viaja
+> un dato, la base, las pruebas, los respaldos y las trampas que ya costaron
+> horas.
+
 Aplicación web de entrenamiento de fuerza. Un cuerpo 3D ejecuta cada ejercicio
 y marca los músculos que trabajan; alrededor de eso hay registro de series,
 proteína, agua, sueño, rachas y comparación con amigos.
