@@ -191,6 +191,37 @@ try {
     trasDecirNo.oculto && /men\u00fa|menu/i.test(trasDecirNo.nota),
     trasDecirNo.nota.slice(0, 50));
 
+  /* El ciclo completo: ofrecer, quedar marcada en verde al instalar, y volver
+     a ofrecer si la desinstalan. Lo ultimo se sabe porque el navegador NO
+     manda beforeinstallprompt mientras la app esta instalada: que vuelva a
+     llegar significa que ya no lo esta. */
+  const trasInstalar = await pg.evaluate(async () => {
+    const ev = new Event('beforeinstallprompt');
+    ev.prompt = () => {};
+    ev.userChoice = Promise.resolve({ outcome: 'accepted' });
+    window.dispatchEvent(ev);
+    document.getElementById('insB').click();
+    await new Promise((x) => setTimeout(x, 500));
+    const b = document.getElementById('insB');
+    return { verde: b.classList.contains('ok'), apagado: b.disabled, texto: b.textContent.trim() };
+  });
+  r.revisa('al instalarla el boton queda marcado en verde',
+    trasInstalar.verde && trasInstalar.apagado && /nstalada/.test(trasInstalar.texto),
+    trasInstalar.texto);
+
+  const trasDesinstalar = await pg.evaluate(async () => {
+    const ev = new Event('beforeinstallprompt');
+    ev.prompt = () => {};
+    ev.userChoice = Promise.resolve({ outcome: 'accepted' });
+    window.dispatchEvent(ev);
+    await new Promise((x) => setTimeout(x, 300));
+    const b = document.getElementById('insB');
+    return { verde: b.classList.contains('ok'), texto: b.textContent.trim() };
+  });
+  r.revisa('si la desinstalan vuelve a ofrecerla',
+    !trasDesinstalar.verde && /^Instalar/.test(trasDesinstalar.texto), trasDesinstalar.texto);
+
+
   r.revisa('sin errores de javascript', errores.length === 0, errores.slice(0, 2).join(' | '));
 } finally {
   await nav.close();

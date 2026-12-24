@@ -59,6 +59,22 @@ try {
   /* Un numero de reglas muy bajo significa que algo se vacio. */
   r.revisa('hay una cantidad razonable de reglas', v.reglas > 400, String(v.reglas));
 
+  /* La banda de la cabecera tiene que llegar al borde de la pantalla. La
+     columna tiene margen interno y la banda vive dentro, asi que sin
+     corregirlo quedaban 14 px de fondo pelado a cada lado del titulo y la
+     cabecera parecia una tarjeta flotando. */
+  const banda = await pg.evaluate(() => {
+    const top = document.querySelector('.top');
+    const pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')) || 0;
+    const cs = getComputedStyle(top, '::before');
+    const r = top.getBoundingClientRect();
+    return { izq: Math.round(r.left - pad), der: Math.round(r.right + pad), ventana: innerWidth,
+             inset: cs.left + ' ' + cs.right, pad };
+  });
+  r.revisa('la cabecera llega a los dos bordes de la pantalla',
+    banda.pad > 0 && banda.izq <= 0 && banda.der >= banda.ventana,
+    `de ${banda.izq} a ${banda.der} en ${banda.ventana}`);
+
   /* En pantalla grande todo lo que flota tiene que colgarse de la columna y
      no del borde de la ventana. Antes el engranaje y el boton de amigos se
      iban a 450 px del contenido, y la barra de abajo se estiraba los 1.440

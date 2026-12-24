@@ -61,6 +61,9 @@
     escritorio, que no manda ningun inset. */
  --safe-abajo:env(safe-area-inset-bottom,0px);
  --safe-arriba:env(safe-area-inset-top,0px);
+ /* El margen interno de la columna. La cabecera lo necesita para poder
+    salirse de el y llegar al borde de la pantalla. */
+ --pad:14px;
 }
 
 /* Quien pide menos movimiento recibe menos movimiento. */

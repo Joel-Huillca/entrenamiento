@@ -229,3 +229,11 @@ body.fullon .fabAmi,body.cufull .fabAmi{display:none}
  padding:6px 2px;cursor:pointer;text-decoration:underline}
 .dclr:active{color:var(--acc)}
 #dProt{color:var(--acc);font-weight:750;letter-spacing:0;text-transform:none}
+
+/* El boton de instalar cuando ya esta instalada. Borde verde y no relleno
+   entero: tiene que leerse como un sello de "listo", no como otro boton que
+   invita a tocarlo. Va apagado porque ya no hay nada que hacer ahi. */
+.cls.ok{border-color:var(--ok);color:var(--ok);background:transparent;
+ font-weight:700;opacity:1;cursor:default}
+.cls.ok .tic{display:inline-block;margin-right:6px;font-weight:800}
+.cls.ok:active{opacity:1;transform:none}

@@ -28,10 +28,32 @@ export function esIOS() {
   } catch (e) { return false; }
 }
 
-/* Que ofrecer: "boton" si el navegador deja instalar de una, "pasos" si hay
-   que explicarlo a mano, y "no" si ya esta instalada o no se puede. */
+/* Donde se recuerda que ESTE navegador la instalo. Va en el almacen del
+   navegador, que ya es por navegador: si la instalas desde Edge, Brave no se
+   entera, y asi tiene que ser porque cada uno guarda su propia instalacion. */
+var LLAVE = 'g.instalada';
+
+function marcada() {
+  try { return localStorage.getItem(LLAVE) === '1'; } catch (e) { return false; }
+}
+export function marca(si) {
+  try { si ? localStorage.setItem(LLAVE, '1') : localStorage.removeItem(LLAVE); } catch (e) {}
+}
+
+/* Que ofrecer:
+   "instalada" si ya la tiene en este navegador,
+   "boton"     si el navegador deja instalarla de una,
+   "pasos"     si hay que explicarlo a mano (iPhone),
+   "no"        si no se puede y no hay nada util que decir.
+
+   Como se sabe que ya esta: o la app esta corriendo instalada (display-mode),
+   o este navegador vio el aviso de que se instalo y lo recordo. Y como se
+   sabe que la desinstalaron: el navegador NO manda beforeinstallprompt si la
+   app ya esta instalada, asi que si ese evento llega de nuevo es porque ya no
+   lo esta. Eso lo limpia entrada.js. */
 export function queOfrecer() {
-  if (entorno() !== 'navegador') return 'no';   /* ya la tiene */
+  if (entorno() !== 'navegador') return 'instalada';   /* corriendo instalada */
+  if (marcada()) return 'instalada';
   if (guardado()) return 'boton';
   if (esIOS()) return 'pasos';
   return 'no';

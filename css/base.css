@@ -8,7 +8,11 @@
    texto no pierde nitidez, y se corta donde ya no hay letras. Vale para
    todos los temas: en Rosa y en Dia el fondo tambien es degradado, y un
    bloque plano encima se notaba igual que en los animados. */
-.top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+/* El tinte se sale del margen de la columna para llegar al borde de la
+   pantalla. Sin esto quedaban 14 px de fondo pelado a cada lado del titulo,
+   y se veia como si la cabecera fuera una tarjeta flotando y no la base de
+   arriba de la app. */
+.top::before{content:"";position:absolute;inset:0 calc(-1 * var(--pad));z-index:-1;pointer-events:none;
  background:linear-gradient(to bottom,var(--bg) 0%,var(--bg) 56%,transparent 100%)}
 .top.fuera{transform:translateY(-118%)}
 .top h1{font-size:17px;line-height:1.08;margin:0}

@@ -11,10 +11,20 @@
   window.addEventListener("beforeinstallprompt",function(e){
    try{e.preventDefault()}catch(x){}
    window.__instalar=e;
+   /* Este evento NO llega si la app ya esta instalada. Que llegue significa
+      que no lo esta, o sea que la desinstalaron: se borra la marca y el
+      boton vuelve a ofrecerla. */
+   try{localStorage.removeItem("g.instalada")}catch(x){}
    /* por si Ajustes ya se dibujo sin la fila */
    try{window.dispatchEvent(new Event("instalable"))}catch(x){}
   });
-  window.addEventListener("appinstalled",function(){ window.__instalar=null });
+  window.addEventListener("appinstalled",function(){
+   window.__instalar=null;
+   /* Llega se instale por donde se instale, tambien desde el menu del
+      navegador, no solo desde nuestro boton. */
+   try{localStorage.setItem("g.instalada","1")}catch(x){}
+   try{window.dispatchEvent(new Event("instalable"))}catch(x){}
+  });
  }catch(e){}
 })();
 

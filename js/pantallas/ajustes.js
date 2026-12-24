@@ -23,7 +23,7 @@ import { kg } from '../ui/numeros.js';
 import { esActiva } from '../ui/pestanas.js';
 import { DIETA, ponGuia, pintaGuia, renderProt } from './comida.js';
 import * as HOJAS from '../ui/hojas.js';
-import { queOfrecer, pideInstalar, alPoderInstalar } from '../pwa/instalar.js';
+import { queOfrecer, pideInstalar, alPoderInstalar, marca } from '../pwa/instalar.js';
 
 var APPNAME=(function(){try{return LSget("g.name")||"Joel Huillca"}catch(e){return "Joel Huillca"}})();
 function applyName(n){
@@ -555,8 +555,18 @@ function pintaInstalar(){
  var lab=document.getElementById("insLab"), b=document.getElementById("insB"), n=document.getElementById("insN");
  if(!lab||!b||!n)return;
  var que=queOfrecer();
- lab.hidden=(que==="no"); b.hidden=(que!=="boton"); n.hidden=(que==="no");
- if(que==="boton"){
+ lab.hidden=(que==="no");
+ b.hidden=(que==="no"||que==="pasos");
+ n.hidden=(que==="no");
+ b.classList.toggle("ok", que==="instalada");
+ b.disabled=(que==="instalada");
+ if(que==="instalada"){
+  /* Instalar algo da gusto, asi que se nota. Y se nota solo en el navegador
+     que la instalo: ninguno puede ver las instalaciones de otro. */
+  b.innerHTML='<span class="tic" aria-hidden="true">\u2713</span> Instalada en este tel\u00e9fono';
+  n.textContent="Búscala con su icono, fuera del navegador. Si la borras del teléfono, aquí vuelve a aparecer el botón para instalarla.";
+ }else if(que==="boton"){
+  b.textContent="Instalar en este tel\u00e9fono";
   n.textContent="Queda como una app más, con su icono, y abre sin la barra del navegador. Sigue siendo la misma, no ocupa casi nada.";
  }else if(que==="pasos"){
   n.textContent="Toca Compartir abajo en Safari y elige Agregar a inicio. Queda con su icono y abre sin la barra del navegador.";
@@ -569,7 +579,7 @@ function pintaInstalar(){
   pideInstalar().then(function(r){
    b.disabled=false;
    var n=document.getElementById("insN");
-   if(r==="si"){ pintaInstalar(); return }
+   if(r==="si"){ marca(true); pintaInstalar(); return }
    /* El evento del navegador sirve una sola vez. Si dijo que no, el boton ya
       no hace nada: en vez de dejarlo ahi mintiendo, se esconde y se dice por
       donde se puede. Si el navegador vuelve a ofrecerlo, alPoderInstalar lo
