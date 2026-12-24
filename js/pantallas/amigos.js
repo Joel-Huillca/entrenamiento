@@ -22,6 +22,7 @@ import { racha, mejorRacha, hist } from '../nucleo/racha.js';
 import { ONB, usuarioNom } from '../nucleo/persona.js';
 import { fotoParaSubir } from '../nucleo/espejo.js';
 import { iniciales, iniDe, ponFoto } from '../ui/foto.js';
+import { esc } from '../ui/escapa.js';
 import { celebra } from '../ui/avisos.js';
 import * as HOJAS from '../ui/hojas.js';
 
@@ -255,7 +256,7 @@ function pintaQRSh(){
  b.innerHTML=(svg?('<div class="qrWrap qrGym">'
     +'<i class="esq e1"></i><i class="esq e2"></i><i class="esq e3"></i><i class="esq e4"></i>'
     +svg+medio+'</div>'):'<p>No se pudo dibujar el QR.</p>')
-  +'<b class="cod">'+cod+'</b>'
+  +'<b class="cod">'+esc(cod)+'</b>'
   +'<p>Quien escanee este c\u00f3digo entra a tu lista de amigos. Tambi\u00e9n puedes mandarle el enlace.</p>'
   +'<div id="qrCam" hidden style="margin-top:12px"></div>';
 }
@@ -372,7 +373,7 @@ function pintaSemana(){
   var pos=gente.indexOf(g)+1, pts="";
   for(var i=0;i<7;i++)pts+='<i class="'+(i<g.d?"on":"")+'"></i>';
   h+='<div class="semF'+(g.yo?" yo":"")+'"><span class="pos">'+pos+'</span>'
-   +'<span class="qn">'+g.n+'</span><span class="pts">'+pts+'</span>'
+   +'<span class="qn">'+esc(g.n)+'</span><span class="pts">'+pts+'</span>'
    +'<span class="nd">'+g.d+'</span></div>';
  });
  h+='</div>';
@@ -397,7 +398,9 @@ function amIni(n){return iniciales(n,"?")}
    ponFoto despues, que solo cambia el circulo si la imagen cargo de verdad.
    Si no carga, se ven las iniciales, que es informacion; un hueco no lo es. */
 function amAvatar(n,f){
- return '<div class="av" data-f="'+(f?String(f).replace(/["\\<>]/g,""):"")+'">'+amIni(n)+'</div>';
+ /* La foto es una URL o un data: y ya se limpiaba; las iniciales salen de un
+    nombre que escribio otra persona, asi que van escapadas. */
+ return '<div class="av" data-f="'+esc(f||"")+'">'+esc(amIni(n))+'</div>';
 }
 function pintaAvatares(raiz){
  if(!raiz)return;
@@ -495,9 +498,9 @@ function pintaResumenAmigos(){
   h+='<div class="p'+(g&&g.yo?" yo":"")+(g?"":" vac")+'">'
    +'<div class="cab">'+rnkBadge(pos)
    +'<div class="av'+(g&&g.f?" ph":"")+'" data-f="'+(g&&g.f?String(g.f).replace(/"/g,""):"")+'">'
-   +(g?iniDe(g.n):"\u00b7")+'</div></div>'
+   +(g?esc(iniDe(g.n)):"\u00b7")+'</div></div>'
    +'<div class="col" style="height:'+alt+'px"><span>'+(g?g.d:"\u2014")+'</span></div>'
-   +'<div class="nm">'+(g?g.n:(pos===2?"libre":"libre"))+'</div></div>';
+   +'<div class="nm">'+(g?esc(g.n):"libre")+'</div></div>';
  });
  h+='</div>';
 
@@ -526,8 +529,8 @@ function pintaResumenAmigos(){
  else {
   var dif=delante.d-gente[mi].d;
   pie = dif<=0
-   ? ("Est\u00e1s empatado con "+delante.n+". El pr\u00f3ximo d\u00eda desempata.")
-   : ("Te "+(dif===1?"falta 1 d\u00eda":"faltan "+dif+" d\u00edas")+" para alcanzar a "+delante.n+".");
+   ? ("Est\u00e1s empatado con "+esc(delante.n)+". El pr\u00f3ximo d\u00eda desempata.")
+   : ("Te "+(dif===1?"falta 1 d\u00eda":"faltan "+dif+" d\u00edas")+" para alcanzar a "+esc(delante.n)+".");
  }
  h+='<p class="semPie">'+pie+'</p>';
  /* Un numero ajeno nunca esta tan fresco como el propio: llega cuando ESA
@@ -606,7 +609,7 @@ function pintaAmigos(){
   for(i=0;i<piden.length;i++){
    var q=piden[i];
    h+='<div class="amFila">'+amAvatar(q.nombre,q.foto)
-    +'<div class="dt"><b>'+q.nombre+'</b><span>quiere ver tu racha</span></div>'
+    +'<div class="dt"><b>'+esc(q.nombre)+'</b><span>quiere ver tu racha</span></div>'
     +'<button type="button" class="si" data-si="'+q.id+'">\u2713</button>'
     +'<button type="button" class="no" data-no="'+q.id+'">\u2715</button></div>';
   }
@@ -624,7 +627,7 @@ function pintaAmigos(){
      ? (a.racha===1?"1 d\u00eda seguido":a.racha+" d\u00edas seguidos")+" \u00b7 "+a.dias30+" de los \u00faltimos 30"
      : (a.dias30>0? a.dias30+" de los \u00faltimos 30 d\u00edas" : "a\u00fan no empieza su racha");
    h+='<div class="amFila'+(q2?" quita":"")+'" data-am="'+a.id+'">'+amAvatar(a.nombre,a.foto)
-    +'<div class="dt"><b>'+a.nombre+'</b><span>'+(q2?"mantener para quitar \u00b7 suelta para dejarlo":sub)+'</span></div>'
+    +'<div class="dt"><b>'+esc(a.nombre)+'</b><span>'+(q2?"mantener para quitar \u00b7 suelta para dejarlo":sub)+'</span></div>'
     +(q2?'<button type="button" class="no" data-quitar="'+a.id+'">Quitar</button>'
         :'<div class="rch">'+(a.racha>0?"\ud83d\udd25 "+a.racha:"\u2014")+'</div>')
     +'</div>';
@@ -637,7 +640,7 @@ function pintaAmigos(){
   for(i=0;i<mande.length;i++){
    var m=mande[i];
    h+='<div class="amFila">'+amAvatar(m.nombre,m.foto)
-    +'<div class="dt"><b>'+m.nombre+'</b><span>le lleg\u00f3 tu solicitud</span></div>'
+    +'<div class="dt"><b>'+esc(m.nombre)+'</b><span>le lleg\u00f3 tu solicitud</span></div>'
     +'<button type="button" class="no" data-no="'+m.id+'">\u2715</button></div>';
   }
  }

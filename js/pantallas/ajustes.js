@@ -19,6 +19,7 @@ import { THEMES, THID, applyTheme, auroCheck } from '../ui/tema.js';
 import { avisa, escucha } from '../nucleo/eventos.js';
 import { celebra } from '../ui/avisos.js';
 import { iniDe, iniciales, ponFoto } from '../ui/foto.js';
+import { esc } from '../ui/escapa.js';
 import { kg } from '../ui/numeros.js';
 import { esActiva } from '../ui/pestanas.js';
 import { DIETA, ponGuia, pintaGuia, renderProt } from './comida.js';
@@ -333,8 +334,8 @@ function cierraSesion(sb){
 function pintaCuenta(){
  var box=document.getElementById("cuentaBox");if(!box)return;
  var n=usuarioNom(),f=fotoParaSubir(), ini=iniDe(n);
- box.innerHTML='<div class="av">'+ini+'</div>'
-  +'<div class="dt"><b>'+(n||"Entraste sin cuenta")+'</b><span>'+(n?(LSget("g.via")==="google"?"Entraste con Google":(LSget("g.cuenta")||"Entraste con tu correo")):"Tus datos solo est\u00e1n en este tel\u00e9fono")+'</span></div>'
+ box.innerHTML='<div class="av">'+esc(ini)+'</div>'
+  +'<div class="dt"><b>'+esc(n||"Entraste sin cuenta")+'</b><span>'+esc(n?(LSget("g.via")==="google"?"Entraste con Google":(LSget("g.cuenta")||"Entraste con tu correo")):"Tus datos solo est\u00e1n en este tel\u00e9fono")+'</span></div>'
   +(n?'<button type="button" id="salirB">Salir</button>':'<button type="button" id="entrarB">Entrar</button>');
  try{ponFoto(box.querySelector(".av"),fotoParaSubir(),ini)}catch(e){}
  var sn=document.getElementById("salirN");
@@ -521,7 +522,7 @@ export function pintaNube(){
  else if(e.ultima)txt="Todo guardado en tu cuenta, "+haceRato(e.ultima)+".";
  else txt="Conectado. En unos segundos se guarda todo.";
  var quien=NUBE.correo()||LSget("g.cuenta")||"Tu cuenta";
- b.innerHTML='<div class="nube'+(e.error?" mal":"")+'"><i></i><div><b>'+quien+'</b><br>'+txt+'</div></div>'
+ b.innerHTML='<div class="nube'+(e.error?" mal":"")+'"><i></i><div><b>'+esc(quien)+'</b><br>'+esc(txt)+'</div></div>'
   +'<div class="cuentaAcc">'
   +'<button type="button" id="nbSync">Guardar ahora</button>'
   +'<button type="button" class="peli" id="nbVaciar">'+(_vaciarArmado?"\u00bfSeguro? toca otra vez":"Vaciar mi cuenta")+'</button>'

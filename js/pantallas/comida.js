@@ -18,6 +18,7 @@
    de nuevo, y el dia entero se pone a cero. pruebas/comida.mjs lo revisa. */
 
 import { S, LSget, LSset } from '../nucleo/almacen.js';
+import { esc } from '../ui/escapa.js';
 import { today } from '../nucleo/fechas.js';
 import { metaProt, avisoEdad, ONB, esMujer } from '../nucleo/persona.js';
 import { FOOD, MEALS } from '../datos/alimentos.js';
@@ -55,7 +56,7 @@ function pintaComido(){
  if(!l.length){box.innerHTML='<p class="nada" style="margin:2px">Todav\u00eda no has sumado nada hoy.</p>';return}
  for(i=0;i<l.length;i++){
   var d2=new Date(l[i][2]||Date.now());
-  h+='<div class="cmrow"><b>'+l[i][0]+'</b><span>'+l[i][1]+' g</span>'
+  h+='<div class="cmrow"><b>'+esc(l[i][0])+'</b><span>'+(+l[i][1]||0)+' g</span>'
    +'<em>'+("0"+d2.getHours()).slice(-2)+":"+("0"+d2.getMinutes()).slice(-2)+'</em>'
    +'<button type="button" data-quita="'+i+'" aria-label="Quitar">&#10005;</button></div>';
  }

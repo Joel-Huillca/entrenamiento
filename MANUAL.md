@@ -76,7 +76,7 @@ entrenamiento/
 ├─ sin-red.html            lo que se ve si no hay señal y no está en caché
 ├─ css/                    9 hojas, 1.396 líneas
 ├─ js/                     37 módulos, 7.843 líneas
-├─ pruebas/                18 archivos, 2.492 líneas, 399 revisiones
+├─ pruebas/                18 archivos, 415 revisiones
 ├─ herramientas/           respaldo, restaurar, versión
 ├─ sql/                    los cambios aplicados a la base, en orden
 ├─ modelos/                las mallas 3D (6,4 MB, no se tocan)
@@ -346,7 +346,7 @@ pasa por un chat ni por el código: se copia directo del panel a GitHub.
 
 ## 11. Pruebas
 
-18 archivos, **399 revisiones**. Abren la app de verdad en un navegador: no
+18 archivos, **415 revisiones**. Abren la app de verdad en un navegador: no
 prueban funciones sueltas, prueban lo que ve una persona.
 
 ```bash
@@ -355,6 +355,7 @@ node pruebas/modulos.mjs     # 176: vigila la regla de las capas
 node pruebas/poses.mjs       # las 66 poses: que se muevan y no floten
 node pruebas/sesion.mjs      # que cerrar sesión deje el teléfono limpio
 node pruebas/cuerpo.mjs      # el atlas, el escáner, el gesto, el tamaño
+node pruebas/seguridad.mjs   # que un nombre con código no ejecute nada
 ```
 
 Las demás: `ajustes` `cache` `comida` `descansos` `entrar` `estilos` `fechas`

@@ -119,13 +119,16 @@ function one(m){
  return m.f?a+'<g class="fib" clip-path="url(#'+m.id+')"><path d="'+m.f+'"/></g>':a}
 function clips(l){return l.filter(function(m){return m.f})
  .map(function(m){return '<clipPath id="'+m.id+'"><path d="'+m.d+'"/></clipPath>'}).join("")}
-function g(l){return l.map(one).join("")}
+/* Antes se llamaba g(), una sola letra en la raiz del modulo. Dos problemas:
+   nadie entiende que hace al leerlo, y la revision de modulos la confundia con
+   la bandera /g de cualquier expresion regular de otro archivo. */
+function piezas(l){return l.map(one).join("")}
 
 function half(b){
  var arm=b?B_ARM:F_ARM, th=b?B_THIGH:F_THIGH, sh=b?B_SHIN:F_SHIN, tr=b?B_TRUNK:F_TRUNK;
- return '<g class="jl">'+g(th)+'<g class="js">'+g(sh)+'</g></g>'
-  +'<g class="jk">'+g(tr)+'</g>'
-  +'<g class="ja">'+g(arm)+'<g class="jf">'+g(FORE)+'</g></g>';
+ return '<g class="jl">'+piezas(th)+'<g class="js">'+piezas(sh)+'</g></g>'
+  +'<g class="jk">'+piezas(tr)+'</g>'
+  +'<g class="ja">'+piezas(arm)+'<g class="jf">'+piezas(FORE)+'</g></g>';
 }
 function defs(){
  var all=F_MID.concat(F_TRUNK,F_ARM,F_THIGH,F_SHIN,F_TOP,B_MID,B_TRUNK,B_ARM,B_THIGH,B_SHIN,B_TOP,FORE);
@@ -141,10 +144,10 @@ function svg(v){
  var b=v==="b",mid=b?B_MID:F_MID,top=b?B_TOP:F_TOP;
  return '<svg viewBox="0 0 240 560" class="anat" role="img" aria-label="'
   +(b?"Vista de espalda":"Vista de frente")+'">'
-  +'<g class="jb"><g class="jt">'+g(mid)
+  +'<g class="jb"><g class="jt">'+piezas(mid)
   +'<g class="side">'+half(b)+'</g>'
   +'<g class="side" transform="translate(240,0) scale(-1,1)">'+half(b)+'</g>'
-  +g(top)+'</g></g></svg>'}
+  +piezas(top)+'</g></g></svg>'}
 
 /* --------- articulación: cada parte gira sobre su centro --------- */
 function R(a,c){return a?"rotate("+a.toFixed(1)+","+c[0]+","+c[1]+")":""}

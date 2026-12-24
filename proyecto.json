@@ -1,0 +1,351 @@
+{
+ "_para": "Este archivo es contexto de maquina para una IA que vaya a trabajar en el proyecto. La version narrada esta en AGENTS.md (operativa) y MANUAL.md (completa). Si algo aqui contradice al codigo, manda el codigo.",
+ "proyecto": {
+  "nombre": "Joel Huillca · Entrenamiento",
+  "que_es": "App web de entrenamiento: visor 3D de ejercicios, atlas muscular, comida, agua, sueno, rachas y amigos.",
+  "para_quien": "Cualquier persona, no un usuario unico. No asume cuerpo ni genero.",
+  "idioma": "es",
+  "version": "2026-12-24.8",
+  "revisado": "2026-12-24"
+ },
+ "coordenadas": {
+  "repositorio": "https://github.com/Joel-Huillca/entrenamiento",
+  "rama": "main",
+  "publico": true,
+  "app": "https://joel-huillca.github.io/entrenamiento/",
+  "artefacto": "https://claude.ai/artifact/9nAk3w7R6xqbQdcBk8FSTo",
+  "supabase_proyecto": "mnhygtipqbvkjzmgwksz"
+ },
+ "stack": {
+  "build": null,
+  "por_que_sin_build": "Decision del proyecto: tiene que poder abrirse como archivos estaticos hoy y en diez anos. No agregar bundler, framework ni TypeScript.",
+  "javascript": "modulos ES nativos",
+  "3d": "three.js, copia fijada en vendor/libs.module.js (no CDN)",
+  "backend": "Supabase (Postgres + Auth + PostgREST), llamado a mano con fetch",
+  "hosting": "GitHub Pages",
+  "pwa": "service worker propio (sw.js), instalable",
+  "pruebas": "Playwright 1.63.0 exacto (chromium 1243)"
+ },
+ "arranque": {
+  "servir": "python3 -m http.server 8744",
+  "pruebas": "npm install playwright@1.63.0 && node pruebas/humo.mjs",
+  "revisar_sintaxis": "cp js/x.js /tmp/c.mjs && node --check /tmp/c.mjs"
+ },
+ "comandos": {
+  "version_subir": "node herramientas/version.mjs",
+  "version_historial": "node herramientas/version.mjs --historial",
+  "manual_web": "node herramientas/manual-web.mjs",
+  "respaldo": "node herramientas/respaldo.mjs",
+  "restaurar": "node herramientas/restaurar.mjs"
+ },
+ "arquitectura": {
+  "regla": "Las capas van en una sola direccion. Una capa de abajo nunca importa ni llama a una de arriba.",
+  "orden_de_abajo_hacia_arriba": [
+   "datos",
+   "nucleo",
+   "ui/motor3d/pwa",
+   "pantallas",
+   "app.js",
+   "index.html+entrada.js"
+  ],
+  "como_avisa_hacia_arriba": "nucleo/eventos.js o un registro de oyentes como almacen.alGuardar()",
+  "lo_vigila": "pruebas/modulos.mjs"
+ },
+ "capas": {
+  "datos": {
+   "alimentos": {
+    "lineas": 65,
+    "hace": "tabla de alimentos"
+   },
+   "dibujos": {
+    "lineas": 174,
+    "hace": "figuras SVG"
+   },
+   "ejercicios": {
+    "lineas": 275,
+    "hace": "catalogo de gimnasio y casa, con las poses 3D"
+   },
+   "musculos": {
+    "lineas": 150,
+    "hace": "nombres de musculos y mallas del atlas"
+   },
+   "plan": {
+    "lineas": 67,
+    "hace": "plan semanal"
+   },
+   "textos": {
+    "lineas": 74,
+    "hace": "textos largos"
+   }
+  },
+  "nucleo": {
+   "almacen": {
+    "lineas": 121,
+    "hace": "datos locales, cajon por cuenta, cerrar sesion"
+   },
+   "espejo": {
+    "lineas": 482,
+    "hace": "sube y baja de la nube"
+   },
+   "eventos": {
+    "lineas": 39,
+    "hace": "avisos entre capas"
+   },
+   "fechas": {
+    "lineas": 84,
+    "hace": "fechas en la zona de la persona"
+   },
+   "nube": {
+    "lineas": 174,
+    "hace": "Supabase a mano con fetch"
+   },
+   "persona": {
+    "lineas": 96,
+    "hace": "lo que la app sabe de la persona y lo que calcula"
+   },
+   "racha": {
+    "lineas": 38,
+    "hace": "calculo de la racha"
+   },
+   "semana": {
+    "lineas": 183,
+    "hace": "semana y dias de descanso"
+   }
+  },
+  "ui": {
+   "avisos": {
+    "lineas": 47,
+    "hace": "avisos que celebran o advierten"
+   },
+   "escapa": {
+    "lineas": 27,
+    "hace": "esc(): texto de personas dentro de HTML"
+   },
+   "foto": {
+    "lineas": 41,
+    "hace": "foto de perfil e iniciales"
+   },
+   "hojas": {
+    "lineas": 93,
+    "hace": "hojas que suben desde abajo"
+   },
+   "mapa": {
+    "lineas": 218,
+    "hace": "encender musculos en la figura plana"
+   },
+   "notas": {
+    "lineas": 100,
+    "hace": "recorta notas largas"
+   },
+   "numeros": {
+    "lineas": 12,
+    "hace": "formato de kilos"
+   },
+   "pestanas": {
+    "lineas": 17,
+    "hace": "que pestana esta activa"
+   },
+   "tema": {
+    "lineas": 206,
+    "hace": "los 7 temas y el contraste"
+   }
+  },
+  "motor3d": {
+   "escena": {
+    "lineas": 377,
+    "hace": "el muneco que hace el ejercicio"
+   },
+   "tres": {
+    "lineas": 46,
+    "hace": "carga three.js cuando hace falta"
+   },
+   "visor": {
+    "lineas": 1302,
+    "hace": "el atlas 3D: mallas, materiales, fusion, escaner"
+   }
+  },
+  "pantallas": {
+   "ajustes": {
+    "lineas": 710,
+    "hace": "cuenta, foto, tema, descansos, instalar"
+   },
+   "amigos": {
+    "lineas": 714,
+    "hace": "amigos, codigo, QR, podio"
+   },
+   "comida": {
+    "lineas": 288,
+    "hace": "comida, agua, proteina"
+   },
+   "cuerpo": {
+    "lineas": 262,
+    "hace": "atlas muscular plano y 3D"
+   },
+   "hoy": {
+    "lineas": 461,
+    "hace": "plan del dia, racha, recordatorio"
+   },
+   "mover": {
+    "lineas": 463,
+    "hace": "ejercicios, selector, filtros"
+   },
+   "progreso": {
+    "lineas": 261,
+    "hace": "peso, sueno, semanas, records"
+   }
+  },
+  "pwa": {
+   "instalar": {
+    "lineas": 95,
+    "hace": "boton de instalar y su estado"
+   },
+   "registro": {
+    "lineas": 97,
+    "hace": "registra el worker y avisa version nueva"
+   }
+  }
+ },
+ "base_de_datos": {
+  "motor": "PostgreSQL via Supabase",
+  "rls": "encendido en las 9 tablas, con politicas que filtran por auth.uid()",
+  "tabla_central": "perfiles (id = auth.users.id); las demas apuntan con la columna usuario",
+  "tablas": {
+   "perfiles": "quien eres, cuerpo, como entrenas, codigo, tema. Solo lo lee su dueno.",
+   "dias": "un dia entrenado. Llave usuario+fecha. Un amigo aceptado lo ve si publico=true.",
+   "series": "ejercicio, kilos, hechas. Unica por usuario+fecha+ejercicio.",
+   "pesos": "peso corporal. Llave usuario+fecha.",
+   "sueno": "horas. Llave usuario+fecha.",
+   "agua": "vasos. Llave usuario+fecha.",
+   "comida": "fecha, alimento, gramos.",
+   "ejercicios": "los que inventa la persona.",
+   "amigos": "estado pendiente/aceptado/bloqueado. Sin politica de INSERT ni UPDATE a proposito: solo se crean por funcion."
+  },
+  "api_rpc": [
+   "mis_amigos",
+   "mi_codigo",
+   "pedir_amigo",
+   "responder_amigo",
+   "quitar_amigo",
+   "borrar_mis_datos"
+  ],
+  "regla": "Si tocas la base, deja el SQL numerado en sql/."
+ },
+ "seguridad": {
+  "clave_publicable_en_el_codigo": "Correcto y esperado: la protegen las politicas RLS, no el secreto.",
+  "nunca_a_git": [
+   "respaldos/",
+   "*.keystore",
+   "*.jks",
+   "*.p12",
+   "twa-manifest.json",
+   "cualquier clave sb_secret_"
+  ],
+  "secretos_en_github_actions": [
+   "SUPABASE_URL",
+   "SUPABASE_SERVICE_KEY",
+   "RESPALDO_CLAVE"
+  ],
+  "xss": "Texto escrito por personas pasa por esc() de js/ui/escapa.js antes de entrar a HTML. Lo vigila pruebas/seguridad.mjs.",
+  "respaldos": "Diarios, cifrados con AES-256-CBC, 90 dias de retencion, en artefactos de GitHub Actions."
+ },
+ "reglas_del_proyecto": [
+  "No agregar paso de compilacion.",
+  "Todo lo que se agrega se puede editar y borrar.",
+  "Publicar siempre en los dos lados: GitHub Pages y el artefacto.",
+  "Subir la version en el mismo commit que cambia la app.",
+  "Comentarios breves que expliquen el porque, no el que.",
+  "Si hay opcion gratis que funciona, esa.",
+  "Texto de personas dentro de HTML pasa por esc().",
+  "Verificar mirando y midiendo, no suponiendo.",
+  "El codigo tiene que poder migrarse a otro lenguaje: datos/ y nucleo/ no tocan el DOM."
+ ],
+ "trampas": [
+  {
+   "que": "Los modulos ES no dejan reasignar lo importado",
+   "sintoma": "error mudo si hay un try alrededor",
+   "arreglo": "rellenar el objeto o exponer una funcion pon…()"
+  },
+  {
+   "que": "Un pintaX() llamado N veces engancha N veces",
+   "sintoma": "el segundo toque deshace al primero",
+   "arreglo": "IIFE de modulo que expone pinta()"
+  },
+  {
+   "que": "La mezcla aditiva no pinta sobre fondo claro",
+   "sintoma": "el efecto es invisible en la mitad de los temas",
+   "arreglo": "color solido y toneMapped:false"
+  },
+  {
+   "que": "Fundir las 706 mallas cuesta ~540 ms",
+   "sintoma": "medio segundo congelado en cada toque",
+   "arreglo": "soltar las encendidas sobre la fundida, con polygonOffset"
+  },
+  {
+   "que": "touch-action se declara sobre el lienzo, no sobre su caja",
+   "sintoma": "el modelo se siente tieso en una pantalla y bien en otra",
+   "arreglo": "clase .a3cv en el canvas"
+  },
+  {
+   "que": "El service worker viejo manda hasta cerrar la app",
+   "sintoma": "un cambio publicado llega una carga tarde",
+   "arreglo": "red primero con 2,5 s y barra de Actualizar"
+  },
+  {
+   "que": "Recargar en controllerchange",
+   "sintoma": "recarga de regalo en la primera visita",
+   "arreglo": "recargar solo si la persona toco Actualizar"
+  },
+  {
+   "que": "Postgres concede EXECUTE a PUBLIC al crear una funcion",
+   "sintoma": "quitarle el permiso a anon no cambia nada",
+   "arreglo": "revoke … from public; se ve como =X/postgres en proacl"
+  },
+  {
+   "que": "Un transform en un padre rompe position:fixed adentro",
+   "sintoma": "la pantalla completa queda encajonada",
+   "arreglo": "centrar con margen"
+  },
+  {
+   "que": "Los scripts de prueba en /tmp no resuelven playwright",
+   "sintoma": "ERR_MODULE_NOT_FOUND",
+   "arreglo": "vivir en pruebas/"
+  },
+  {
+   "que": "El entorno de pruebas pinta por software",
+   "sintoma": "los fps mienten al reves",
+   "arreglo": "medir costo de CPU por cuadro"
+  }
+ ],
+ "pruebas": {
+  "como": "Abren la app de verdad en un navegador. No prueban funciones sueltas.",
+  "revisiones": 415,
+  "archivos": [
+   "ajustes.mjs",
+   "cache.mjs",
+   "comida.mjs",
+   "cuerpo.mjs",
+   "descansos.mjs",
+   "entrar.mjs",
+   "estilos.mjs",
+   "fechas.mjs",
+   "fotos.mjs",
+   "hojas.mjs",
+   "humo.mjs",
+   "modulos.mjs",
+   "poses.mjs",
+   "seguridad.mjs",
+   "sesion.mjs",
+   "sueno.mjs",
+   "temas.mjs"
+  ]
+ },
+ "pendientes": [
+  "Mostrar en Amigos la frescura del dato (la base ya devuelve 'visto'); en espera a pedido.",
+  "Encender en Supabase la proteccion contra contrasenas filtradas (panel, Authentication).",
+  "js/motor3d/visor.js pasa de 1.300 lineas: partirlo cuando toque crecer.",
+  "Bajar y descomprimir los 3,5 MB del atlas bloquea en tandas al abrir Cuerpo la primera vez.",
+  "ver_mi_racha existe en la base y la app no la llama: usarla o borrarla.",
+  "No hay medicion de uso, ni canal de reclamos, ni revision de accesibilidad, ni textos legales.",
+  "Nadie ha medido en un Android de gama baja."
+ ]
+}

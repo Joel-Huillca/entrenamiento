@@ -1,5 +1,9 @@
 # Joel Huillca · Entrenamiento
 
+> **¿Eres una IA?** Lee [AGENTS.md](AGENTS.md) primero: está escrito para ti,
+> con los comandos, las reglas que no se rompen y las trampas ya verificadas.
+> Los datos estructurados están en [proyecto.json](proyecto.json).
+>
 > **¿Vas a mantener esto?** Parte por [MANUAL.md](MANUAL.md): está
 > escrito para quien llega sin saber nada. Levantar el proyecto, cómo viaja
 > un dato, la base, las pruebas, los respaldos y las trampas que ya costaron
