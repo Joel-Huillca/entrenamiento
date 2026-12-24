@@ -110,16 +110,22 @@ function pinchZoom(host){
 
 
 /* Los filtros y los ejercicios propios se mudaron a pantallas/mover.js. */
-/* Una pasada de luz de arriba abajo sobre el visor. Se crea y se quita sola:
-   dejar el elemento puesto significaria que la animacion no vuelve a correr
-   la proxima vez que se entre. */
+/* El escaner de entrada: un aro de luz que baja encendiendo los musculos.
+   Lo hace el visor (A3.escaner); aqui solo se dispara y se corta en cuanto
+   la persona toca, porque si ya esta tocando ya entendio la invitacion. */
 function barrido(){
- var w=document.querySelector(".a3wrap.a3cu"); if(!w)return;
- var v=w.querySelector(".barrido"); if(v)v.remove();
- var b=document.createElement("i"); b.className="barrido";
- w.appendChild(b);
- b.addEventListener("animationend",function(){b.remove()});
- setTimeout(function(){if(b.parentNode)b.remove()},3000);   /* por si acaso */
+ if(!window.A3||!A3.ready||!A3.escaner)return;
+ var w=document.querySelector(".a3wrap.a3cu");
+ if(w){
+  w.classList.add("escaneando");
+  setTimeout(function(){w.classList.remove("escaneando")},2800);
+  w.addEventListener("pointerdown",function corta(){
+   try{A3.paraEscaner()}catch(e){}
+   w.classList.remove("escaneando");
+   w.removeEventListener("pointerdown",corta);
+  });
+ }
+ try{A3.escaner()}catch(e){}
 }
 
 /* ---------- el atlas 3D también vive en el módulo Cuerpo ---------- */

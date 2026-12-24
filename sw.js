@@ -50,6 +50,13 @@ self.addEventListener('activate', function (e) {
    podria servirle piezas nuevas a una pagina vieja. La version nueva entra
    en la proxima apertura, que es lo correcto aqui. */
 
+/* La pagina pide saltar cuando la persona toca "Actualizar". Solo entonces:
+   tomar el mando por la fuerza con la pagina vieja puesta mezcla lo viejo con
+   lo nuevo a media carga. */
+self.addEventListener('message', function (e) {
+  if (e && e.data && e.data.tipo === 'salta') self.skipWaiting();
+});
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;                 /* nada de POST */

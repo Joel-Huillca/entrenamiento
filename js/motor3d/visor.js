@@ -240,6 +240,12 @@ A3.init=function(host){
  A3MAT.pri =new THREE.MeshStandardMaterial({color:0xE2362A,roughness:.45,emissive:0x450b06,emissiveIntensity:1});
  A3MAT.sec =new THREE.MeshStandardMaterial({color:0xF2A33C,roughness:.5,emissive:0x3a2103,emissiveIntensity:.8});
  A3MAT.hue =new THREE.MeshStandardMaterial({color:0xE9E3D6,roughness:.62});
+ /* Los dos del escaner. Cian frio a proposito: no se confunde ni con el rojo
+    de "este musculo trabaja" ni con el naranjo de "este esta elegido". Llevan
+    las mismas opciones que A3MAT.pri (color + emisivo) para que three.js
+    reaproveche el mismo programa de sombreado y no compile nada nuevo. */
+ A3MAT.esc =new THREE.MeshStandardMaterial({color:0x17B9E8,roughness:.3,emissive:0x0a5c7a,emissiveIntensity:1});
+ A3MAT.escD=new THREE.MeshStandardMaterial({color:0x8FD4E8,roughness:.5,emissive:0x123a48,emissiveIntensity:1});
  A3MAT.sel =new THREE.MeshStandardMaterial({color:0xF2A33C,roughness:.32,metalness:.05,
    emissive:0xF2A33C,emissiveIntensity:.55});
  a3drag(A3.ren.domElement);
@@ -358,6 +364,131 @@ A3.draw=function(){ if(!A3.ready||!A3.ren)return;
  A3.kl.position.set(x*3+1,2,z*3+1);
  A3.ren.render(A3.sc,A3.cam);};
 A3.view=function(deg){A3.yaw=deg*Math.PI/180;A3.pitch=0.06;A3.draw()};
+
+/* ---------- el escaner de entrada ----------
+   Un anillo de luz que baja por el cuerpo encendiendo los musculos a su paso.
+   Esta para que se entienda sin leer nada que el cuerpo se toca.
+
+   Por que a mano y no con setEx: encender por grupos obliga a refundir las
+   706 mallas en cada paso, y medimos que fundir cuesta ~370 ms. Aqui se
+   desfunde UNA vez, se cambian materiales a mano (que es gratis) y se vuelve
+   a fundir UNA sola vez al final, con el modelo ya quieto. */
+A3.alturas=function(){
+ if(A3._ys||!A3.ready)return;
+ A3.sc.updateMatrixWorld(true);
+ var c=new THREE.Vector3(),i,g,m;
+ for(i=0;i<A3.M.length;i++){
+  m=A3.M[i]; g=m.geometry; if(!g)continue;
+  if(!g.boundingBox)g.computeBoundingBox();
+  if(!g.boundingBox)continue;
+  g.boundingBox.getCenter(c); c.applyMatrix4(m.matrixWorld); m.__y=c.y;
+ }
+ A3._ys=1;
+};
+A3.paraEscaner=function(){ A3._esc=0 };
+A3.escaner=function(ms){
+ if(!A3.ready||!A3.ren||A3._esc||A3.sel)return;
+ try{ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return }catch(e){}
+ var caja=new THREE.Box3().setFromObject(A3.grp||A3.sc);
+ var yTop=caja.max.y, alto=Math.max(.001,yTop-caja.min.y);
+ if(!isFinite(alto))return;
+ A3.alturas();
+ var radio=Math.max(caja.max.x-caja.min.x,caja.max.z-caja.min.z)*.66;
+ var ox=A3.cx||0;
+ /* El recorrido se recorta a lo que la camara ve de verdad. Sin esto el aro
+    arrancaba sobre la cabeza, fuera de cuadro, y el primer medio segundo del
+    escaner no se veia: parecia que no pasaba nada. */
+ var medio=(A3.dist||3)*Math.tan((A3.cam?A3.cam.fov:30)*Math.PI/360)*.80;
+ var yIni=Math.min(yTop,(A3.cy||0)+medio);
+ var yFin=Math.max(caja.min.y,(A3.cy||0)-medio);
+ var paseo=Math.max(.001,yIni-yFin);
+
+ /* El aro, su halo y un disco tenue. Aditivos y sin escribir profundidad:
+    asi brillan sobre el cuerpo en vez de taparlo. */
+ /* Nada de mezcla aditiva: el fondo del visor es claro en la mitad de los
+    temas y sobre claro el aditivo no pinta nada. Color solido, sin mapeo de
+    tonos (que apaga los colores vivos) y sin prueba de profundidad, para que
+    el aro se vea entero por delante del cuerpo. */
+ var MB=THREE.MeshBasicMaterial;
+ var gr=new THREE.Group();
+ var aro=new THREE.Mesh(new THREE.TorusGeometry(radio,radio*.016,6,72),
+   new MB({color:0x12B8E6,transparent:true,opacity:1,depthWrite:false,depthTest:false,toneMapped:false}));
+ /* Inclinado unos ocho grados a proposito: de perfil exacto un aro se ve
+    como una raya. Asi se lee siempre como un circulo que rodea el cuerpo. */
+ aro.rotation.x=Math.PI/2-.14; aro.renderOrder=20; gr.add(aro);
+ var halo=new THREE.Mesh(new THREE.TorusGeometry(radio*1.02,radio*.07,6,48),
+   new MB({color:0x67DAF5,transparent:true,opacity:.3,depthWrite:false,depthTest:false,toneMapped:false}));
+ halo.rotation.x=Math.PI/2-.14; halo.renderOrder=19; gr.add(halo);
+ /* El disco SI respeta la profundidad: el cuerpo lo tapa, y verlo asomar solo
+    por fuera es lo que lo hace leer como un plano que atraviesa. */
+ var disco=new THREE.Mesh(new THREE.RingGeometry(radio*.05,radio,40,1),
+   new MB({color:0x3FC4EC,transparent:true,opacity:.17,depthWrite:false,
+           side:THREE.DoubleSide,toneMapped:false}));
+ disco.rotation.x=-Math.PI/2+.14; gr.add(disco);
+ /* cuatro marcas en la circunferencia: lo que lo hace leer como instrumento
+    y no como un aro suelto */
+ var marcas=new THREE.Group(),i,a2,mk;
+ for(i=0;i<4;i++){
+  a2=i*Math.PI/2;
+  mk=new THREE.Mesh(new THREE.BoxGeometry(radio*.13,radio*.018,radio*.018),
+    new MB({color:0x0E9AC4,transparent:true,opacity:.95,depthWrite:false,depthTest:false,toneMapped:false}));
+  mk.renderOrder=21;
+  mk.position.set(Math.cos(a2)*radio*1.1,0,Math.sin(a2)*radio*1.1);
+  mk.rotation.y=-a2; marcas.add(mk);
+ }
+ gr.add(marcas);
+ gr.position.set(ox,yTop,0);
+ A3.sc.add(gr);
+
+ /* El cuerpo se queda FUNDIDO y solo se sueltan las mallas de la onda.
+    A3.fusiona deja fuera de la fusion a las que no llevan el material neutro,
+    asi que basta con encenderlas y hacerlas visibles: se dibujan encima de la
+    fusion, a la misma profundidad, y ganan. Desfundir las 706 para animarlas
+    costaba 1281 llamadas de dibujo por cuadro y medimos 2 fps. Asi son ~60. */
+ if(!A3.fusiones.length){try{A3.fusiona()}catch(e){}}
+ var banda=alto*.05, estela=alto*.2, dur=ms||2600, t0=performance.now();
+ gr.position.set(ox,yIni,0);
+ var vivas=[], cuadro=0;
+ A3._esc=1;
+ (function paso(ahora){
+  if(!A3._esc)return fin();
+  var t=Math.min(1,(ahora-t0)/dur);
+  var y=yIni-paseo*1.04*t, k, m2, d, nuevas=[];
+  cuadro++;
+  for(k=0;k<A3.M.length;k++){
+   m2=A3.M[k]; if(m2.__y===undefined)continue;
+   d=m2.__y-y;
+   if(d<=-banda||d>=estela)continue;
+   if(m2.__v0===undefined)m2.__v0=m2.visible;
+   m2.material=(d<banda)?A3MAT.esc:A3MAT.escD;
+   m2.visible=true; m2.__c=cuadro; nuevas.push(m2);
+  }
+  for(k=0;k<vivas.length;k++){ m2=vivas[k]; if(m2.__c!==cuadro)apaga(m2) }
+  vivas=nuevas;
+  gr.position.y=y;
+  gr.rotation.y=t*2.1;                     /* gira despacio: se ve vivo */
+  var f=Math.max(0,Math.min(1,Math.sin(Math.min(1,t*1.06)*Math.PI)*3));  /* entra y sale */
+  aro.material.opacity=f; halo.material.opacity=.3*f;
+  disco.material.opacity=.17*f; marcas.children.forEach(function(x){x.material.opacity=.95*f});
+  A3.draw();
+  if(t<1)requestAnimationFrame(paso); else fin();
+ })(performance.now());
+
+ function apaga(m2){
+  m2.material=A3MAT.mus;
+  m2.visible=(m2.__v0===undefined)?m2.visible:m2.__v0;
+  m2.__v0=undefined;
+ }
+ function fin(){
+  if(!A3._esc&&!gr.parent)return;          /* ya se limpio */
+  A3._esc=0;
+  for(var k=0;k<vivas.length;k++)apaga(vivas[k]);
+  vivas=[];
+  A3.sc.remove(gr);
+  gr.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose() });
+  A3.draw();
+ }
+};
 A3.center=function(){A3.yaw=0;A3.pitch=.06;A3.dist=A3.base||3;A3.cy=0;A3.cx=0;A3.draw()};
 function a3drag(el){
  var dn=false,px=0,py=0,pd=0,moved=0,gira=false,acx=0,acy=0;

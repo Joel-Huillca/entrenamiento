@@ -263,3 +263,17 @@ button.mas[hidden]{display:none}
 .chico .punto{width:7px;height:7px;border-radius:50%;background:var(--line);flex:0 0 auto}
 .chico.on{color:var(--txt)}
 .chico.on .punto{background:var(--acc)}
+
+/* Aviso de version nueva. Va sobre la barra de abajo y se queda hasta que la
+   persona toque: es informacion, no una interrupcion. */
+.verNueva{position:fixed;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));
+ z-index:70;display:flex;align-items:center;gap:10px;padding:9px 10px 9px 14px;
+ border-radius:14px;background:var(--card2);border:1px solid var(--line);
+ box-shadow:0 6px 24px rgba(0,0,0,.28);font-size:13.5px;color:var(--txt);
+ animation:subeVer .32s ease both}
+.verNueva span{flex:1;font-weight:650}
+.verNueva button{padding:8px 14px;min-height:36px;border-radius:999px;border:0;
+ background:var(--acc);color:var(--onacc);font-weight:750;font-size:13px}
+.verNueva button:disabled{opacity:.6}
+@keyframes subeVer{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@media (min-width:760px){.verNueva{left:auto;right:18px;bottom:18px;max-width:360px}}

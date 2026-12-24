@@ -38,8 +38,8 @@ try {
   await pg.evaluate(() => {
     window.__barrido = 0;
     new MutationObserver(() => {
-      if (document.querySelector('.a3wrap.a3cu .barrido')) window.__barrido++;
-    }).observe(document.body, { childList: true, subtree: true });
+      if (document.querySelector('.a3wrap.a3cu.escaneando')) window.__barrido++;
+    }).observe(document.body, { attributes: true, childList: true, subtree: true });
   });
 
   await vaA(pg, 'Cuerpo', 2000);
@@ -59,13 +59,17 @@ try {
   r.revisa('el cartel del visor invita a tocar', /toca/i.test(inicio.nombre), inicio.nombre);
 
   /* ---- 2. el barrido de entrada ---- */
-  r.revisa('al entrar pasa el barrido', (await pg.evaluate(() => window.__barrido)) > 0);
-  r.revisa('el barrido no se queda puesto',
-    !(await pg.evaluate(() => !!document.querySelector('.a3wrap.a3cu .barrido'))));
+  r.revisa('al entrar pasa el escaner', (await pg.evaluate(() => window.__barrido)) > 0);
+  r.revisa('el escaner termina y no se queda puesto',
+    !(await pg.evaluate(() => !!window.A3._esc || !!document.querySelector('.a3wrap.a3cu.escaneando'))));
+  r.revisa('al terminar no deja musculos encendidos',
+    (await pg.evaluate(() => window.A3.M.filter(m => m.material !== window.A3.M[0].material).length)) === 0);
 
   /* ---- 3. el gesto: el dedo gira el modelo, no arrastra la pagina ---- */
   const cu = await mira('#a3cuerpo canvas');
-  r.revisa('en Cuerpo el gesto es del modelo', cu.ta === 'pan-y', cu.ta);
+  /* el gesto de Cuerpo es el mismo de Mover: con auto el navegador se quedaba
+     el arrastre entero y el modelo dejaba de seguir al dedo */
+  r.revisa('en Cuerpo el gesto es del modelo, igual que en Mover', cu.ta === 'pan-y', cu.ta);
 
   /* ---- 4. el lienzo mide lo que mide su caja ---- */
   r.revisa('el lienzo llena su caja', cu.lienzo[0] === cu.host[0] && cu.lienzo[1] === cu.host[1],

@@ -8,6 +8,9 @@
    contiene: el visor 3D se muda entre Mover y Cuerpo, y una regla por
    ancestro solo acertaba en Mover. */
 canvas.a3cv{touch-action:pan-y}
+/* Cuerpo se comporta igual que Mover: el dedo gira el modelo de lado y el
+   arrastre vertical desplaza la pagina. Para girarlo en los dos ejes esta
+   pantalla completa, donde no hay pagina que desplazar. */
 .stage.full .hero canvas,.stage.full canvas.a3cv,
 body.fullon canvas.a3cv,body.cufull canvas.a3cv,
 body.panon .hero canvas,body.panon canvas.a3cv{touch-action:none}
@@ -216,21 +219,7 @@ body.cufull .a3cu .a3name{left:50%;right:auto;transform:translateX(-50%);max-wid
 .anmini>div{flex:1}
 .anhint{text-align:center;font-size:12px;color:var(--mut);margin-top:7px}
 
-/* Barrido de entrada: una banda de luz que baja una vez por el cuerpo para
-   que se vea que se puede tocar. Va sobre el lienzo y no dentro de la escena
-   3D a proposito: con una luz de verdad el mapeo de tonos se comia el brillo
-   y casi no se notaba, y ademas obligaba a repintar la escena entera 60 veces
-   por segundo para un adorno. Esto no le cuesta nada al telefono. */
-.a3wrap .barrido{position:absolute;left:0;right:0;top:0;height:22%;z-index:2;
- pointer-events:none;opacity:0;
- background:linear-gradient(to bottom,transparent 0%,
-  color-mix(in srgb,var(--acc) 26%,transparent) 48%,
-  color-mix(in srgb,var(--acc) 60%,transparent) 54%,
-  color-mix(in srgb,var(--acc) 22%,transparent) 60%,transparent 100%);
- animation:barre 1900ms cubic-bezier(.4,0,.5,1) 1 both}
-@keyframes barre{
- 0%{transform:translateY(-110%);opacity:0}
- 14%{opacity:.95}
- 86%{opacity:.95}
- 100%{transform:translateY(500%);opacity:0}}
-@media (prefers-reduced-motion:reduce){.a3wrap .barrido{display:none}}
+/* Mientras baja el escaner, un halo frio alrededor del visor. Es solo un
+   resplandor en el borde: acompana al aro 3D sin costar un pixel de dibujo. */
+.a3wrap.escaneando{box-shadow:inset 0 0 38px color-mix(in srgb,#49cdf2 26%,transparent)}
+.a3wrap{transition:box-shadow .5s ease}
