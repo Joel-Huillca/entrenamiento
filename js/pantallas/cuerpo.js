@@ -36,6 +36,20 @@ function a3deChip(k){
   A3.setEx(A3DE[k],[]);
  }catch(e){}
 }
+/* El estado de "todavia no tocaste nada". La app arrancaba llamando a
+   showMus("hombro"), asi que el Deltoides salia encendido sin que nadie lo
+   eligiera: parecia un error porque lo era. Ahora arranca limpio e invita. */
+export function sinMus(){
+ CURM=null;
+ try{var all=mchips.querySelectorAll("button"),i;
+  for(i=0;i<all.length;i++)all[i].setAttribute("aria-pressed","false")}catch(e){}
+ try{anLight("anStage",[])}catch(e){}
+ var t=document.getElementById("anTag"); if(t)t.textContent="Toca un m\u00fasculo";
+ var sb=document.getElementById("anSub"); if(sb)sb.textContent="Se enciende donde est\u00e1 en tu cuerpo";
+ var nm=document.getElementById("a3nameC"); if(nm)nm.textContent="toca un m\u00fasculo";
+ if(minfo)minfo.innerHTML='<p>Toca cualquier m\u00fasculo, en el cuerpo o en la lista, y te digo c\u00f3mo se llama y con qu\u00e9 ejercicios lo trabajas.</p>';
+ try{if(window.A3&&A3.ready){A3.sel=null;A3.setEx([],[])}}catch(e){}
+}
 export function showMus(k){
  var m=MB[k]||XMUS[k]; if(!m)return;
  var all=mchips.querySelectorAll("button");
@@ -96,6 +110,18 @@ function pinchZoom(host){
 
 
 /* Los filtros y los ejercicios propios se mudaron a pantallas/mover.js. */
+/* Una pasada de luz de arriba abajo sobre el visor. Se crea y se quita sola:
+   dejar el elemento puesto significaria que la animacion no vuelve a correr
+   la proxima vez que se entre. */
+function barrido(){
+ var w=document.querySelector(".a3wrap.a3cu"); if(!w)return;
+ var v=w.querySelector(".barrido"); if(v)v.remove();
+ var b=document.createElement("i"); b.className="barrido";
+ w.appendChild(b);
+ b.addEventListener("animationend",function(){b.remove()});
+ setTimeout(function(){if(b.parentNode)b.remove()},3000);   /* por si acaso */
+}
+
 /* ---------- el atlas 3D también vive en el módulo Cuerpo ---------- */
 export function a3cuerpo(){
  var host=document.getElementById("a3cuerpo"); if(!host)return;
@@ -115,7 +141,12 @@ export function a3cuerpo(){
   /* Antes esto apagaba todo al entrar, asi que la pestana siempre arrancaba
      en blanco aunque hubiera un musculo elegido abajo. */
   if(typeof CURM!=="undefined"&&CURM&&A3DE&&A3DE[CURM])a3deChip(CURM); else A3.setEx([],[]);
-  setTimeout(function(){A3.resize();A3.draw()},30);
+  setTimeout(function(){
+   A3.resize();A3.draw();
+   /* Sin nada elegido, una banda baja por el cuerpo: se entiende de un
+      vistazo que se puede tocar, sin tener que leer un cartel. */
+   if(!CURM)barrido();
+  },30);
  }
  if(!A3.ready)A3.load(function(){var l=document.getElementById("a3load");if(l)l.remove();pegar()});
  else pegar();

@@ -42,7 +42,7 @@ import { A3, CFG, P2, IK3, CHARID, CHARS, PANMODE, MODEL, APOYO, ACTIVE, cv, RAD
 import { renderChips, renderSess, setsDone, calcPlates, renderRacha, abreDia } from './pantallas/hoy.js';
 
 /* La pantalla Cuerpo: el atlas de musculos, plano y en 3D. */
-import { a3cuerpo, showMus } from './pantallas/cuerpo.js';
+import { a3cuerpo, showMus, sinMus } from './pantallas/cuerpo.js';
 
 /* La pantalla Mover: el visor del movimiento, el selector y los filtros. */
 import { vB, setEx, frame, filtraNivel, filtraPorMusculo, tengo, arrancaMover } from './pantallas/mover.js';
@@ -455,7 +455,7 @@ escucha("datos", function(){
 arrancaEstilo();
 function redraw(){vB.draw()}
 styleRow(document.getElementById("stB"),redraw);
-renderChips();renderSess();renderProt();calcPlates();showMus("hombro");
+renderChips();renderSess();renderProt();calcPlates();sinMus();
 /* Sin pintar: dibujar aqui construia la escena 3D entera al abrir la app,
    con su contexto WebGL y sus materiales, estuvieras mirando el visor o no. */
 setEx(EX[0],true);

@@ -333,7 +333,10 @@
   vePasos();
  }
  document.getElementById("gSinCuenta").addEventListener("click",function(){
-  if(reentra||get("g.onb")){cerrar();return}
+  /* Mira el cajon, no la bandera de reentrada: despues de cerrar sesion el
+     cajon del invitado esta vacio y los primeros pasos hacen falta de verdad,
+     porque sin peso ni edad la meta de proteina y el personaje salen mal. */
+  if(get("g.onb")){cerrar();return}
   vePasos();
  });
  document.getElementById("gCorreo").addEventListener("click",function(){ve("gs1b")});

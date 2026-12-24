@@ -7,7 +7,7 @@
    tenga algo que repintar escucha. Asi esta pantalla no sabe que existen las
    demas, y una pantalla nueva se entera sin tocar este archivo. */
 
-import { LSget, LSset, PERFILES, perfilActual } from '../nucleo/almacen.js';
+import { LSget, LSset, PERFILES, perfilActual, salDeLaCuenta } from '../nucleo/almacen.js';
 import { ONB, guardaOnb, recargaOnb, metaProt, avisoEdad, usuarioNom,
          LUGAR, NIVEL } from '../nucleo/persona.js';
 import { DESC, DESDIAS, DESCMIN, DESCMAX, ponDesc, ponDescDias, repartidos, cuantasPesas,
@@ -297,6 +297,39 @@ var DESCANSOS=(function(){
  }
 })();
 
+/* ---------- cerrar sesion ----------
+   El orden importa y no es casual:
+   1. subir lo de hoy, para que nada quede viviendo solo en este telefono;
+   2. soltar la sesion en la nube;
+   3. recien ahi borrar de este telefono el cajon de esa cuenta;
+   4. recargar como invitado.
+   Si el paso 1 falla (sin internet, o la nube caida) el 3 no se hace solo: se
+   avisa y la persona decide. Salir sin avisar y borrar seria perder lo de hoy.
+   Sea cual sea el camino, el cajon activo deja de ser el de esa cuenta: esa
+   es la parte que tapa la fuga de la foto y los datos del que acaba de salir. */
+var _salirIgual=0;
+function fuera(borrar){
+ try{salDeLaCuenta(!!borrar)}catch(e){}
+ /* Se reemplaza la entrada del historial en vez de agregar una. Antes, con
+    el boton de atras del navegador se volvia a la pagina con la sesion
+    puesta y reaparecia el perfil de quien acababa de salir. */
+ try{sessionStorage.setItem("reentrar","1")}catch(e){}
+ try{location.replace(location.pathname)}catch(e){location.reload()}
+}
+function cierraSesion(sb){
+ if(!(window.NUBE&&NUBE.hay())){fuera(true);return}
+ function suelta(borrar){
+  NUBE.salir().then(function(){fuera(borrar)},function(){fuera(borrar)});
+ }
+ if(_salirIgual){_salirIgual=0;suelta(false);return}
+ ESPEJO.sube(true).catch(function(){return false}).then(function(ok){
+  if(ok){suelta(true);return}
+  _salirIgual=1;
+  sb.disabled=false; sb.textContent="Salir igual";
+  try{pintaNube()}catch(e){}
+  try{celebra("No pude guardar en la nube","Si sales igual, lo de hoy se queda en este tel\u00e9fono hasta que vuelvas a entrar con internet.","\u26a0\ufe0f")}catch(e){}
+ });
+}
 function pintaCuenta(){
  var box=document.getElementById("cuentaBox");if(!box)return;
  var n=usuarioNom(),f=fotoParaSubir(), ini=iniDe(n);
@@ -304,19 +337,20 @@ function pintaCuenta(){
   +'<div class="dt"><b>'+(n||"Entraste sin cuenta")+'</b><span>'+(n?(LSget("g.via")==="google"?"Entraste con Google":(LSget("g.cuenta")||"Entraste con tu correo")):"Tus datos solo est\u00e1n en este tel\u00e9fono")+'</span></div>'
   +(n?'<button type="button" id="salirB">Salir</button>':'<button type="button" id="entrarB">Entrar</button>');
  try{ponFoto(box.querySelector(".av"),fotoParaSubir(),ini)}catch(e){}
+ var sn=document.getElementById("salirN");
+ if(sn){
+  sn.hidden=!n;
+  sn.textContent="Al salir, lo de tu cuenta se borra de este tel\u00e9fono. Queda en tu cuenta y vuelve cuando entres otra vez.";
+ }
  var sb=document.getElementById("salirB");
- if(sb)sb.addEventListener("click",function(){
-  function limpia(){
-   LSset("g.user","");LSset("g.foto","");LSset("g.cuenta","");LSset("g.via","");
-   /* Se reemplaza la entrada del historial en vez de agregar una. Antes, con
-      el boton de atras del navegador se volvia a la pagina con la sesion
-      puesta y reaparecia el perfil de quien acababa de salir. */
-   try{sessionStorage.setItem("reentrar","1")}catch(e){}
-   try{location.replace(location.pathname)}catch(e){location.reload()}
-  }
-  /* se agrego la sesion, se puede retirar: tambien en la nube */
-  if(window.NUBE&&NUBE.hay())NUBE.salir().then(limpia,limpia); else limpia();
- });
+ if(sb){
+  _salirIgual=0;
+  sb.addEventListener("click",function(){
+   if(sb.disabled)return;
+   sb.disabled=true; sb.textContent="Saliendo\u2026";
+   cierraSesion(sb);
+  });
+ }
  var eb=document.getElementById("entrarB");
  if(eb)eb.addEventListener("click",function(){
   try{sessionStorage.setItem("reentrar","1")}catch(e){}

@@ -4,9 +4,13 @@
 .hero{position:relative;height:74vh;min-height:420px;border-radius:20px;overflow:hidden;border:1px solid var(--line);margin-bottom:11px;
  background:radial-gradient(ellipse 85% 60% at 50% 34%,#24242E 0%,#121218 48%,#07070A 100%)}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;display:block}
-.stage.full .hero canvas,.stage.full #a3host canvas{touch-action:none}
-#a3host canvas{touch-action:pan-y}
-body.panon .hero canvas,body.panon #a3host canvas{touch-action:none}
+/* El gesto se declara sobre el lienzo (.a3cv), no sobre la caja que lo
+   contiene: el visor 3D se muda entre Mover y Cuerpo, y una regla por
+   ancestro solo acertaba en Mover. */
+canvas.a3cv{touch-action:pan-y}
+.stage.full .hero canvas,.stage.full canvas.a3cv,
+body.fullon canvas.a3cv,body.cufull canvas.a3cv,
+body.panon .hero canvas,body.panon canvas.a3cv{touch-action:none}
 .hname{padding:8px 4px 2px;text-align:center}
 .stage.full .hname{position:absolute;left:16px;right:16px;bottom:calc(26px + env(safe-area-inset-bottom));padding:0;pointer-events:none;z-index:3}
 .hname b{display:block;font-size:16.5px;font-weight:750;letter-spacing:-.02em;color:var(--txt)}
@@ -211,3 +215,22 @@ body.cufull .a3cu .a3name{left:50%;right:auto;transform:translateX(-50%);max-wid
 .anmini{display:flex;gap:6px;margin:12px 0 0;max-width:230px}
 .anmini>div{flex:1}
 .anhint{text-align:center;font-size:12px;color:var(--mut);margin-top:7px}
+
+/* Barrido de entrada: una banda de luz que baja una vez por el cuerpo para
+   que se vea que se puede tocar. Va sobre el lienzo y no dentro de la escena
+   3D a proposito: con una luz de verdad el mapeo de tonos se comia el brillo
+   y casi no se notaba, y ademas obligaba a repintar la escena entera 60 veces
+   por segundo para un adorno. Esto no le cuesta nada al telefono. */
+.a3wrap .barrido{position:absolute;left:0;right:0;top:0;height:22%;z-index:2;
+ pointer-events:none;opacity:0;
+ background:linear-gradient(to bottom,transparent 0%,
+  color-mix(in srgb,var(--acc) 26%,transparent) 48%,
+  color-mix(in srgb,var(--acc) 60%,transparent) 54%,
+  color-mix(in srgb,var(--acc) 22%,transparent) 60%,transparent 100%);
+ animation:barre 1900ms cubic-bezier(.4,0,.5,1) 1 both}
+@keyframes barre{
+ 0%{transform:translateY(-110%);opacity:0}
+ 14%{opacity:.95}
+ 86%{opacity:.95}
+ 100%{transform:translateY(500%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.a3wrap .barrido{display:none}}

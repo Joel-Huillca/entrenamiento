@@ -64,6 +64,57 @@ export function cambiaPerfil(n){
  return true;
 }
 
+/* ---------- cerrar sesion de verdad ----------
+   Al salir, lo de esa cuenta se va de ESTE telefono. No se pierde: esta en la
+   nube y vuelve solo al volver a entrar. Lo que no puede pasar es que el
+   siguiente que agarre el telefono vea la foto, la edad o la racha del
+   anterior, que es justo lo que pasaba: salir solo borraba cuatro claves y
+   dejaba el cajon de esa cuenta puesto. */
+
+/* El cajon del invitado. Mientras ninguna cuenta haya reclamado el de siempre
+   es ese mismo; en cuanto una se lo quedo (gp.duenio, lo pone ataCuenta), el
+   invitado tiene el suyo aparte y vacio. */
+export function cajonInvitado(){
+ try{ return localStorage.getItem("gp.duenio") ? "_invitado" : PERFILES[0] }
+ catch(e){ return PERFILES[0] }
+}
+
+/* Borra de este telefono todas las claves de un cajon. Devuelve cuantas.
+   Tambien borra las sueltas (sin prefijo, de la version vieja) cuando el
+   cajon es el primero: LSget cae en ellas si no encuentra la del cajon, asi
+   que dejarlas seria dejar los datos puestos igual.
+   Las gp.* no se tocan nunca: el tema, el nombre de la app y la burbuja son
+   del aparato, no de la persona. */
+export function borraCajon(nombre){
+ if(!nombre)return 0;
+ var pre="p."+nombre+".", fuera=[], i, k;
+ try{
+  for(i=0;i<localStorage.length;i++){
+   k=localStorage.key(i); if(!k)continue;
+   if(k.indexOf(pre)===0){fuera.push(k);continue}
+   if(nombre===PERFILES[0]&&k.indexOf("g.")===0&&!GLOBALES[k])fuera.push(k);
+  }
+  for(i=0;i<fuera.length;i++)localStorage.removeItem(fuera[i]);
+ }catch(e){}
+ return fuera.length;
+}
+
+/* Deja el telefono en modo invitado. Con borrar=true se lleva por delante el
+   cajon de la cuenta que sale; con false lo deja quieto, que es lo que hay
+   que hacer cuando no se pudo subir a la nube: ahi borrar seria perder.
+   En los dos casos el cajon activo pasa a ser el del invitado, que es lo que
+   tapa la fuga. */
+export function salDeLaCuenta(borrar){
+ var inv=cajonInvitado(), mio=PERFIL;
+ if(borrar)borraCajon(mio);
+ if(inv!==mio){
+  if(PERFILES.indexOf(inv)<0)PERFILES.push(inv);
+  PERFIL=inv;
+ }
+ guardaPerfiles();
+ return PERFIL;
+}
+
 /* S es el atajo de toda la vida: S.g("clave") y S.s("clave", valor) */
 export var S={g:function(k){return LSget(k)},s:function(k,v){LSset(k,v)}};
 

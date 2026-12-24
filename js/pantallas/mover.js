@@ -364,7 +364,11 @@ function saltaSiOculto(){
  function pintaPerfiles(){
   var box=document.getElementById("pfOpts"); if(!box)return;
   box.innerHTML="";
-  PERFILES.forEach(function(n){
+  /* Los cajones de las cuentas (c_<correo>) y el del invitado no se listan:
+     se llega a ellos entrando, no por aqui, y listarlos dejaba a la vista el
+     correo de cualquiera que haya entrado alguna vez en este telefono. */
+  PERFILES.filter(function(n){return n.indexOf("c_")!==0&&n.charAt(0)!=="_"})
+  .forEach(function(n){
    var b=document.createElement("button");b.type="button";b.textContent=n;
    b.setAttribute("aria-pressed",n===perfilActual()?"true":"false");
    b.addEventListener("click",function(){

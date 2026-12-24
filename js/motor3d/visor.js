@@ -225,6 +225,12 @@ A3.init=function(host){
  A3.ren.toneMapping=THREE.ACESFilmicToneMapping; A3.ren.toneMappingExposure=1.06;
  host.appendChild(A3.ren.domElement);
  A3.ren.domElement.style.cssText="width:100%;height:100%;display:block";
+ /* El lienzo lleva su clase para que el CSS del gesto lo apunte a el y no a
+    su caja. Vive en dos pantallas (#a3host en Mover, #a3cuerpo en Cuerpo) y
+    se muda de una a otra, asi que una regla por ancestro solo acertaba en
+    una: en la otra el navegador se quedaba el arrastre y el modelo se sentia
+    tieso. */
+ A3.ren.domElement.className="a3cv";
  A3.sc=new THREE.Scene();
  A3.cam=new THREE.PerspectiveCamera(30,1,0.01,100);
  A3.sc.add(new THREE.HemisphereLight(0xdce8ff,0x1e222c,1.2));
@@ -335,8 +341,13 @@ A3.apply=function(){ if(!A3.ready)return;
   if(sel&&k.replace(/(l|r)$/,'')===sel){A3.M[i].material=A3MAT.sel;continue}
   A3.M[i].material=A3LIT.p.has(k)?A3MAT.pri:(A3LIT.s.has(k)?A3MAT.sec:A3MAT.mus)}
  A3.fusionaLuego()};
-A3.resize=function(){ if(!A3.ren||!A3.host)return;
- var w=A3.host.clientWidth||300,h=A3.host.clientHeight||400;
+A3.resize=function(){ if(!A3.ren)return;
+ /* Se mide la caja donde ESTA el lienzo, no la del init. Como el mismo visor
+    se usa en las dos pantallas, medir siempre #a3host dejaba a Cuerpo con el
+    tamano de una caja escondida: 300x400 fijos. Por eso al maximizar Mover
+    crecia y Cuerpo no. */
+ var caja=A3.ren.domElement.parentNode||A3.host; if(!caja)return;
+ var w=caja.clientWidth||300,h=caja.clientHeight||400;
  A3.ren.setSize(w,h,false); A3.cam.aspect=w/h; A3.cam.updateProjectionMatrix();};
 A3.pide=function(){ if(A3._raf)return; A3._raf=requestAnimationFrame(function(){A3._raf=0;A3.draw()}) };
 A3.draw=function(){ if(!A3.ready||!A3.ren)return;
