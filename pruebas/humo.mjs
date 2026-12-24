@@ -81,7 +81,20 @@ try {
   r.revisa('el visor 3D se dibuja', await pg.evaluate(
     () => [...document.querySelectorAll('canvas')].some(c => c.getBoundingClientRect().width > 0)));
   const n = await pg.evaluate(() => document.querySelectorAll('#picker button').length);
-  r.revisa('estan los 64 ejercicios', n === 64, `(${n})`);
+  /* Un numero exacto obliga a venir a editar la prueba cada vez que se agrega
+     un ejercicio, y entonces la prueba no cuida nada: solo molesta. Lo que
+     importa es que no DESAPAREZCAN. */
+  r.revisa('no se perdio ningun ejercicio', n >= 64, `(${n})`);
+  /* Y que en casa se pueda entrenar el cuerpo entero. Faltaban dorsal,
+     trapecio y biceps: en modo casa habia con que empujar y nada con que
+     tirar, que es justo como se terminan los hombros adelante. */
+  const sinCasa = await pg.evaluate(async () => {
+    const [ej, mus] = await Promise.all([import('./js/datos/ejercicios.js'), import('./js/datos/musculos.js')]);
+    const hay = new Set();
+    ej.CASA.forEach(e => (e.m || []).forEach(k => hay.add(k)));
+    return mus.MUS.map(x => x.k).filter(k => !hay.has(k));
+  });
+  r.revisa('en casa hay ejercicio para cada musculo', sinCasa.length === 0, sinCasa.join(', '));
 
   /* Los musculos del atlas estuvieron apagados mucho tiempo sin que nadie lo
      notara, asi que esto se revisa siempre. */

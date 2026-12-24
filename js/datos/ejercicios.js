@@ -184,6 +184,20 @@ var CASA=[
  {id:"h_superman",n:"Superman",niv:1,e:"piso",m:["abdomen","gluteo"],
   p:ERE.concat(GMAX),s:ISQ.concat(TRAPM),t:"Boca abajo, levanta pecho y piernas a la vez, sin tirón.",root:"prone",
   a:{hx:30,hy:12,hz:-70,ln:0,ep:[.5,0,.6]},b:{hx:34,hy:28,hz:-66,ln:-26,ep:[.5,0,.6]}},
+ /* Dorsal, trapecio y biceps no tenian NI UN ejercicio en casa: en el modo
+    casa no habia con que tirar, solo con que empujar. Un cuerpo entrenado
+    solo con empujes termina con los hombros adelante. Estos dos lo tapan sin
+    comprar nada: el remo boca abajo no necesita ni silla, y el curl se hace
+    con una mano haciendo de resistencia a la otra. */
+ {id:"h_remopiso",n:"Remo boca abajo",niv:1,e:"piso",m:["dorsal","trapecio"],
+  p:DORSAL.concat(ROMB,TRAPM),s:DPOS.concat(TRAPI,ERE,TMAY),
+  t:"Boca abajo, brazos al frente. Tira los codos a las costillas y junta los omóplatos.",root:"prone",
+  a:{hx:34,hy:10,hz:-96,ln:4,ep:[.6,0,.5]},b:{hx:42,hy:30,hz:8,ln:-18,ep:[.9,0,.12]}},
+ {id:"h_curlmano",n:"Curl mano contra mano",niv:1,e:"piso",m:["biceps"],
+  p:BIC.concat(BRAQ),s:BRQR.concat(DANT),
+  t:"Una mano empuja hacia abajo y la otra sube. Tú pones la resistencia: sube lento y baja más lento.",
+  a:{hx:11,hy:74,hz:24,fx:11,fy:2,fz:0,ep:[.3,-1,-.2]},
+  b:{hx:11,hy:116,hz:28,fx:11,fy:2,fz:0,ep:[.3,-1,-.5]}},
  {id:"h_marcha",n:"Marcha en el lugar",niv:1,e:"piso",m:["cuadriceps","abdomen"],
   p:CUAD.concat(PSOAS),s:GMAX.concat(GEM),t:"Rodillas a la altura de la cadera. Empieza con 2 minutos.",
   a:{hx:20,hy:84,hz:14,fx:12,fy:4,fz:0,fyL:4,fzL:0,ep:[.2,-1,-.3]},b:{hx:22,hy:92,hz:20,fx:12,fy:4,fz:0,fyL:42,fzL:26,ep:[.2,-1,-.3]}},
