@@ -115,6 +115,7 @@ de `perfiles`, cuyo `id` es el de `auth.users`. Las demás apuntan con `usuario`
 - **Un `transform` en un padre rompe `position:fixed` adentro.** El diseño de dos columnas se centra con margen.
 - **Los scripts de prueba viven en `pruebas/`**, no en `/tmp`: fuera del repositorio `import 'playwright'` no resuelve.
 - **El entorno de pruebas pinta por software.** No midas fps ahí; mide costo de CPU por cuadro.
+- **La protección contra contraseñas filtradas de Supabase es del plan Pro.** No la busques: no se puede encender gratis. La política quedó en mínimo 12 caracteres sin exigir tipos de carácter, siguiendo NIST SP 800-63B.
 
 ---
 

@@ -454,8 +454,15 @@ fps.
 - `ver_mi_racha` existe en la base y la app no la llama. O se usa o se borra.
 - El índice `amigos_amigo` figura como no usado: con 2 filas Postgres no lo
   mira. **No lo borres**, sirve cuando la tabla crezca.
-- La protección contra contraseñas filtradas está apagada en Supabase. Se
-  enciende en el panel, en Authentication, y no cuesta nada.
+- La protección contra contraseñas filtradas **no se puede encender**: es del
+  plan Pro de Supabase. A cambio, la política de contraseñas quedó en mínimo 12
+  caracteres sin exigir tipos de carácter, que es lo que recomienda NIST
+  SP 800-63B: el largo pesa más que la mezcla, y las reglas de composición
+  empeoran las contraseñas porque la gente responde de forma predecible.
+- **"Confirmar correo electrónico" está apagado.** Alguien puede registrarse
+  con un correo que no es suyo. Encenderlo es gratis, pero cambia el flujo de
+  registro (hay que avisar "revisa tu correo" antes de poder entrar) y la app
+  todavía no lo muestra. Decisión pendiente de Joel.
 - La pantalla de amigos todavía no muestra la frescura del dato, aunque la base
   ya la entrega (`mis_amigos` devuelve `visto`). Quedó en espera a pedido.
 

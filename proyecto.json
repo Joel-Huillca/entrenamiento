@@ -246,7 +246,8 @@
    "RESPALDO_CLAVE"
   ],
   "xss": "Texto escrito por personas pasa por esc() de js/ui/escapa.js antes de entrar a HTML. Lo vigila pruebas/seguridad.mjs.",
-  "respaldos": "Diarios, cifrados con AES-256-CBC, 90 dias de retencion, en artefactos de GitHub Actions."
+  "respaldos": "Diarios, cifrados con AES-256-CBC, 90 dias de retencion, en artefactos de GitHub Actions.",
+  "politica_de_contrasenas": "Minimo 12 caracteres, sin exigir tipos de caracter (NIST SP 800-63B: el largo pesa mas que la mezcla). La proteccion contra contrasenas filtradas es del plan Pro y no se puede encender gratis."
  },
  "reglas_del_proyecto": [
   "No agregar paso de compilacion.",
@@ -341,7 +342,7 @@
  },
  "pendientes": [
   "Mostrar en Amigos la frescura del dato (la base ya devuelve 'visto'); en espera a pedido.",
-  "Encender en Supabase la proteccion contra contrasenas filtradas (panel, Authentication).",
+  "Decidir si se enciende 'Confirmar correo electronico' en Supabase: es gratis y evita que alguien se registre con un correo ajeno, pero cambia el flujo de registro y la app no lo muestra todavia.",
   "js/motor3d/visor.js pasa de 1.300 lineas: partirlo cuando toque crecer.",
   "Bajar y descomprimir los 3,5 MB del atlas bloquea en tandas al abrir Cuerpo la primera vez.",
   "ver_mi_racha existe en la base y la app no la llama: usarla o borrarla.",
