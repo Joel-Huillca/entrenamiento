@@ -436,7 +436,6 @@
     <button type="button" data-m="ej"   aria-pressed="true">Ejercicios</button>
     <button type="button" data-m="info" aria-pressed="false">C&oacute;mo se hace</button>
     <button type="button" data-m="pers" aria-pressed="false">Personaje</button>
-    <button type="button" data-m="est"  aria-pressed="false">Estilo</button>
   </div>
   <div class="mbox" id="mBox">
     <div class="mpan on" data-m="ej">
@@ -463,8 +462,21 @@
       </details>
     </div>
     <div class="mpan" data-m="info"><div class="card exi" id="exi2"></div></div>
-    <div class="mpan" data-m="pers"><div class="charrow card" id="charRow"></div></div>
-    <div class="mpan" data-m="est"><div class="stylerow card" id="stB"></div></div>
+    <!-- Personaje y Estilo eran dos pestanas separadas para cosas del mismo
+         monito. Juntas se entienden mejor y sobraba espacio. Dos filas
+         chicas con su rotulo, no dos bloques de botones grandes. -->
+    <div class="mpan" data-m="pers">
+      <div class="card persCard">
+        <div class="persFila">
+          <span class="persEt">C&oacute;mo se ve</span>
+          <div class="stylerow" id="stB"></div>
+        </div>
+        <div class="persFila">
+          <span class="persEt">Qui&eacute;n</span>
+          <div class="charrow" id="charRow"></div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 

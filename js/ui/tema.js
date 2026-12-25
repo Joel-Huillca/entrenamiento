@@ -25,9 +25,13 @@ export var THEMES={
  cielo:["Cielo",{bg:"#E8F1F7",bg2:"#FFFFFF",card:"rgba(255,255,255,.82)",card2:"rgba(238,246,251,.74)",
   line:"rgba(70,110,140,.17)",txt:"#1B2A36",mut:"#5F7585",acc:"#2F7CA6",acc2:"#5FA3C6",onacc:"#FFFFFF",
   ok:"#3C8F6B",bad:"#C2654A",glass:"rgba(255,255,255,.72)",onglass:"#1B2A36"}],
- rosa:["Rosa",{bg:"#FBF3F5",bg2:"#FFFFFF",card:"#FFFFFF",card2:"#F8EBEF",line:"#EEDCE3",
-  txt:"#3A2630",mut:"#8C6B78",acc:"#C2497A",acc2:"#E0789F",onacc:"#FFFFFF",ok:"#4F9E6E",bad:"#C4604A",
-  glass:"rgba(255,255,255,.74)",onglass:"#3A2630"}]};
+ /* Rosa: de princesa, no de aviso. Nacar en los fondos, un lila apenas
+    insinuado en los bordes y un rosa fuerte solo donde hay que tocar. El
+    acento no se aclaro a proposito: sobre blanco mantiene el contraste que
+    pide la norma y el rosa palido lo perderia. */
+ rosa:["Rosa",{bg:"#FCF4F8",bg2:"#FFFFFF",card:"#FFFFFF",card2:"#FAECF3",line:"#F0DCE8",
+  txt:"#3B2533",mut:"#8D6A7B",acc:"#C2497A",acc2:"#E89CC0",onacc:"#FFFFFF",ok:"#4F9E6E",bad:"#C4604A",
+  glass:"rgba(255,255,255,.76)",onglass:"#3B2533"}]};
 /* Las variables que un tema puede pintar. Tiene que coincidir con lo que
    declara css/tokens.css: si se agrega una alla, se agrega aqui. */
 export var THVARS=["bg","bg2","card","card2","line","txt","mut","acc","acc2","ok","bad","glass","onglass","onacc"];
@@ -101,6 +105,19 @@ function fondoDe(id){
     {x:.52,y:.82,r:1.20,c:"236,245,252",a:.60,sx: C*2,  sy:-C*.5}],
    motas:{tipo:"nube",n:8,c:"255,255,255"}};
  }
+ if(id==="rosa"){
+  /* Rosa: luz de nacar que respira, con destellos chicos que suben. Las
+     luces se pintan encima y no se suman, porque sumar sobre un fondo claro
+     lo lava hasta dejarlo blanco. Los destellos si se suman: son diminutos
+     y asi brillan de verdad en vez de ensuciar. */
+  var P=.0000019;
+  return {base:"#FBEFF5",respira:true,mezcla:"source-over",
+   luces:[
+    {x:.22,y:.22,r:1.00,c:"252,222,236",a:.60,sx: P,     sy: P*.5},
+    {x:.82,y:.30,r:.82,c:"236,222,248",a:.46,sx:-P*1.3,  sy: P*.4},
+    {x:.50,y:.84,r:1.15,c:"255,240,230",a:.52,sx: P*1.8, sy:-P*.6}],
+   motas:{tipo:"brillo",n:14,c:"255,208,232"}};
+ }
  return null;
 }
 var _fonRaf=0,_fonLimpia=null;
@@ -109,6 +126,7 @@ function fondoCheck(){
  raiz.classList.toggle("fondo",!!cfg);
  raiz.classList.toggle("hierba",THID==="lino");
  raiz.classList.toggle("cielo",THID==="cielo");
+ raiz.classList.toggle("rosa",THID==="rosa");
  var cv=document.getElementById("auro");if(!cv)return;
  /* al cambiar de tema se apaga el anterior y se suelta su oyente de resize */
  if(_fonLimpia){_fonLimpia();_fonLimpia=null}
@@ -150,6 +168,23 @@ function fondoCheck(){
   }
   c.restore();
  }
+ /* un destello: un nucleo chico con dos rayos cruzados, como el brillo de
+    una joya. Dos ovalos finos bastan; mas detalle no se ve a este tamano. */
+ function brillo(c,x,y,r,col,a){
+  c.save();c.translate(x,y);
+  for(var i=0;i<2;i++){
+   c.save();c.rotate(i?1.5708:0);c.scale(1,.13);
+   var g=c.createRadialGradient(0,0,0,0,0,r);
+   g.addColorStop(0,"rgba("+col+","+a.toFixed(3)+")");
+   g.addColorStop(1,"rgba("+col+",0)");
+   c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,6.2832);c.fill();c.restore();
+  }
+  var n=c.createRadialGradient(0,0,0,0,0,r*.3);
+  n.addColorStop(0,"rgba("+col+","+Math.min(1,a*1.6).toFixed(3)+")");
+  n.addColorStop(1,"rgba("+col+",0)");
+  c.fillStyle=n;c.beginPath();c.arc(0,0,r*.3,0,6.2832);c.fill();
+  c.restore();
+ }
  function dib(now){
   if(!quieto)_fonRaf=requestAnimationFrame(dib);
   if(document.hidden)return;                        /* en segundo plano no gasta */
@@ -183,6 +218,13 @@ function fondoCheck(){
      var nx=(((f+t*0.0000055*(1+(k%3)*0.4))%1.3)-0.15)*w;
      var ny=(0.06+((k*0.37)%1)*0.80)*h;
      nube(cx,nx,ny,(0.13+((k*0.23)%1)*0.13)*R,mm.c,0.42+((k*0.17)%1)*0.26);
+    }else if(mm.tipo==="brillo"){
+     /* suben despacio y titilan cada uno a su ritmo: si parpadearan todos
+        juntos se veria como una falla y no como brillo */
+     var bx=(((f*1.07+Math.sin(t*0.000017+ph)*0.05)%1.1)-0.05)*w;
+     var by=((1.08-((f+t*0.0000029*(1+(k%4)*0.35))%1.16))-0.04)*h;
+     var tt=0.5+0.5*Math.sin(t*0.00052+ph*2.3);
+     brillo(cx,bx,by,(0.012+((k*0.27)%1)*0.012)*R,mm.c,0.05+tt*0.16);
     }else{
      var hx=(((f+Math.sin(t*0.000021+ph)*0.07+t*0.0000026*(1+(k%4)*0.3))%1.1)-0.05)*w;
      var hy=(((f*0.9+t*0.0000041*(1+(k%3)*0.3))%1.15)-0.075)*h;

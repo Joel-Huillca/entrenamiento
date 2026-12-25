@@ -158,3 +158,15 @@ html.gating .intro{display:none}
 .gback{position:absolute;top:-6px;left:-6px;width:36px;height:36px;border:none;background:none;color:var(--mut);font-size:21px;line-height:1;display:none;z-index:4}
 .gback.on{display:block}
 .brand .mk.ph{background-size:cover;background-position:center;color:transparent;background-image:none}
+
+/* Rosa tiene fondo vivo, asi que hereda las reglas de html.fondo, que estan
+   pensadas para los temas de noche y pintan barras casi negras. Aqui se
+   devuelven a nacar, igual que se hizo con Cielo. */
+html.fondo.rosa{--solido:#FBEFF5}
+html.fondo.rosa .nav{background:rgba(253,245,249,.9)}
+html.fondo.rosa .top::before{background:rgba(253,244,248,.76)}
+html.fondo.rosa .sheet{background:rgba(59,37,51,.4)}
+html.fondo.rosa .fiesta{background:rgba(252,241,247,.95)}
+html.fondo.rosa .top .brand .cog{background:rgba(255,255,255,.82)}
+html.fondo.rosa .wt input,html.fondo.rosa .sets button,
+html.fondo.rosa .pc .tgt input,html.fondo.rosa .amAdd input{background:#FFFFFF}

@@ -277,3 +277,14 @@ button.mas[hidden]{display:none}
 .verNueva button:disabled{opacity:.6}
 @keyframes subeVer{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @media (min-width:760px){.verNueva{left:auto;right:18px;bottom:18px;max-width:360px}}
+
+/* El menos para quitar a un amigo. Discreto hasta que se necesita: quitar a
+   alguien no es la accion principal de la pantalla, pero tiene que verse. */
+.quitaX{width:30px;height:30px;flex:0 0 30px;margin-left:6px;border-radius:50%;
+ border:1px solid var(--line);background:transparent;color:var(--mut);
+ font-size:19px;line-height:1;display:grid;place-items:center;padding:0}
+.quitaX:hover{border-color:var(--bad);color:var(--bad)}
+.amFila .noNo{background:transparent;border:1px solid var(--line);color:var(--txt);
+ margin-left:6px;padding:7px 13px;border-radius:999px;font-weight:650;font-size:13px}
+.amFila.quita{background:color-mix(in srgb,var(--bad) 7%,transparent);border-radius:12px}
+.amFila.quita .dt span{color:var(--bad)}

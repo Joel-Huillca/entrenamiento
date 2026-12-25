@@ -422,7 +422,12 @@ function cargaAmigos(forzar){
   AMI.codigo?Promise.resolve(AMI.codigo):NUBE.rpc("mi_codigo").catch(function(){return ""}),
   cargaSemana()
  ]).then(function(r){
-  AMI.lista=r[0]||[]; AMI.codigo=r[1]||AMI.codigo; AMI.semana=r[2]||AMI.semana; AMI.error="";
+  /* Array.isArray y no "||[]": si la base devuelve algo que no es una lista
+     (un error envuelto, un true, lo que sea), "||[]" lo deja pasar y la
+     pantalla revienta despues con un filter que no existe. Lo cazo una
+     prueba, pero el que paga seria quien abre la app. */
+  AMI.lista=Array.isArray(r[0])?r[0]:[];
+  AMI.codigo=r[1]||AMI.codigo; AMI.semana=r[2]||AMI.semana; AMI.error="";
  }).catch(function(e){
   AMI.error=(e&&e.message)||"No se pudo cargar.";
  }).then(function(){AMI.cargando=false;pintaAmigos()});
@@ -555,16 +560,6 @@ function pintaResumenAmigos(){
 }
 /* Tiene que salir pase lo que pase, tambien cuando todavia no hay cuenta:
    esa es justo la persona que entrena sola y no quiere la invitacion. */
-var QUITA_BUR='<button type="button" class="quitaBur" id="quitaBur">no uso esto, ocultar la burbuja</button>';
-function enganchaQuitaBur(){
- var qb=document.getElementById("quitaBur"); if(!qb)return;
- qb.addEventListener("click",function(){
-  LSset("g.burbuja","0");
-  var sh=document.getElementById("shAmi"); if(sh)sh.classList.remove("on");
-  if(window.__pintaBurOpts)window.__pintaBurOpts();
-  else{var f=document.getElementById("fabAmi"); if(f)f.hidden=true}
- });
-}
 function pintaAmigos(){
  try{pintaResumenAmigos()}catch(e){}
  var b=document.getElementById("amiShBox"); if(!b)return;
@@ -578,12 +573,10 @@ function pintaAmigos(){
    try{sessionStorage.setItem("reentrar","1")}catch(e){}
    location.reload();
   });
-  b.insertAdjacentHTML("beforeend",QUITA_BUR); enganchaQuitaBur();
   return;
  }
  if(AMI.lista===null){
-  b.innerHTML='<p class="amNota" style="margin-top:0">'+(AMI.cargando?"Buscando\u2026":"\u2014")+'</p>'+QUITA_BUR;
-  enganchaQuitaBur();
+  b.innerHTML='<p class="amNota" style="margin-top:0">'+(AMI.cargando?"Buscando\u2026":"\u2014")+'</p>';
   if(!AMI.cargando)cargaAmigos();
   return;
  }
@@ -626,10 +619,18 @@ function pintaAmigos(){
    var sub = a.racha>0
      ? (a.racha===1?"1 d\u00eda seguido":a.racha+" d\u00edas seguidos")+" \u00b7 "+a.dias30+" de los \u00faltimos 30"
      : (a.dias30>0? a.dias30+" de los \u00faltimos 30 d\u00edas" : "a\u00fan no empieza su racha");
+   /* Antes habia que MANTENER APRETADA la fila 480 ms para que apareciera
+      "Quitar". Nadie descubre eso solo, asi que en la practica no se podia
+      quitar a nadie. Ahora hay un menos a la vista, y pregunta antes: dos
+      toques, igual que "vaciar cuenta" y "salir". */
    h+='<div class="amFila'+(q2?" quita":"")+'" data-am="'+a.id+'">'+amAvatar(a.nombre,a.foto)
-    +'<div class="dt"><b>'+esc(a.nombre)+'</b><span>'+(q2?"mantener para quitar \u00b7 suelta para dejarlo":sub)+'</span></div>'
-    +(q2?'<button type="button" class="no" data-quitar="'+a.id+'">Quitar</button>'
-        :'<div class="rch">'+(a.racha>0?"\ud83d\udd25 "+a.racha:"\u2014")+'</div>')
+    +'<div class="dt"><b>'+esc(a.nombre)+'</b><span>'
+      +(q2?"dejar\u00e1s de ver su racha y \u00e9l la tuya":sub)+'</span></div>'
+    +(q2?'<button type="button" class="no" data-quitar="'+a.id+'">S\u00ed, quitar</button>'
+         +'<button type="button" class="noNo" data-cancelar="1">No</button>'
+        :'<div class="rch">'+(a.racha>0?"\ud83d\udd25 "+a.racha:"\u2014")+'</div>'
+         +'<button type="button" class="quitaX" data-arma="'+a.id+'" '
+         +'aria-label="Quitar a '+esc(a.nombre)+'">\u2212</button>')
     +'</div>';
   }
   h+='</div>';
@@ -647,13 +648,10 @@ function pintaAmigos(){
  /* Antes aqui iba un "todavia no sigues a nadie". Con la tabla de la semana
     siempre a la vista, su pie ya dice lo mismo y mejor: dos avisos seguidos
     diciendo que estas solo era insistir. */
- /* El ajuste para quitar la burbuja estaba en Ajustes, correcto y rotulado,
-    pero al final de una hoja larga: existia sin que nadie lo encontrara.
-    Aqui, al pie de la propia burbuja, es donde la persona esta justo cuando
-    piensa "esto no lo uso". Discreto a proposito, no un boton grande. */
- h+=QUITA_BUR;
+ /* El "no uso esto, ocultar la burbuja" que iba aqui se fue: el mismo ajuste
+    esta en Ajustes, rotulado y junto a los demas. Repetirlo al pie de la
+    burbuja no sumaba y gastaba la unica linea que se lee al final. */
  b.innerHTML=h;
- enganchaQuitaBur();
  try{pintaAvatares(b)}catch(e){}   /* las fotos, solo si cargan */
  try{if(window.pintaFab)window.pintaFab()}catch(e){}
 
@@ -684,6 +682,23 @@ function pintaAmigos(){
     .catch(function(){return NUBE.rpc("quitar_amigo",{quien:x.dataset.no})})
     .then(function(){AMI.aviso="";cargaAmigos(true)},
           function(){AMI.error="No se pudo.";pintaAmigos()});
+  });
+ });
+ /* el menos solo pregunta; quitar de verdad es el boton de al lado */
+ b.querySelectorAll("[data-arma]").forEach(function(x){
+  x.addEventListener("click",function(e){
+   e.stopPropagation();
+   AMI.quitando=x.dataset.arma; pintaAmigos();
+   /* se desarma solo a los 6 s: una pregunta abierta para siempre termina
+      apretandose sin querer */
+   setTimeout(function(){
+    if(AMI.quitando===x.dataset.arma){AMI.quitando=null;pintaAmigos()}
+   },6000);
+  });
+ });
+ b.querySelectorAll("[data-cancelar]").forEach(function(x){
+  x.addEventListener("click",function(e){
+   e.stopPropagation(); AMI.quitando=null; pintaAmigos();
   });
  });
  b.querySelectorAll("[data-quitar]").forEach(function(x){
