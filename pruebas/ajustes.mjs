@@ -277,6 +277,41 @@ try {
     bur2.on !== bur1.on && bur2.fab !== bur1.fab, `${bur1.on} -> ${bur2.on}`);
   r.revisa('el boton dice lo que va a hacer', /Mostrar|Ocultar/.test(bur2.texto), bur2.texto);
 
+  /* ---- el interruptor de "mis amigos ven mi racha" ----
+     La base tenia la columna 'publico' desde el principio y la app no la
+     tocaba nunca: todo el mundo quedaba visible sin haberlo elegido. */
+  const sinCuenta = await pg.evaluate(() => {
+    const b = document.getElementById('racB');
+    return { existe: !!b, oculto: b ? b.hidden : null,
+             hay: window.NUBE ? window.NUBE.hay() : null,
+             user: localStorage.getItem('p.' + (localStorage.getItem('gp.actual')||'Joel') + '.g.user') };
+  });
+  r.revisa('el ajuste de la racha aparece si y solo si hay cuenta',
+    sinCuenta.existe && sinCuenta.oculto === !sinCuenta.hay, JSON.stringify(sinCuenta));
+
+  const conCuenta = await pg.evaluate(async () => {
+    const llamadas = [];
+    window.NUBE.hay = () => true;
+    window.NUBE.rpc = (n, a) => { llamadas.push([n, a]); return Promise.resolve(true); };
+    const M = await import('./js/pantallas/ajustes.js');
+    if (M.pintaCuenta) M.pintaCuenta();
+    await new Promise(ok => setTimeout(ok, 200));
+    const b = document.getElementById('racB');
+    const antes = { oculto: b.hidden, on: b.classList.contains('on'), texto: b.textContent.trim() };
+    b.click();
+    await new Promise(ok => setTimeout(ok, 250));
+    const perfil = localStorage.getItem('gp.actual') || 'Joel';
+    return { antes, despues: { on: b.classList.contains('on'), texto: b.textContent.trim() },
+             guardado: localStorage.getItem('p.' + perfil + '.g.racpub'), llamadas };
+  });
+  r.revisa('con cuenta aparece el ajuste de la racha', conCuenta.antes.oculto === false);
+  r.revisa('por defecto la racha se ve', conCuenta.antes.on === true, conCuenta.antes.texto);
+  r.revisa('tocarlo la oculta', conCuenta.despues.on === false, conCuenta.despues.texto);
+  r.revisa('y lo guarda en este telefono', conCuenta.guardado === '0', String(conCuenta.guardado));
+  r.revisa('y se lo dice a la base',
+    conCuenta.llamadas.some(([n, a]) => n === 'ver_mi_racha' && a && a.permitir === false),
+    JSON.stringify(conCuenta.llamadas));
+
   r.revisa('sin errores de javascript', errores.length === 0, errores.slice(0, 2).join(' | '));
 } finally {
   await nav.close();

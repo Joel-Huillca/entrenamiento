@@ -319,6 +319,19 @@ openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
   -in respaldo-2026-12-24.json.enc -out respaldo.json
 ```
 
+### Por qué el repositorio es público
+
+Dos razones, y la segunda es la que manda:
+
+1. **Hacerlo privado no esconde nada.** Esto es una app web: el navegador de
+   cualquiera que la abra ya recibe todo el JavaScript y todo el CSS. Lo que
+   protege los datos es RLS en la base, no que el código esté oculto.
+2. **Hacerlo privado apagaría la app.** GitHub Pages en un repositorio privado
+   es del plan Pro; el plan gratis solo publica desde repositorios públicos.
+
+Se auditó el historial completo de git: nunca se commiteó un secreto, ni un
+`.env`, ni una llave, ni un respaldo de la base.
+
 ### Lo que NUNCA entra a git
 
 Este repositorio es **público**. En `.gitignore` y por buenas razones:
@@ -346,7 +359,7 @@ pasa por un chat ni por el código: se copia directo del panel a GitHub.
 
 ## 11. Pruebas
 
-18 archivos, **415 revisiones**. Abren la app de verdad en un navegador: no
+18 archivos, **421 revisiones**. Abren la app de verdad en un navegador: no
 prueban funciones sueltas, prueban lo que ve una persona.
 
 ```bash
@@ -451,7 +464,6 @@ fps.
 - Bajar y descomprimir los 3,5 MB del atlas 3D bloquea la pantalla en tandas de
   cerca de un segundo al abrir Cuerpo por primera vez. Es lo que queda por
   optimizar ahí.
-- `ver_mi_racha` existe en la base y la app no la llama. O se usa o se borra.
 - El índice `amigos_amigo` figura como no usado: con 2 filas Postgres no lo
   mira. **No lo borres**, sirve cuando la tabla crezca.
 - La protección contra contraseñas filtradas **no se puede encender**: es del
@@ -459,12 +471,17 @@ fps.
   caracteres sin exigir tipos de carácter, que es lo que recomienda NIST
   SP 800-63B: el largo pesa más que la mezcla, y las reglas de composición
   empeoran las contraseñas porque la gente responde de forma predecible.
-- **"Confirmar correo electrónico" está apagado.** Alguien puede registrarse
-  con un correo que no es suyo. Encenderlo es gratis, pero cambia el flujo de
-  registro (hay que avisar "revisa tu correo" antes de poder entrar) y la app
-  todavía no lo muestra. Decisión pendiente de Joel.
+- **"Confirmar correo electrónico" está apagado, y no se puede encender
+  todavía.** La app sí sabe manejarlo (`NUBE.registrar` detecta que Supabase
+  devolvió usuario sin sesión y muestra "te mandamos un correo"), pero el
+  límite de envío del proyecto es de **2 correos por hora**. Con eso, el
+  tercero que intente registrarse en una hora no recibe nada y no puede
+  entrar. Para encenderlo hay que configurar antes un SMTP propio; hay
+  servicios con plan gratis que alcanzan de sobra para este volumen.
 - La pantalla de amigos todavía no muestra la frescura del dato, aunque la base
   ya la entrega (`mis_amigos` devuelve `visto`). Quedó en espera a pedido.
+- `ver_mi_racha` ya no está sin usar: la llama el interruptor "Ocultar mi
+  racha" de Ajustes.
 
 ---
 

@@ -5,7 +5,7 @@
   "que_es": "App web de entrenamiento: visor 3D de ejercicios, atlas muscular, comida, agua, sueno, rachas y amigos.",
   "para_quien": "Cualquier persona, no un usuario unico. No asume cuerpo ni genero.",
   "idioma": "es",
-  "version": "2026-12-24.8",
+  "version": "2026-12-25.1",
   "revisado": "2026-12-24"
  },
  "coordenadas": {
@@ -247,7 +247,9 @@
   ],
   "xss": "Texto escrito por personas pasa por esc() de js/ui/escapa.js antes de entrar a HTML. Lo vigila pruebas/seguridad.mjs.",
   "respaldos": "Diarios, cifrados con AES-256-CBC, 90 dias de retencion, en artefactos de GitHub Actions.",
-  "politica_de_contrasenas": "Minimo 12 caracteres, sin exigir tipos de caracter (NIST SP 800-63B: el largo pesa mas que la mezcla). La proteccion contra contrasenas filtradas es del plan Pro y no se puede encender gratis."
+  "politica_de_contrasenas": "Minimo 12 caracteres, sin exigir tipos de caracter (NIST SP 800-63B: el largo pesa mas que la mezcla). La proteccion contra contrasenas filtradas es del plan Pro y no se puede encender gratis.",
+  "repositorio_publico": "A proposito. Privado no esconde nada (una app web entrega su codigo a cada navegador) y apagaria GitHub Pages, que en el plan gratis solo publica desde repositorios publicos. Historial auditado: nunca se commiteo un secreto.",
+  "confirmar_correo": "Apagado y no se puede encender todavia: el limite de envio del proyecto es 2 correos/hora. La app si sabe manejarlo. Hace falta un SMTP propio primero."
  },
  "reglas_del_proyecto": [
   "No agregar paso de compilacion.",
@@ -319,7 +321,7 @@
  ],
  "pruebas": {
   "como": "Abren la app de verdad en un navegador. No prueban funciones sueltas.",
-  "revisiones": 415,
+  "revisiones": 421,
   "archivos": [
    "ajustes.mjs",
    "cache.mjs",
@@ -342,10 +344,9 @@
  },
  "pendientes": [
   "Mostrar en Amigos la frescura del dato (la base ya devuelve 'visto'); en espera a pedido.",
-  "Decidir si se enciende 'Confirmar correo electronico' en Supabase: es gratis y evita que alguien se registre con un correo ajeno, pero cambia el flujo de registro y la app no lo muestra todavia.",
+  "Configurar un SMTP propio en Supabase para poder exigir confirmacion de correo (hoy el limite es 2 correos/hora).",
   "js/motor3d/visor.js pasa de 1.300 lineas: partirlo cuando toque crecer.",
   "Bajar y descomprimir los 3,5 MB del atlas bloquea en tandas al abrir Cuerpo la primera vez.",
-  "ver_mi_racha existe en la base y la app no la llama: usarla o borrarla.",
   "No hay medicion de uso, ni canal de reclamos, ni revision de accesibilidad, ni textos legales.",
   "Nadie ha medido en un Android de gama baja."
  ]

@@ -116,6 +116,8 @@ de `perfiles`, cuyo `id` es el de `auth.users`. Las demás apuntan con `usuario`
 - **Los scripts de prueba viven en `pruebas/`**, no en `/tmp`: fuera del repositorio `import 'playwright'` no resuelve.
 - **El entorno de pruebas pinta por software.** No midas fps ahí; mide costo de CPU por cuadro.
 - **La protección contra contraseñas filtradas de Supabase es del plan Pro.** No la busques: no se puede encender gratis. La política quedó en mínimo 12 caracteres sin exigir tipos de carácter, siguiendo NIST SP 800-63B.
+- **No enciendas "Confirmar correo electrónico" en Supabase.** El límite de envío del proyecto es de 2 correos por hora: el tercero que se registre en una hora queda fuera. Primero hay que configurar un SMTP propio.
+- **El repositorio es público a propósito.** Privado no esconde nada (una app web entrega su código a cada navegador) y además apagaría GitHub Pages, que en el plan gratis solo publica desde repositorios públicos.
 
 ---
 

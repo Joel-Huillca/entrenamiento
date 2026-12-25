@@ -331,6 +331,46 @@ function cierraSesion(sb){
   try{celebra("No pude guardar en la nube","Si sales igual, lo de hoy se queda en este tel\u00e9fono hasta que vuelvas a entrar con internet.","\u26a0\ufe0f")}catch(e){}
  });
 }
+/* ---------- que mis amigos vean (o no) mi racha ----------
+   La base tenia la columna 'publico' y la funcion ver_mi_racha desde el
+   principio, y las politicas la respetaban, pero no habia ni un boton: todo
+   el mundo quedaba visible sin haberlo elegido. Un control de privacidad que
+   existe en la base y no en la pantalla no existe.
+
+   En su propio IIFE y no dentro de pintaCuenta porque pintaCuenta se llama
+   cinco veces, y cada llamada volveria a enganchar el mismo boton. */
+var RACHAPUB=(function(){
+ var b=document.getElementById("racB"),
+     t=document.getElementById("racT"),
+     nota=document.getElementById("racN");
+ if(!b)return {pinta:function(){}};
+ function visible(){ return LSget("g.racpub")!=="0" }   /* por defecto, si */
+ function pinta(){
+  var hay=!!(window.NUBE&&NUBE.hay());
+  b.hidden=!hay; if(nota)nota.hidden=!hay;             /* sin cuenta no aplica */
+  var v=visible();
+  b.setAttribute("aria-pressed",v?"true":"false");
+  b.classList.toggle("on",v);
+  t.textContent=v?"Ocultar mi racha":"Mostrar mi racha";
+ }
+ b.addEventListener("click",function(){
+  if(b.disabled)return;
+  var quiero=!visible();
+  b.disabled=true;
+  LSset("g.racpub",quiero?"1":"0");   /* se nota al toque, aunque la nube tarde */
+  pinta();
+  NUBE.rpc("ver_mi_racha",{permitir:quiero}).then(function(){
+   b.disabled=false;
+  },function(){
+   /* si la nube no contesta se deshace: mentir sobre un ajuste de privacidad
+      es peor que no tenerlo */
+   LSset("g.racpub",quiero?"0":"1"); pinta(); b.disabled=false;
+   try{celebra("No pude guardar ese ajuste","Qued\u00f3 como estaba. Revisa tu conexi\u00f3n y vuelve a intentarlo.","\u26a0\ufe0f")}catch(e){}
+  });
+ });
+ return {pinta:pinta};
+})();
+
 function pintaCuenta(){
  var box=document.getElementById("cuentaBox");if(!box)return;
  var n=usuarioNom(),f=fotoParaSubir(), ini=iniDe(n);
@@ -338,6 +378,7 @@ function pintaCuenta(){
   +'<div class="dt"><b>'+esc(n||"Entraste sin cuenta")+'</b><span>'+esc(n?(LSget("g.via")==="google"?"Entraste con Google":(LSget("g.cuenta")||"Entraste con tu correo")):"Tus datos solo est\u00e1n en este tel\u00e9fono")+'</span></div>'
   +(n?'<button type="button" id="salirB">Salir</button>':'<button type="button" id="entrarB">Entrar</button>');
  try{ponFoto(box.querySelector(".av"),fotoParaSubir(),ini)}catch(e){}
+ try{RACHAPUB.pinta()}catch(e){}
  var sn=document.getElementById("salirN");
  if(sn){
   sn.hidden=!n;

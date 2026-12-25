@@ -317,6 +317,14 @@
  </button>
  <p class="n">El bot&oacute;n redondo de abajo a la derecha.</p>
 
+ <!-- Quien entrena decide si sus amigos ven su racha. La base ya lo soportaba
+      (columna publico) pero no habia forma de decirlo desde la app, asi que
+      por defecto todos la veian sin que nadie lo hubiera elegido. -->
+ <button class="chico" type="button" id="racB" aria-pressed="true" hidden>
+  <span class="punto" aria-hidden="true"></span><span id="racT">Ocultar mi racha</span>
+ </button>
+ <p class="n" id="racN" hidden>Tus amigos aceptados ven tu racha y tus d&iacute;as entrenados. Tu peso y tus medidas no los ve nadie.</p>
+
  <div class="lab">Tu cuenta</div>
  <div class="cuenta" id="cuentaBox"></div>
  <p class="n" id="salirN" hidden></p>

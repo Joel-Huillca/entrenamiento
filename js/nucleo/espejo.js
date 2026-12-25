@@ -377,6 +377,10 @@ export var ESPEJO=(function(){
     if(P.nivel)pon("g.nivel",String(P.nivel));
     if(P.lugar)pon("g.lugar",P.lugar);
     if(P.dieta)pon("g.dieta",P.dieta);
+    /* si mis amigos ven mi racha: lo manda la nube, que es donde vive de
+       verdad. pon() solo lo escribe si aqui no habia nada, asi que no pisa
+       lo que la persona acaba de elegir en este telefono. */
+    if(P.publico!==undefined&&P.publico!==null)pon("g.racpub",P.publico?"1":"0");
     if(P.favoritos&&P.favoritos.length)pon("g.fav",JSON.stringify(P.favoritos));
     if(P.equipo)pon("g.equipo",JSON.stringify(P.equipo));
     /* Los ajustes SI pisan lo que haya aqui, al reves que los datos. Esto

@@ -7,4 +7,4 @@
    La segunda es que las pruebas lo usan para comprobar que un cambio llega
    al abrir y no una apertura despues. Es un archivo diminuto y sin nada
    dentro, asi que tocarlo en una prueba no puede romper nada. */
-export var VERSION = '2026-12-25.1';
+export var VERSION = '2026-12-25.2';
