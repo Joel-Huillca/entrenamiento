@@ -288,3 +288,20 @@ button.mas[hidden]{display:none}
  margin-left:6px;padding:7px 13px;border-radius:999px;font-weight:650;font-size:13px}
 .amFila.quita{background:color-mix(in srgb,var(--bad) 7%,transparent);border-radius:12px}
 .amFila.quita .dt span{color:var(--bad)}
+
+/* El destello de "quedo guardado". Un anillo que se abre y se apaga, y un
+   golpe de escala muy corto. No lleva color propio: toma el acento del tema,
+   asi que en Rosa sale rosa y en Carbon sale gris sin tocar nada aqui. */
+@keyframes destPulso{
+ 0%  {box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 42%,transparent);transform:scale(1)}
+ 34% {transform:scale(1.045)}
+ 100%{box-shadow:0 0 0 12px color-mix(in srgb,var(--acc) 0%,transparent);transform:scale(1)}
+}
+@keyframes destAnillo{
+ 0%  {box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 38%,transparent)}
+ 100%{box-shadow:0 0 0 10px color-mix(in srgb,var(--acc) 0%,transparent)}
+}
+.dest{animation:destPulso .52s cubic-bezier(.3,1,.4,1)}
+/* en una caja de texto ancha el golpe de escala se ve tambaleante */
+input.dest,select.dest,textarea.dest{animation:destAnillo .52s ease-out}
+@media (prefers-reduced-motion:reduce){.dest{animation:none}}

@@ -52,6 +52,10 @@ export function sinMus(){
 }
 export function showMus(k){
  var m=MB[k]||XMUS[k]; if(!m)return;
+ /* Tocar el que ya esta encendido lo apaga. Antes se podia elegir pero no
+    deselegir, y de paso esta es la forma natural de volver a ver el barrido
+    sin agregar ningun boton. */
+ if(CURM===k){sinMus();barrido(true);return}
  var all=mchips.querySelectorAll("button");
  for(var i=0;i<all.length;i++)all[i].setAttribute("aria-pressed",all[i].dataset.k===k?"true":"false");
  CURM=k; anLight("anStage",[k],true); a3deChip(k);
@@ -113,16 +117,23 @@ function pinchZoom(host){
 /* El escaner de entrada: un aro de luz que baja encendiendo los musculos.
    Lo hace el visor (A3.escaner); aqui solo se dispara y se corta en cuanto
    la persona toca, porque si ya esta tocando ya entendio la invitacion. */
-function barrido(){
+function barrido(forzar){
  if(!window.A3||!A3.ready||!A3.escaner)return;
+ /* Saltar a Hoy y volver no tiene por que repetir la animacion: a los pocos
+    segundos ya cansa. Apagar el musculo a proposito si la repite, porque ahi
+    la persona la esta pidiendo. */
+ if(!forzar&&barrido.ultimo&&Date.now()-barrido.ultimo<20000)return;
  /* Se espera a que el cuerpo termine de fundirse. Si arrancara antes, la
     fundida por tandas estaria escondiendo mallas mientras el escaner las
     enciende, y ademas el escaner correria con 1281 llamadas de dibujo. */
  if(A3._fundiendo||!A3.fusiones.length){
   if(barrido.intentos===undefined)barrido.intentos=0;
-  if(barrido.intentos++<40){setTimeout(barrido,120);return}
+  /* el reintento pasa forzar: si volviera a pasar por el guardia de arriba
+     se bloquearia a si mismo y el barrido no saldria nunca */
+  if(barrido.intentos++<40){setTimeout(function(){barrido(true)},120);return}
  }
  barrido.intentos=0;
+ barrido.ultimo=Date.now();   /* se marca recien cuando de verdad arranca */
  var w=document.querySelector(".a3wrap.a3cu");
  if(w){
   w.classList.add("escaneando");

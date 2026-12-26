@@ -16,6 +16,12 @@ import { abre, BASE, esperaA, informe, entraSinCuenta, vaA, espera } from './com
 
 const r = informe('Cuerpo');
 const { nav, pg, errores } = await abre({ ancho: 390, alto: 780 });
+/* cuenta cuantas veces corre el barrido, para poder afirmar que se repite
+   cuando toca y que no se repite cuando no toca */
+await pg.addInitScript(() => { window.__esc = 0; const f = () => {
+  if (window.A3 && A3.escaner && !A3.escaner.__p) { const o = A3.escaner;
+    A3.escaner = function () { window.__esc++; return o.apply(this, arguments) }; A3.escaner.__p = 1;
+  } else setTimeout(f, 120); }; f(); });
 
 const mira = (sel) => pg.evaluate((s) => {
   const cv = document.querySelector(s);
@@ -116,6 +122,28 @@ try {
   r.revisa('en Mover el lienzo llena su caja',
     mv && mv.lienzo[0] === mv.host[0] && mv.lienzo[1] === mv.host[1],
     mv && (mv.lienzo.join('x') + ' vs ' + mv.host.join('x')));
+
+  /* El barrido es el estado "no hay nada elegido": invita a tocar. Saltar de
+     pestana y volver no tiene por que repetirlo, pero apagar el musculo a
+     proposito si, porque ahi la persona lo esta pidiendo. Y se podia elegir
+     un musculo pero no deselegirlo, contra la regla de que todo lo que se
+     agrega se tiene que poder quitar. */
+  const chip = () => pg.evaluate(() => {
+    const b = document.querySelector('#mchips button');
+    return b ? { on: b.getAttribute('aria-pressed'), tag: document.getElementById('anTag').textContent } : null;
+  });
+  const toca = () => pg.evaluate(() => document.querySelector('#mchips button').click());
+
+  const c0 = await chip();
+  r.revisa('al entrar no hay ningun musculo encendido', c0 && c0.on === 'false', c0 && c0.on);
+  await toca(); await espera(700);
+  const c1 = await chip();
+  r.revisa('tocar el musculo lo enciende', c1 && c1.on === 'true' && c1.tag !== 'Toca un músculo', c1 && c1.tag);
+  await toca(); await espera(900);
+  const c2 = await chip();
+  r.revisa('volver a tocarlo lo apaga', c2 && c2.on === 'false' && c2.tag === 'Toca un músculo', c2 && c2.tag);
+  r.revisa('apagarlo vuelve a lanzar el barrido',
+    await pg.evaluate(() => window.__esc >= 2), 'barridos=' + await pg.evaluate(() => window.__esc));
 
   r.revisa('sin errores de javascript', errores.length === 0, errores.slice(0, 2).join(' | '));
 } catch (e) {

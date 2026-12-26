@@ -42,6 +42,12 @@ escucha("entro", function(){
  try{pintaUsuario()}catch(e){}
  try{pintaCuenta()}catch(e){}
 });
+/* Lo mismo cuando los datos bajan de la nube: la foto y el nombre llegan
+   despues de que la cabecera se pinto. */
+escucha("perfil", function(){
+ try{pintaUsuario()}catch(e){}
+ try{pintaCuenta()}catch(e){}
+});
 
 (function(){
  var sh=document.getElementById("sheet"),op=document.getElementById("thOpts"),nm=document.getElementById("nmIn");

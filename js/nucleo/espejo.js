@@ -5,6 +5,7 @@
    funcionando entera y sin internet. */
 import { LSget, LSset, PERFILES, perfilActual } from './almacen.js';
 import { today, dayAgo } from './fechas.js';
+import { avisa } from './eventos.js';
 
 /* ============================================================
    ESPEJO — lo que anotas aquí sube a tu cuenta, y al entrar en
@@ -429,6 +430,11 @@ export var ESPEJO=(function(){
    }
    bajando=false;
    estado.ultima=Date.now();estado.error="";avisa();
+   /* Aviso aparte para la interfaz: al entrar en un telefono nuevo, el
+      nombre y la foto llegan aqui, despues de que la cabecera ya se pinto.
+      Sin este aviso quedaban las iniciales hasta la siguiente carga, y por
+      eso parecia que la foto "tardaba" o que habia que borrar la cache. */
+   try{avisa("perfil")}catch(e){}
    return nuevos;
   }).catch(function(er){
    bajando=false;

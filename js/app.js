@@ -69,6 +69,7 @@ import { pintaProgreso, pintaSueno, sueDia, ponSueDia, conectaSueno, pesoHist,
          alCambiarPeso } from './pantallas/progreso.js';
 import { iniciales, iniDe, ponFoto } from './ui/foto.js';
 import { celebra, conSonido } from './ui/avisos.js';
+import { enganchaDestellos } from './ui/destello.js';
 /* Quien usa la app y lo que se calcula con eso. Sin DOM. */
 import { misEj, guardaMis, ONB, guardaOnb, recargaOnb, metaProt, esMujer, edadUso, avisoEdad, nivelSugerido, usuarioNom,
          LUGAR, NIVEL, JAULA, ponLugar, ponNivel, ponJaula } from './nucleo/persona.js';
@@ -452,6 +453,9 @@ escucha("datos", function(){
 });
 
 /* ---------- arranque ---------- */
+/* Casi todo en esta app se guarda solo. Sin una senal visual, guardado y no
+   guardado se ven igual y la gente vuelve a tocar por las dudas. */
+try{enganchaDestellos()}catch(e){}
 arrancaEstilo();
 function redraw(){vB.draw()}
 styleRow(document.getElementById("stB"),redraw);

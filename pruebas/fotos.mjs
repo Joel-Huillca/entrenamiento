@@ -59,6 +59,30 @@ try {
   });
   r.revisa('si la foto no carga, se queda el enlace', /no-existe-esta-foto/.test(d2), `(${d2.slice(0, 40)})`);
 
+  /* Al entrar en un telefono nuevo, el nombre y la foto llegan de la nube
+     despues de que la cabecera ya se pinto. Sin un aviso que la repinte
+     quedaban las iniciales hasta la siguiente carga, y parecia que la foto
+     tardaba o que habia que borrar la cache. */
+  const px = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+  /* se deja la cabecera como esta recien cargada, sin foto: asi se mide la
+     regla (el aviso la repinta) y no el estado en que quedo la prueba */
+  const antes = await pg.evaluate(() => {
+    const m = document.querySelector('.brand .mk');
+    m.style.backgroundImage = ''; m.classList.remove('ph'); m.textContent = 'JH';
+    return m.style.backgroundImage;
+  });
+  r.revisa('se parte sin foto en la cabecera', !antes, antes);
+  await pg.evaluate(async (d) => {
+    const k = Object.keys(localStorage).find(x => x.endsWith('g.foto')) ||
+      Object.keys(localStorage).find(x => x.endsWith('g.user')).replace(/g\.user$/, 'g.foto');
+    localStorage.setItem(k, d);
+    const ev = await import('./js/nucleo/eventos.js');
+    ev.avisa('perfil');
+  }, px);
+  await espera(600);
+  const desp = await pg.evaluate(() => document.querySelector('.brand .mk').style.backgroundImage);
+  r.revisa('cuando baja el perfil la foto aparece sola', /data:image/.test(desp), desp.slice(0, 28));
+
   r.revisa('sin errores de javascript', errores.length === 0, errores.slice(0, 2).join(' | '));
 } finally {
   await nav.close();
