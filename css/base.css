@@ -26,7 +26,7 @@
 .top .sub{font-size:11.5px;color:var(--mut);margin-top:1px}
 .streak{flex:0 0 auto;text-align:right;border:none;background:none;padding:4px 2px;font-family:inherit;cursor:pointer}
 .streak:active{opacity:.6}
-.streak b{display:block;font-size:22px;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1}
+.streak b{display:block;font-size:22px;color:var(--accTx);font-variant-numeric:tabular-nums;line-height:1}
 .streak span{font-size:11px;color:var(--mut)}
 .top .brand{position:absolute;left:0;top:0;width:38px;height:38px;gap:0;padding:0;margin:0;border:none}
 .top .brand .nm,.top .brand .tg{display:none}
@@ -46,7 +46,7 @@
    background-size, y la foto volvia a su tamano natural, de la que solo
    se alcanzaba a ver un trocito dentro del circulo. */
 .top .brand .mk{border-radius:50%;box-shadow:none;letter-spacing:.01em;
- background-color:color-mix(in srgb,var(--acc) 15%,var(--card));color:var(--acc)}
+ background-color:color-mix(in srgb,var(--acc) 15%,var(--card));color:var(--accTx)}
 .top .brand .mk.ph{color:transparent;background-color:var(--card2);
  background-size:cover;background-position:center;background-repeat:no-repeat}
  /* el engranaje va fijo arriba a la derecha: la racha le deja su lugar */
@@ -126,13 +126,13 @@ html.fondo.rosa .top::before{background:rgba(253,244,248,.72)}
 .cmrow{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;
  background:var(--card2);border:1px solid var(--line);margin-bottom:7px}
 .cmrow b{flex:1;font-size:14px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cmrow span{font-size:14px;font-weight:750;color:var(--acc);font-variant-numeric:tabular-nums}
+.cmrow span{font-size:14px;font-weight:750;color:var(--accTx);font-variant-numeric:tabular-nums}
 .cmrow em{font-style:normal;font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
 .cmrow button{flex:0 0 30px;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);
  background:var(--card);color:var(--mut);font-size:13px;line-height:1;padding:0}
 .cmrow button:active{background:var(--bad);border-color:var(--bad);color:#fff}
 .dring{cursor:pointer}
-.minilink{border:none;background:none;color:var(--acc);font-size:12.5px;font-weight:700;padding:0;text-decoration:underline}
+.minilink{border:none;background:none;color:var(--accTx);font-size:12.5px;font-weight:700;padding:0;text-decoration:underline}
 .graf .b.edit i{outline:2px solid var(--acc);outline-offset:2px}
 .graf .b{cursor:pointer}
 .cuenta{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:14px;
@@ -180,7 +180,7 @@ html.fondo.rosa .top::before{background:rgba(253,244,248,.72)}
 .racha{padding:15px 16px 16px;margin-bottom:13px}
 .rtop{display:flex;align-items:baseline;gap:9px;margin-bottom:13px}
 .rtop .f{font-size:24px;line-height:1}
-.rtop b{font-size:27px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+.rtop b{font-size:27px;font-weight:800;color:var(--accTx);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
 .rtop i{font-style:normal;font-size:13.5px;color:var(--mut);font-weight:600}
 .rtop em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);font-weight:650}
 .rnav{display:flex;align-items:center;justify-content:space-between;margin:2px 0 11px}
@@ -194,7 +194,7 @@ html.fondo.rosa .top::before{background:rgba(253,244,248,.72)}
 .rcal span{font-size:9.5px;color:var(--mut);text-align:center;font-weight:700;padding-bottom:2px}
 .rtop .f.apag{filter:grayscale(1);opacity:.3}
 .rcal i{aspect-ratio:1;border-radius:7px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;color:var(--mut);font-weight:650;font-variant-numeric:tabular-nums}
-.rcal i.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)D04}
+.rcal i.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .rcal i.hoy{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--acc)}
 .rcal i.off{opacity:.3}
 /* Dos vistas del mismo calendario. Cuidado se pinta con un solo color en
@@ -218,7 +218,7 @@ html.fondo.rosa .top::before{background:rgba(253,244,248,.72)}
 .calsw button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .rcal i.c1{background:color-mix(in srgb,var(--acc) 20%,var(--card2));border-color:color-mix(in srgb,var(--acc) 30%,var(--line))}
 .rcal i.c2{background:color-mix(in srgb,var(--acc) 48%,var(--card2));border-color:color-mix(in srgb,var(--acc) 56%,var(--line));color:var(--txt)}
-.rcal i.c3{background:var(--acc);border-color:var(--acc);color:var(--onacc)D04;font-weight:750}
+.rcal i.c3{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:750}
 .calleg{display:flex;align-items:center;gap:6px;margin:10px 2px 0;font-size:10.5px;color:var(--mut);flex-wrap:wrap}
 .calleg i{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid var(--line);background:var(--card2)}
 .hoy3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:12px 0 2px}
@@ -244,20 +244,20 @@ html.fondo.rosa .top::before{background:rgba(253,244,248,.72)}
 .chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:0 0 auto;min-width:46px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:13.5px;font-weight:650}
-.chips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--onacc)D04}
+.chips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .chips button.ok{border-color:#2A5E42;color:var(--ok)}
-.chips button[aria-pressed="true"].ok{background:var(--acc);color:var(--onacc)D04;border-color:var(--acc)}
+.chips button[aria-pressed="true"].ok{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .sesh{display:flex;align-items:center;gap:12px;padding:15px 16px;margin-bottom:12px}
 .sesh .ring{flex:0 0 46px;height:46px;position:relative}
 .sesh .ring svg{transform:rotate(-90deg)}
-.sesh .ring i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12.5px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
+.sesh .ring i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12.5px;font-weight:800;color:var(--accTx);font-variant-numeric:tabular-nums}
 .sesh h2{font-size:18px}
 .sesh .s{font-size:12.5px;color:var(--mut);margin-top:2px}
 .ex{margin-bottom:11px;overflow:hidden}
 .exh{display:flex;align-items:flex-start;gap:11px;padding:14px 15px 11px}
 .exh .nm{flex:1;min-width:0}
 .exh .nm b{display:block;font-size:15.5px;font-weight:650;line-height:1.25}
-.exh .nm span{display:block;font-size:12.5px;color:var(--acc);font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+.exh .nm span{display:block;font-size:12.5px;color:var(--accTx);font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
 .ver{flex:0 0 auto;padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-size:12px;font-weight:650;color:var(--mut)}
 .last{padding:0 15px 10px;font-size:12.5px;color:var(--mut)}
 .last b{color:var(--txt);font-weight:650}
@@ -267,7 +267,7 @@ html.fondo.rosa .top::before{background:rgba(253,244,248,.72)}
 .wt .u{font-size:13px;color:var(--mut);flex:0 0 auto}
 .sets{display:flex;gap:8px;padding:0 15px 15px;flex-wrap:wrap}
 .sets button{flex:1;min-width:52px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--mut);font-size:14px;font-weight:700}
-.sets button.done{background:var(--acc);border-color:var(--acc);color:var(--onacc)D04}
+.sets button.done{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .up{margin:0 15px 14px;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--ok) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--ok) 42%,var(--bg));color:var(--ok);font-size:13px;font-weight:650}
 .restday{padding:26px 18px;text-align:center}
 .restday .big{font-size:30px;margin-bottom:8px}
@@ -280,7 +280,7 @@ html.fondo.rosa .top::before{background:rgba(253,244,248,.72)}
 .remrow input{flex:0 0 auto;padding:10px 12px;border-radius:11px;border:1px solid var(--line);
  background:var(--bg2);color:var(--txt);font-size:15px;font-variant-numeric:tabular-nums}
 .remrow button{flex:1;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));background:color-mix(in srgb,var(--acc) 13%,var(--bg));
- color:var(--acc);font-size:13.5px;font-weight:700}
+ color:var(--accTx);font-size:13.5px;font-weight:700}
 .remnote{margin:11px 0 0;font-size:12.5px;color:var(--mut);line-height:1.5}
 
 /* Dia con algo anotado pero sin meta cumplida. Antes quedaba igual que un dia

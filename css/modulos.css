@@ -2,35 +2,35 @@
    Comida, proteina, agua y las fichas de cada alimento. */
 
 .prot{padding:18px 16px 16px;text-align:center}
-.prot .big{font-size:40px;font-weight:750;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1}
+.prot .big{font-size:40px;font-weight:750;color:var(--accTx);font-variant-numeric:tabular-nums;line-height:1}
 .prot .of{font-size:13.5px;color:var(--mut);margin-top:4px}
 .bar{height:11px;border-radius:99px;background:var(--card2);margin:14px 0 4px;overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#C97E2A,#F2A33C);border-radius:99px;transition:width .25s}
 .qa{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 16px}
 .qa button{flex:1 1 calc(50% - 4px);padding:11px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:13px;font-weight:650;text-align:center;line-height:1.3}
-.qa button i{display:block;font-style:normal;color:var(--acc);font-size:11.5px;font-weight:700;margin-top:2px}
+.qa button i{display:block;font-style:normal;color:var(--accTx);font-size:11.5px;font-weight:700;margin-top:2px}
 .qa .clr{flex:1 1 100%;color:var(--mut);background:none;border-style:dashed;font-weight:600}
 .cre{display:flex;gap:13px;padding:15px 16px}
-.cre .n{flex:0 0 54px;height:54px;border-radius:13px;background:color-mix(in srgb,var(--acc) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;text-align:center;line-height:1.1}
+.cre .n{flex:0 0 54px;height:54px;border-radius:13px;background:color-mix(in srgb,var(--acc) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));color:var(--accTx);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;text-align:center;line-height:1.1}
 .cre div b{display:block;font-size:15px;margin-bottom:4px}
 .cre div p{margin:0;font-size:13.5px;color:var(--mut);line-height:1.5}
-.hh{padding:15px 16px 2px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:750}
+.hh{padding:15px 16px 2px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accTx);font-weight:750}
 .dl{padding:2px 16px 15px}
 .dl .d{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
 .dl .d:last-child{border-bottom:none}
-.dl .d b{flex:0 0 26px;font-size:12px;color:var(--acc);font-weight:800;padding-top:3px}
+.dl .d b{flex:0 0 26px;font-size:12px;color:var(--accTx);font-weight:800;padding-top:3px}
 .dl .d span{flex:1;font-size:14px;line-height:1.45}
-.dl .d i{font-style:normal;color:var(--acc);font-weight:650;font-size:12.5px;white-space:nowrap}
+.dl .d i{font-style:normal;color:var(--accTx);font-weight:650;font-size:12.5px;white-space:nowrap}
 .blk{padding:16px}
 .blk p{margin:0 0 10px;font-size:14px;line-height:1.55}
 .blk p:last-child{margin-bottom:0}
-.blk p strong{color:var(--acc);font-weight:650}
+.blk p strong{color:var(--accTx);font-weight:650}
 
 .dia{padding:15px 16px 16px;display:flex;gap:14px;align-items:center}
 .dring{flex:0 0 84px;position:relative;width:84px;height:84px}
 .dring svg{transform:rotate(-90deg)}
 .dring i{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal}
-.dring i b{font-size:21px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1}
+.dring i b{font-size:21px;font-weight:800;color:var(--accTx);font-variant-numeric:tabular-nums;line-height:1}
 .dring i span{font-size:10px;color:var(--mut);font-weight:650;margin-top:1px}
 .dside{flex:1;min-width:0}
 .dside h3{font-size:13.5px;font-weight:700;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
@@ -44,11 +44,11 @@
 .fc svg{width:74px;height:74px;display:block;margin:0 auto 8px}
 .fc .nm{display:flex;align-items:baseline;gap:7px;justify-content:center;margin-bottom:9px}
 .fc .nm b{font-size:16px;font-weight:750;letter-spacing:-.01em}
-.fc .nm span{font-size:12.5px;color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}
+.fc .nm span{font-size:12.5px;color:var(--accTx);font-weight:700;font-variant-numeric:tabular-nums}
 .fc p{margin:0;font-size:13px;line-height:1.48;color:var(--mut);flex:1}
 .fc p b{color:var(--txt);font-weight:700}
 .fc cite{display:block;font-style:normal;font-size:10.5px;color:var(--mut);opacity:.7;margin-top:7px;letter-spacing:.02em}
-.fc .add{margin-top:11px;padding:11px;border-radius:12px;border:none;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--acc);font-size:14px;font-weight:750}
+.fc .add{margin-top:11px;padding:11px;border-radius:12px;border:none;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--accTx);font-size:14px;font-weight:750}
 .fc .add.hecho{background:var(--acc);color:var(--onacc)}
 .seg2{display:flex;gap:6px;padding:4px;background:var(--card2);border:1px solid var(--line);border-radius:13px;margin-bottom:13px}
 .seg2 button{flex:1;padding:9px;border-radius:10px;border:none;background:none;color:var(--mut);font-size:13.5px;font-weight:700}
@@ -72,7 +72,8 @@
 .gpt{text-align:left;font-family:inherit;border:1px solid var(--line);background:var(--card2);
  border-radius:13px;padding:11px 12px;color:var(--txt);cursor:pointer;display:block;
  -webkit-tap-highlight-color:transparent;transition:background .18s ease}
-.gpt b{display:block;font-size:12.5px;font-weight:750;line-height:1.3;color:var(--acc)}
+.gpt b{display:block;font-size:12.5px;font-weight:750;line-height:1.3;
+ color:var(--accTx)}
 .guia .pq em{font-style:normal;opacity:.72}
 .gpt span{display:none;margin-top:7px;font-size:12.5px;line-height:1.5;color:var(--mut)}
 .gpt span b{display:inline;font-size:inherit;color:var(--txt)}
@@ -113,7 +114,7 @@
 .podio .bdg{width:19px;height:19px;fill:var(--mut)}
 .podio .bdg.b1{fill:var(--acc);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--acc) 55%,transparent))}
 .podio .av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
- font:800 14px/1 inherit;background:color-mix(in srgb,var(--acc) 15%,var(--card2));color:var(--acc);
+ font:800 14px/1 inherit;background:color-mix(in srgb,var(--acc) 15%,var(--card2));color:var(--accTx);
  border:1px solid var(--line);background-size:cover;background-position:center}
 .podio .av.ph{color:transparent;border-color:transparent}
 .podio .p.yo .av{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
@@ -127,10 +128,10 @@
 .podio .p.yo .col span{color:var(--onacc)}
 .podio .nm{font:650 11.5px/1.25 inherit;color:var(--mut);text-align:center;max-width:100%;
  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.podio .p.yo .nm{color:var(--acc);font-weight:800}
+.podio .p.yo .nm{color:var(--accTx);font-weight:800}
 .rnk{margin-top:12px;display:flex;flex-direction:column;gap:7px}
 .rnkF{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--mut)}
-.rnkF.yo{color:var(--acc);font-weight:750}
+.rnkF.yo{color:var(--accTx);font-weight:750}
 .rnkF .pos{flex:0 0 16px;text-align:right;opacity:.7}
 .rnkF .qn{flex:0 0 72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rnkF .bar{flex:1;height:7px;border-radius:99px;background:var(--card2);overflow:hidden}
@@ -170,13 +171,13 @@
 .hand svg{width:46px;height:46px;display:block;margin:0 auto 7px}
 .hand b{display:block;font-size:14px;font-weight:700}
 .hand span{display:block;font-size:12px;color:var(--mut);margin-top:3px;line-height:1.35}
-.hand em{display:block;font-style:normal;color:var(--acc);font-weight:750;font-size:12.5px;margin-top:5px;font-variant-numeric:tabular-nums}
+.hand em{display:block;font-style:normal;color:var(--accTx);font-weight:750;font-size:12.5px;margin-top:5px;font-variant-numeric:tabular-nums}
 
 .pc{padding:15px 16px 17px}
 .pc .tgt{display:flex;align-items:center;gap:9px;margin-bottom:14px}
 .pc .tgt button{width:42px;height:42px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:19px;font-weight:700}
 .pc .tgt input{flex:1;min-width:0;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);text-align:center;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
-.pc .out{padding:13px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));font-size:14.5px;line-height:1.5;color:var(--acc);font-weight:650}
+.pc .out{padding:13px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 38%,var(--bg));font-size:14.5px;line-height:1.5;color:var(--accTx);font-weight:650}
 .pc .out small{display:block;color:var(--mut);font-weight:500;font-size:12.5px;margin-top:5px}
 .inv{display:flex;gap:8px;margin-top:14px}
 .inv label{flex:1;text-align:center;font-size:11.5px;color:var(--mut)}

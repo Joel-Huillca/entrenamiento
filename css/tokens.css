@@ -25,6 +25,14 @@
  --txt:#EEF0F5;       /* texto principal */
  --mut:#98A0B0;       /* texto secundario */
  --onglass:#EEF0F5;   /* texto encima de las barras translucidas */
+ /* El acento como TEXTO, no como relleno. El acento puro esta elegido para
+    que se vea bien RELLENANDO un boton, y ahi funciona; como texto sobre una
+    superficie clara se queda corto: el naranja del tema Dia daba 2,4 de
+    contraste sobre su propio fondo suave, cuando lo comodo de leer empieza en
+    4,5. Mezclarlo un poco con el color de texto lo empuja hacia el lado
+    contrario del fondo en cada tema: oscurece en los claros y aclara en los
+    oscuros, sin cambiar el color de la marca. */
+ --accTx:color-mix(in srgb,var(--acc) 72%,var(--txt));
  --onacc:#15171D;     /* texto encima del acento. Cada tema lo define segun
                          lo claro que sea su acento: con acento oscuro
                          (Cielo, Rosa) va blanco, si no va oscuro. Estaba

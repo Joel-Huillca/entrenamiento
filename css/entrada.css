@@ -64,6 +64,11 @@ html.fondo.cielo .sets button.done,
 html.fondo.cielo .sheet .opts button[aria-pressed="true"],
 html.fondo.cielo .stylerow button[aria-pressed="true"],
 html.fondo.cielo .tb[aria-pressed="true"]{color:#F2F9FD}
+/* La lista de arriba vale para botones RELLENOS con el acento. "Anotado" deja
+   de estar relleno cuando el descanso ya se marco: se vuelve claro, y ese
+   blanco lo dejaba sin texto. Mismo caso en Rosa, que tambien es un tema
+   claro con fondo vivo. */
+html.fondo.cielo .restok.ya,html.fondo.rosa .restok.ya{color:var(--mut)}
 html.fondo .sheet{background:rgba(0,0,0,.66)}
 html.fondo .sheet .in{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.fondo .fiesta{background:rgba(6,6,9,.95)}
@@ -135,7 +140,7 @@ html.gating .intro{display:none}
 .gpick button{display:flex;align-items:center;gap:13px;width:100%;padding:16px 16px;border-radius:15px;
  border:1.5px solid var(--line);background:var(--card);color:var(--txt);font-size:15.5px;font-weight:650;text-align:left}
 .gpick button svg{flex:0 0 22px;width:22px;height:22px;stroke:var(--mut);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.gpick button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,var(--bg));color:var(--acc)}
+.gpick button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,var(--bg));color:var(--accTx)}
 .gpick button[aria-pressed="true"] svg{stroke:var(--acc)}
 .wrap3{position:relative;height:188px;margin:4px 0 2px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent)}
 .wband{position:absolute;z-index:0;left:0;right:0;top:74px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--acc) 12%,var(--bg));border:1.5px solid color-mix(in srgb,var(--acc) 34%,var(--bg));pointer-events:none}
@@ -143,7 +148,7 @@ html.gating .intro{display:none}
 .wheel::-webkit-scrollbar{display:none}
 .wheel b{display:flex;align-items:center;justify-content:center;height:40px;scroll-snap-align:center;
  font-size:17px;font-weight:650;color:var(--mut);font-variant-numeric:tabular-nums;transition:color .15s,transform .15s}
-.wheel b.sel{color:var(--acc);font-size:21px;font-weight:800}
+.wheel b.sel{color:var(--accTx);font-size:21px;font-weight:800}
 .wpad{height:74px}
 .gnums{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .gnums.uno{max-width:220px;margin-left:auto;margin-right:auto}
