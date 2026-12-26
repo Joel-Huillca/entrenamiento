@@ -333,3 +333,43 @@ input.dest,select.dest,textarea.dest{animation:destAnillo .52s ease-out}
 @media (prefers-reduced-motion:reduce){
  .sheet .grB{animation:none}.sheet .grV{transition:none}
 }
+
+/* ---- Rosa: los detalles que lo hacen suyo ----
+   Joel lo pidio de princesa y elegante, no de aviso. El limite que se puso:
+   nada de esto cambia la forma de la app ni toca los iconos de navegar, que
+   son los que ensenan donde esta uno. Solo tres gestos, los tres en sitios
+   donde el adorno no estorba a nadie. */
+
+/* 1. El numero de la racha, que es lo que mas se mira, con un brillo que lo
+      recorre despacio. El degradado se recorta contra el texto; si el
+      navegador no supiera hacerlo el numero quedaria invisible, asi que todo
+      va dentro de un @supports y sin el se ve del color de siempre. */
+@supports ((-webkit-background-clip:text) or (background-clip:text)) {
+ html.rosa .streak b{
+  background:linear-gradient(100deg,
+   var(--acc) 0%,var(--acc) 34%,var(--acc2) 46%,#F2A9CB 52%,
+   var(--acc2) 58%,var(--acc) 70%,var(--acc) 100%);
+  background-size:280% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  animation:rosaBrillo 5.5s ease-in-out infinite}
+}
+@keyframes rosaBrillo{
+ 0%,22%{background-position:100% 0}
+ 78%,100%{background-position:0 0}
+}
+
+/* 2. Esquinas mas suaves y un borde apenas lila. Lo delicado se nota mas en
+      la forma que en el color: un radio mayor y una linea mas tenue leen como
+      algo cuidado sin pintar nada de rosa encima. */
+html.rosa .card{border-radius:20px;border-color:color-mix(in srgb,var(--acc) 15%,var(--line))}
+html.rosa .sheet .in{border-radius:26px 26px 0 0}
+
+/* 3. La pestana en la que estas, con un halo rosado en vez de solo color.
+      Es el unico sitio de la barra que se toca: los dibujos no cambian. */
+html.rosa .nav button[aria-pressed="true"] svg{
+ filter:drop-shadow(0 0 7px color-mix(in srgb,var(--acc) 55%,transparent))}
+
+@media (prefers-reduced-motion:reduce){
+ html.rosa .streak b{animation:none}
+}

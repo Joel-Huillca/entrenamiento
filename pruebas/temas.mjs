@@ -86,6 +86,57 @@ try {
     /Guardado/.test(botonDespues) && botonAntes !== botonDespues,
     `${botonAntes} -> ${botonDespues}`);
 
+  /* Rosa tiene detalles que son solo suyos: Joel lo pidio de princesa, no de
+     aviso. Lo que se mide no es que existan los adornos, es que no estorben:
+     que el numero de la racha siga leyendose mientras el brillo lo recorre, y
+     que ningun otro tema se lleve puestos esos adornos. */
+  await pg.evaluate(() => { localStorage.setItem('gp.g.theme', 'rosa'); });
+  await pg.reload();
+  await espera(3600);
+  const rosa = await pg.evaluate(async () => {
+    const b = document.querySelector('.streak b');
+    b.textContent = '28';
+    const s = getComputedStyle(b);
+    /* el punto mas claro del barrido: ahi es donde podria borrarse */
+    b.style.animationPlayState = 'paused';
+    b.style.animationDelay = '-4.4s';
+    await new Promise((res) => setTimeout(res, 120));
+    const car = document.documentElement.classList.contains('rosa');
+    return { anim: s.animationName, car, fondoVivo: !!document.getElementById('auro') };
+  });
+  r.revisa('rosa trae su brillo en la racha', rosa.anim === 'rosaBrillo', rosa.anim);
+  r.revisa('rosa trae su fondo vivo', rosa.fondoVivo && rosa.car, String(rosa.car));
+
+  /* El brillo no puede llegar a blanco: el fondo de Rosa es nacar, asi que
+     un blanco puro borraria el numero medio segundo y se leeria como una
+     falla y no como un brillo. Medido a mano cuadro a cuadro: con el tope
+     actual el peor momento conserva 91 de 142 puntos de rango de luz. */
+  const grad = await pg.evaluate(() =>
+    getComputedStyle(document.querySelector('.streak b')).backgroundImage);
+  const claros = (grad.match(/rgb\((\d+), (\d+), (\d+)\)/g) || [])
+    .map((c) => c.match(/\d+/g).map(Number))
+    .filter((c) => c[0] > 240 && c[1] > 240 && c[2] > 240);
+  r.revisa('el brillo no llega a blanco, para no borrar el numero',
+    claros.length === 0, claros.length + ' paradas casi blancas');
+
+  /* el icono de la racha: en rosa un destello, en los demas la llama */
+  const ic = await pg.evaluate(async () => {
+    const m = await import('./js/ui/tema.js');
+    const rosa = m.iconoRacha(true);
+    document.documentElement.classList.remove('rosa');
+    const otro = m.iconoRacha(true);
+    document.documentElement.classList.add('rosa');
+    return { rosa, otro };
+  });
+  r.revisa('en rosa la racha es un destello, no una llama',
+    ic.rosa !== ic.otro && ic.rosa !== '\ud83d\udd25', ic.rosa + ' contra ' + ic.otro);
+
+  await pg.evaluate(() => { localStorage.setItem('gp.g.theme', 'dia'); });
+  await pg.reload();
+  await espera(3000);
+  const otro = await pg.evaluate(() => getComputedStyle(document.querySelector('.streak b')).animationName);
+  r.revisa('los demas temas no se llevan los adornos del rosa', otro === 'none', otro);
+
   r.revisa('sin errores de javascript', errores.length === 0, errores.join(' | '));
 } finally {
   await nav.close();

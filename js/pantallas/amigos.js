@@ -22,6 +22,7 @@ import { racha, mejorRacha, hist } from '../nucleo/racha.js';
 import { ONB, usuarioNom } from '../nucleo/persona.js';
 import { fotoParaSubir } from '../nucleo/espejo.js';
 import { iniciales, iniDe, ponFoto } from '../ui/foto.js';
+import { iconoRacha } from '../ui/tema.js';
 import { esc } from '../ui/escapa.js';
 import { celebra } from '../ui/avisos.js';
 import * as HOJAS from '../ui/hojas.js';
@@ -583,7 +584,7 @@ function pintaAmigos(){
  var l=AMI.lista,i,h="";
  /* Arriba, tu racha: es lo primero que uno viene a ver al abrir esto. */
  var rr=racha();
- h+='<div class="amiMi"><span class="fu">'+(rr>0?"\ud83d\udd25":"\u2744\ufe0f")+'</span>'
+ h+='<div class="amiMi"><span class="fu">'+iconoRacha(rr>0)+'</span>'
   +'<div><b>'+rr+'</b><span>'+(rr===1?"d\u00eda seguido":"d\u00edas seguidos")+'</span></div></div>';
  /* Si llegaste por un link de invitacion, no se agrega solo: se ofrece. */
  if(AMIURL){
@@ -628,7 +629,7 @@ function pintaAmigos(){
       +(q2?"dejar\u00e1s de ver su racha y \u00e9l la tuya":sub)+'</span></div>'
     +(q2?'<button type="button" class="no" data-quitar="'+a.id+'">S\u00ed, quitar</button>'
          +'<button type="button" class="noNo" data-cancelar="1">No</button>'
-        :'<div class="rch">'+(a.racha>0?"\ud83d\udd25 "+a.racha:"")+'</div>'
+        :'<div class="rch">'+(a.racha>0?iconoRacha(true)+" "+a.racha:"")+'</div>'
          +'<button type="button" class="quitaX" data-arma="'+a.id+'" '
          +'aria-label="Quitar a '+esc(a.nombre)+'">\u2212</button>')
     +'</div>';

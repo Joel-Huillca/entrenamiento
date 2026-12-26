@@ -39,6 +39,17 @@ export var THID=(function(){try{return LSget("g.theme")||"dia"}catch(e){return "
 var heroCSS=null;
 /* Las pruebas lo llaman desde el navegador, donde no pueden importar. */
 window.applyTheme=applyTheme;
+/* El emoji de la racha. Vive aqui y no en cada pantalla para que el dia que
+   otro tema quiera el suyo se cambie en un solo sitio. En Rosa es un
+   destello en vez de una llama: el tema entero es de nacar y brillos, y una
+   llama naranja ahi dentro se ve prestada de otro sitio. */
+export function iconoRacha(encendida){
+ var rosa=false;
+ try{rosa=document.documentElement.classList.contains("rosa")}catch(e){}
+ if(encendida)return rosa?"\u2728":"\ud83d\udd25";
+ return rosa?"\ud83c\udf3a":"\u2744\ufe0f";
+}
+
 export function applyTheme(id){
  var t=THEMES[id]||THEMES.noche; THID=id;
  var r=document.documentElement.style, v=t[1], i, k;
