@@ -128,9 +128,50 @@
    de una, en vez de esconder la mitad detras de un gesto que en monitor
    nadie hace. */
 @media (min-width: 1100px) {
+
+  /* En Mover y Cuerpo el contenido ocupa casi el doble que la columna, pero
+     el engranaje y la burbuja de amigos seguian colgados del borde de la
+     columna angosta y quedaban flotando en medio de la nada, lejos de todo.
+     Aqui se cuelgan del borde del contenido ancho, que es lo que se ve. */
+  body[data-pan="mover"] .top .brand .cog,
+  body[data-pan="cuerpo"] .top .brand .cog,
+  body[data-pan="mover"] .fabAmi,
+  body[data-pan="cuerpo"] .fabAmi {
+    right: calc(50% - var(--ancho3d) / 2 - 14px);
+  }
+
+  /* La lista de ejercicios se limita a 22vh porque en el telefono comparte
+     alto con el visor. En escritorio el visor esta en la OTRA columna, asi
+     que ese tope dejaba cuatro filas y media y media fila cortada, con
+     cuatrocientos pixeles vacios debajo. */
+  #p-mover.pane.on .grid,
+  #p-cuerpo.pane.on .grid {
+    max-height: calc(100vh - 400px);
+  }
+
   #p-cuerpo.pane.on > .chips {
     flex-wrap: wrap;
     overflow: visible;
     row-gap: 7px;
   }
+}
+
+@media (min-width: 1000px) {
+  /* Tiras que en el telefono se pasan con el dedo. Con un raton no hay dedo:
+     hay que arrastrar una barra escondida o girar la rueda con Shift, que
+     casi nadie sabe que existe. En pantalla grande sobra alto, asi que se
+     envuelven y se ven todas de una vez. La de comida son diecisiete
+     tarjetas: con raton eran casi cinco mil pixeles de arrastre. */
+  .fcar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    padding-bottom: 4px;
+  }
+  .fcar .fc {
+    flex: 0 0 calc(50% - 6px);
+    max-width: none;
+    scroll-snap-align: none;
+  }
+  .gchips { flex-wrap: wrap; overflow-x: visible; }
 }

@@ -296,6 +296,11 @@ function go(t){ if(t==="jaula"){try{pintaProgreso()}catch(e){}try{cargaAmigos()}
  if(t==="mover"||t==="cuerpo"){try{window.__muestraCtrl&&window.__muestraCtrl()}catch(e){}}
  
  ponPestana(t);
+ /* Deja el nombre de la pantalla en el body. El css lo necesita: en pantalla
+    grande Mover y Cuerpo ocupan el doble de ancho que las demas, y lo que va
+    fijo (el engranaje, la burbuja) tiene que colgarse de ese borde y no del
+    de la columna angosta. */
+ try{document.body.dataset.pan=t}catch(e){}
  var ps=document.querySelectorAll(".pane");
  for(var i=0;i<ps.length;i++)ps[i].classList.toggle("on",ps[i].id==="p-"+t);
  var bs=nav.querySelectorAll("button");
