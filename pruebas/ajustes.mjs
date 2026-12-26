@@ -28,6 +28,28 @@ const DOBLE = () => {
 const srv = levantaServidor();
 await espera(1600);
 const { nav, pg, errores } = await abre();
+/* Ajustes ahora son cinco grupos cerrados. Esta prueba mide el comportamiento
+   de los ajustes, no el del acordeon, asi que los abre todos antes de medir.
+   Primero toca cada cabecera una por una, porque al abrir es cuando se vuelve
+   a medir el recorte de las notas largas, y recien despues los deja todos
+   abiertos a la vez para poder ver cualquiera. */
+async function abreGrupos(pg) {
+  const n = await pg.evaluate(() => document.querySelectorAll('#sheet .gr').length);
+  for (let i = 0; i < n; i++) {
+    await pg.evaluate((k) => {
+      const h = document.querySelectorAll('#sheet .gr')[k].querySelector('.grH');
+      if (h.getAttribute('aria-expanded') !== 'true') h.click();
+    }, i);
+    await espera(140);
+  }
+  await pg.evaluate(() => document.querySelectorAll('#sheet .gr').forEach((g) => {
+    g.classList.add('on');
+    g.querySelector('.grB').hidden = false;
+    g.querySelector('.grH').setAttribute('aria-expanded', 'true');
+  }));
+  await espera(160);
+}
+
 const r = informe('Ajustes');
 try {
   await entraSinCuenta(pg);
@@ -110,6 +132,43 @@ try {
      la guia caia dentro de un try y no dejaba ni rastro. */
   await pg.evaluate(() => { const b = document.getElementById('cogB'); if (b) b.click(); });
   await espera(800);
+
+  /* Ajustes era una lista plana de dieciseis bloques y habia que leerla
+     entera para encontrar algo. Lo que se mide aqui no es que existan los
+     grupos, es lo que los hace servir: que al abrir quepan todos juntos en
+     una pantalla y que cada titulo diga el valor que tiene hoy, para no
+     tener que abrirlos uno por uno a ver que hay dentro. */
+  const gr = await pg.evaluate(() => ({
+    cuantos: document.querySelectorAll('#sheet .gr').length,
+    abiertos: document.querySelectorAll('#sheet .gr.on').length,
+    alto: Math.round(document.querySelector('#sheet .in').scrollHeight),
+    pantalla: window.innerHeight,
+    resumenes: [...document.querySelectorAll('#sheet .grS')].map((e) => e.textContent.trim())
+  }));
+  r.revisa('ajustes esta repartido en grupos', gr.cuantos === 5, gr.cuantos + ' grupos');
+  r.revisa('al abrir no hay ninguno desplegado', gr.abiertos === 0, gr.abiertos + ' abiertos');
+  r.revisa('cerrados caben en una pantalla de telefono', gr.alto <= gr.pantalla,
+    gr.alto + 'px en ' + gr.pantalla + 'px');
+  r.revisa('cada titulo dice el valor que tiene hoy',
+    gr.resumenes.filter((t) => t).length === 5, gr.resumenes.join(' / '));
+
+  /* Un acordeon: con varios abiertos vuelve el muro de texto que se queria
+     sacar. Y el ultimo abierto se recuerda, porque quien vuelve a Ajustes
+     suele volver al mismo sitio. */
+  const uno = await pg.evaluate(async () => {
+    const hs = [...document.querySelectorAll('#sheet .grH')];
+    hs[0].click(); await new Promise((res) => setTimeout(res, 160));
+    hs[2].click(); await new Promise((res) => setTimeout(res, 160));
+    return {
+      abiertos: document.querySelectorAll('#sheet .gr.on').length,
+      cual: document.querySelector('#sheet .gr.on').dataset.gr,
+      guardado: Object.keys(localStorage).some((k) => k.endsWith('g.ajGrupo'))
+    };
+  });
+  r.revisa('abrir uno cierra el anterior', uno.abiertos === 1, uno.abiertos + ' abiertos');
+  r.revisa('recuerda cual quedo abierto', uno.guardado, uno.cual);
+
+  await abreGrupos(pg);
   const jaula = await pg.evaluate(() => {
     const bs = [...document.querySelectorAll('[data-rk]')].filter(b => b.offsetParent !== null);
     if (!bs.length) return { ok: false, por: 'no encontre los botones' };
@@ -162,6 +221,7 @@ try {
      solo lo manda el navegador cuando le parece. */
   await pg.evaluate(() => { const b = document.getElementById('cogB'); if (b) b.click(); });
   await espera(800);
+  await abreGrupos(pg);
   const antesDelAviso = await pg.evaluate(() => {
     const l = document.getElementById('insLab'), b = document.getElementById('insB');
     return !!(l && l.hidden && b && b.hidden);

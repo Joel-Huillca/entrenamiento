@@ -305,3 +305,31 @@ button.mas[hidden]{display:none}
 /* en una caja de texto ancha el golpe de escala se ve tambaleante */
 input.dest,select.dest,textarea.dest{animation:destAnillo .52s ease-out}
 @media (prefers-reduced-motion:reduce){.dest{animation:none}}
+
+/* Los cinco grupos de Ajustes. La cabecera es la fila que se lee de un
+   vistazo: titulo a la izquierda, valor de hoy a la derecha y una flecha que
+   gira. Cerrada ocupa una linea, asi que los cinco grupos caben juntos en
+   una pantalla de telefono y no hay que recorrer nada para ubicarse. */
+.sheet .gr{border-top:1px solid var(--line)}
+.sheet .gr:first-of-type{border-top:0}
+.sheet .grH{display:flex;align-items:center;gap:10px;width:100%;
+ padding:15px 2px;background:none;border:0;text-align:left;color:var(--txt);
+ font:inherit;cursor:pointer;min-height:52px}
+.sheet .grT{font-size:15px;font-weight:700;flex:0 0 auto;letter-spacing:-.1px}
+/* El valor de hoy: presente pero en segundo plano. Si pesara lo mismo que el
+   titulo, la fila dejaria de leerse de corrido y habria que elegir que mirar. */
+.sheet .grS{flex:1;min-width:0;text-align:right;font-size:12.5px;color:var(--mut);
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet .grV{flex:0 0 auto;width:17px;height:17px;fill:none;stroke:var(--mut);
+ stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;
+ transition:transform .22s ease,stroke .22s ease}
+.sheet .gr.on .grV{transform:rotate(90deg);stroke:var(--acc)}
+.sheet .gr.on .grT{color:var(--acc)}
+.sheet .gr.on .grS{opacity:0}          /* abierto el valor ya se ve adentro */
+.sheet .grB{padding:0 0 14px;animation:grAbre .22s ease}
+@keyframes grAbre{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+/* el primer rotulo de un grupo no necesita su propio aire arriba */
+.sheet .grB > .lab:first-child{margin-top:0}
+@media (prefers-reduced-motion:reduce){
+ .sheet .grB{animation:none}.sheet .grV{transition:none}
+}

@@ -628,7 +628,7 @@ function pintaAmigos(){
       +(q2?"dejar\u00e1s de ver su racha y \u00e9l la tuya":sub)+'</span></div>'
     +(q2?'<button type="button" class="no" data-quitar="'+a.id+'">S\u00ed, quitar</button>'
          +'<button type="button" class="noNo" data-cancelar="1">No</button>'
-        :'<div class="rch">'+(a.racha>0?"\ud83d\udd25 "+a.racha:"\u2014")+'</div>'
+        :'<div class="rch">'+(a.racha>0?"\ud83d\udd25 "+a.racha:"")+'</div>'
          +'<button type="button" class="quitaX" data-arma="'+a.id+'" '
          +'aria-label="Quitar a '+esc(a.nombre)+'">\u2212</button>')
     +'</div>';

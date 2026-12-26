@@ -260,12 +260,20 @@
 </div></div>
 <div class="sheet" id="sheet"><div class="in">
  <h3>Ajustes</h3>
- <div class="lab">Color</div>
- <div class="opts" id="thOpts"></div>
- <div class="lab">Nombre al abrir</div>
- <input type="text" id="nmIn" maxlength="28" placeholder="Joel Huillca">
- <p class="n">Es el nombre que aparece en la entrada y arriba de todo.</p>
- <div class="lab">D&oacute;nde entrenas</div>
+ <!-- Ajustes era una lista plana de dieciseis bloques, todos con el mismo
+      peso visual y en un orden que mezclaba lo de todos los dias con lo que
+      se toca una vez. Para encontrar algo habia que leerlo entero.
+      Ahora son cinco grupos cerrados, ordenados por cuanto se usan, y cada
+      titulo lleva al lado el valor que tiene hoy, asi se ve el estado de
+      todo sin abrir nada y se entra directo a lo que se venia a cambiar. -->
+
+ <section class="gr" data-gr="entreno">
+  <button class="grH" type="button" aria-expanded="false" aria-controls="grB-entreno">
+   <span class="grT">Tu entrenamiento</span><span class="grS" id="grS-entreno"></span>
+   <svg class="grV" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l8 7-8 7"/></svg>
+  </button>
+  <div class="grB" id="grB-entreno" hidden>
+<div class="lab">D&oacute;nde entrenas</div>
  <div class="opts" id="lugarOpts">
   <button type="button" data-l="casa" aria-pressed="false">En casa</button>
   <button type="button" data-l="equipo" aria-pressed="true">Con equipo</button>
@@ -276,7 +284,7 @@
  <div class="eqgrid" id="eqGrid"></div>
  <p class="n" id="eqNota"></p>
 
- <div class="lab">Nivel</div>
+<div class="lab">Nivel</div>
  <div class="opts" id="nivelOpts">
   <button type="button" data-v="1" aria-pressed="false">F&aacute;cil</button>
   <button type="button" data-v="2" aria-pressed="true">Medio</button>
@@ -284,7 +292,7 @@
  </div>
  <p class="n" id="nivNota"></p>
 
- <div class="lab">Tu objetivo</div>
+<div class="lab">Tu objetivo</div>
  <div class="opts dos" id="objOpts">
   <button type="button" data-o="masa" aria-pressed="false">Ganar m&uacute;sculo</button>
   <button type="button" data-o="peso" aria-pressed="false">Bajar de peso</button>
@@ -293,7 +301,7 @@
  </div>
  <p class="n" id="objNota"></p>
 
- <div class="lab">Cu&aacute;ntos d&iacute;as descansas</div>
+<div class="lab">Cu&aacute;ntos d&iacute;as descansas</div>
  <div class="opts dias7" id="ndescOpts">
   <button type="button" data-n="1">1</button><button type="button" data-n="2">2</button>
   <button type="button" data-n="3">3</button><button type="button" data-n="4">4</button>
@@ -310,31 +318,22 @@
  </div>
  <p class="n" id="descNota"></p>
 
- <!-- Un solo boton chico: encender y apagar la misma cosa no necesita dos
-      botones grandes compitiendo con los ajustes que si importan. -->
- <button class="chico" type="button" id="burB" aria-pressed="true">
-  <span class="punto" aria-hidden="true"></span><span id="burT">Ocultar burbuja</span>
- </button>
- <p class="n">El bot&oacute;n redondo de abajo a la derecha.</p>
+<div class="lab">Soporte en el visor</div>
+ <div class="opts" id="rkOpts">
+  <button type="button" data-rk="1" aria-pressed="true">Con soporte</button>
+  <button type="button" data-rk="0" aria-pressed="false">Solo mancuernas</button>
+ </div>
+ <p class="n">Si entrenas sin soporte, apágalo y el personaje hace los ejercicios sueltos.</p>
+  </div>
+ </section>
 
- <!-- Quien entrena decide si sus amigos ven su racha. La base ya lo soportaba
-      (columna publico) pero no habia forma de decirlo desde la app, asi que
-      por defecto todos la veian sin que nadie lo hubiera elegido. -->
- <button class="chico" type="button" id="racB" aria-pressed="true" hidden>
-  <span class="punto" aria-hidden="true"></span><span id="racT">Ocultar mi racha</span>
- </button>
- <p class="n" id="racN" hidden>Tus amigos aceptados ven tu racha y tus d&iacute;as entrenados. Tu peso y tus medidas no los ve nadie.</p>
-
- <div class="lab">Tu cuenta</div>
- <div class="cuenta" id="cuentaBox"></div>
- <p class="n" id="salirN" hidden></p>
- <div id="fotoBox"></div>
- <div id="claveBox"></div>
- <div id="traeBox"></div>
- <div id="nubeBox"></div>
-
-
- <div class="lab">Tus datos</div>
+ <section class="gr" data-gr="datos">
+  <button class="grH" type="button" aria-expanded="false" aria-controls="grB-datos">
+   <span class="grT">Tus datos</span><span class="grS" id="grS-datos"></span>
+   <svg class="grV" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l8 7-8 7"/></svg>
+  </button>
+  <div class="grB" id="grB-datos" hidden>
+<div class="lab">Tus datos</div>
  <div class="opts" id="dtSex">
   <button type="button" data-s="h" aria-pressed="false">Hombre</button>
   <button type="button" data-s="m" aria-pressed="false">Mujer</button>
@@ -349,27 +348,75 @@
  <p class="n" id="dtNota"></p>
  <p class="n sucio" id="dtAviso" hidden>Cambiaste tus datos. Toca <b>Guardar cambios</b> para que se recalcule tu prote&iacute;na, tus pesos de partida y tu men&uacute;.</p>
  <button type="button" class="guardar" id="dtGuardar" hidden>Guardar cambios</button>
+  </div>
+ </section>
 
+ <section class="gr" data-gr="cuenta">
+  <button class="grH" type="button" aria-expanded="false" aria-controls="grB-cuenta">
+   <span class="grT">Tu cuenta</span><span class="grS" id="grS-cuenta"></span>
+   <svg class="grV" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l8 7-8 7"/></svg>
+  </button>
+  <div class="grB" id="grB-cuenta" hidden>
+<div class="lab">Tu cuenta</div>
+ <div class="cuenta" id="cuentaBox"></div>
+ <p class="n" id="salirN" hidden></p>
+ <div id="fotoBox"></div>
+ <div id="claveBox"></div>
+ <div id="traeBox"></div>
+ <div id="nubeBox"></div>
 
+<!-- Quien entrena decide si sus amigos ven su racha. La base ya lo soportaba
+      (columna publico) pero no habia forma de decirlo desde la app, asi que
+      por defecto todos la veian sin que nadie lo hubiera elegido. -->
+ <button class="chico" type="button" id="racB" aria-pressed="true" hidden>
+  <span class="punto" aria-hidden="true"></span><span id="racT">Ocultar mi racha</span>
+ </button>
+ <p class="n" id="racN" hidden>Tus amigos aceptados ven tu racha y tus d&iacute;as entrenados. Tu peso y tus medidas no los ve nadie.</p>
+  </div>
+ </section>
 
- <div class="lab">Soporte en el visor</div>
- <div class="opts" id="rkOpts">
-  <button type="button" data-rk="1" aria-pressed="true">Con soporte</button>
-  <button type="button" data-rk="0" aria-pressed="false">Solo mancuernas</button>
- </div>
- <p class="n">Si entrenas sin soporte, apágalo y el personaje hace los ejercicios sueltos.</p>
- <div class="lab" id="insLab" hidden>Tener la app a mano</div>
+ <section class="gr" data-gr="aspecto">
+  <button class="grH" type="button" aria-expanded="false" aria-controls="grB-aspecto">
+   <span class="grT">C&oacute;mo se ve</span><span class="grS" id="grS-aspecto"></span>
+   <svg class="grV" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l8 7-8 7"/></svg>
+  </button>
+  <div class="grB" id="grB-aspecto" hidden>
+<div class="lab">Color</div>
+ <div class="opts" id="thOpts"></div>
+
+<div class="lab">Nombre al abrir</div>
+ <input type="text" id="nmIn" maxlength="28" placeholder="Joel Huillca">
+ <p class="n">Es el nombre que aparece en la entrada y arriba de todo.</p>
+
+<!-- Un solo boton chico: encender y apagar la misma cosa no necesita dos
+      botones grandes compitiendo con los ajustes que si importan. -->
+ <button class="chico" type="button" id="burB" aria-pressed="true">
+  <span class="punto" aria-hidden="true"></span><span id="burT">Ocultar burbuja</span>
+ </button>
+ <p class="n">El bot&oacute;n redondo de abajo a la derecha.</p>
+  </div>
+ </section>
+
+ <section class="gr" data-gr="app">
+  <button class="grH" type="button" aria-expanded="false" aria-controls="grB-app">
+   <span class="grT">La app</span><span class="grS" id="grS-app"></span>
+   <svg class="grV" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l8 7-8 7"/></svg>
+  </button>
+  <div class="grB" id="grB-app" hidden>
+<div class="lab" id="insLab" hidden>Tener la app a mano</div>
  <button class="cls" type="button" id="insB" hidden>Instalar en este tel&eacute;fono</button>
  <p class="n" id="insN" hidden></p>
 
- <p class="n" id="verN" style="opacity:.55"></p>
+<p class="n" id="verN" style="opacity:.55"></p>
 
- <div class="lab">Cr&eacute;ditos</div>
+<div class="lab">Cr&eacute;ditos</div>
  <p class="n" style="font-size:10px;line-height:1.5">Modelo anat&oacute;mico adaptado de &ldquo;BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan&rdquo; y &ldquo;Z-Anatomy - The open source atlas of anatomy - CC-BY-SA 4.0&rdquo;, bajo la misma licencia.</p>
+  </div>
+ </section>
+
  <button class="cls" type="button" id="cogX">Cerrar ajustes</button>
  <p class="n" id="cogXn" style="text-align:center;margin-top:-4px">Todo lo dem&aacute;s se guarda solo.</p>
-</div></div>
-<header class="top"><div class="brand"><span class="mk">JH</span><span class="nm">Joel Huillca</span><span class="tg" id="brTag">Entrenamiento</span>
+</div></div><header class="top"><div class="brand"><span class="mk">JH</span><span class="nm">Joel Huillca</span><span class="tg" id="brTag">Entrenamiento</span>
 <button class="cog" id="cogB" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5zm7.4-2.1a7.6 7.6 0 0 0 0-2.8l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.4-1.4L14.2 2H9.8l-.4 2.6A7.6 7.6 0 0 0 7 6L4.6 5l-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2.8l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.4 1.4l.4 2.6h4.4l.4-2.6a7.6 7.6 0 0 0 2.4-1.4l2.4 1 2-3.4z"/></svg></button></div>
   <div><h1 id="tTitle">Hoy</h1><div class="sub" id="tSub">—</div></div>
   <button class="streak" type="button" id="streakB" aria-label="Ver tu racha"><b id="tStreak">0</b><span>d&iacute;as seguidos</span></button>
@@ -469,11 +516,11 @@
       <div class="card persCard">
         <div class="persFila">
           <span class="persEt">C&oacute;mo se ve</span>
-          <div class="stylerow" id="stB"></div>
+          <div class="persOp" id="stB"></div>
         </div>
         <div class="persFila">
           <span class="persEt">Qui&eacute;n</span>
-          <div class="charrow" id="charRow"></div>
+          <div class="persOp" id="charRow"></div>
         </div>
       </div>
     </div>

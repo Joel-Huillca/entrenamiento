@@ -232,21 +232,24 @@ body.cufull .a3cu .a3name{left:50%;right:auto;transform:translateX(-50%);max-wid
 .persFila{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .persEt{flex:0 0 86px;font-size:11.5px;font-weight:700;letter-spacing:.3px;
  text-transform:uppercase;color:var(--mut)}
-.persCard .charrow,.persCard .stylerow{display:flex;gap:6px;padding:0;margin:0;flex:1;
+/* Clase propia y no .charrow/.stylerow: esos dos nombres salen en las listas
+   de cada tema que pintan el texto casi blanco, porque alli el boton elegido
+   va relleno con el acento. Estas pastillas no van rellenas, asi que ese
+   blanco dejaba el texto invisible sobre el fondo claro. Con un nombre que
+   ninguna de esas listas menciona, el problema no puede volver por otra via. */
+.persCard .persOp{display:flex;gap:6px;padding:0;margin:0;flex:1;
  background:none;border:none}
-.persCard .charrow button,.persCard .stylerow button{
+.persCard .persOp button{
  flex:0 1 auto;display:inline-flex;align-items:center;gap:6px;
  padding:6px 11px 6px 9px;min-height:32px;border-radius:999px;
  border:1px solid var(--line);background:transparent;color:var(--mut);
  font-size:12.5px;font-weight:650;transition:color .18s,border-color .18s}
-.persCard .charrow button::before,.persCard .stylerow button::before{
+.persCard .persOp button::before{
  content:"";width:6px;height:6px;border-radius:50%;background:var(--line);
  transition:background .18s,box-shadow .18s}
-.persCard .charrow button[aria-pressed="true"],
-.persCard .stylerow button[aria-pressed="true"]{
+.persCard .persOp button[aria-pressed="true"]{
  background:transparent;border-color:var(--acc);color:var(--acc);font-weight:750}
-.persCard .charrow button[aria-pressed="true"]::before,
-.persCard .stylerow button[aria-pressed="true"]::before{
+.persCard .persOp button[aria-pressed="true"]::before{
  background:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
-.persCard .charrow button:disabled{opacity:.45}
+.persCard .persOp button:disabled{opacity:.45}
 @media (min-width:760px){.persEt{flex-basis:100px}}
